@@ -47,8 +47,8 @@ Every formula carries a citation. Short keys:
 | `F:melee` | `research/findings/wiki-melee-mechanics.md` |
 | `F:buffs` | `research/findings/wiki-warframe-side-buffs.md` |
 | `F:mods` | `research/findings/wiki-mods-arcanes-rivens.md` |
-| `I:feat`, `I:model`, `I:stat`, `I:status`, `I:queue`, `I:agg`, `I:enemy`, `I:opt` | `research/findings/inspiration-{feature-inventory, data-model, stat-pipeline, status-and-procs, queue-model, dps-aggregation, enemy-and-ttk, optimizer}.md` |
-| `I:oracle` | `research/findings/oracle-feasibility.md` |
+| `I:feat`, `I:model`, `I:stat`, `I:status`, `I:queue`, `I:agg`, `I:enemy`, `I:opt` | `research/findings/inspiration-{feature-inventory, data-model, stat-pipeline, status-and-procs, queue-model, dps-aggregation, enemy-and-ttk, optimizer}.md`. History only, see below |
+| `I:oracle` | `research/findings/oracle-feasibility.md`. History only, see below |
 | `DS:wfcd`, `DS:wiki`, `DS:pe` | `research/findings/data-source-{wfcd, wiki-modules, public-export-and-connector}.md` |
 | `W:<Page>` | wiki.warframe.com page `<Page>` (raw copy in `research/external/cache/wiki/`). Line numbers in citations written before the Update 45 round refer to the page revisions of 2026-11-23 |
 | `AC-nn`, `NF-n`, rulings `R-F`, `R-G`, `R-H` | [`audit-2026-12-register.md`](audit-2026-12-register.md): clusters (its section 2), entries without a finding (2.3), manager rulings (section 5) |
@@ -56,7 +56,11 @@ Every formula carries a citation. Short keys:
 | `R2-CO-nn`, `R2-IN-nn`, `R2-CS-nn` | round-two findings: `research/findings/round2-2026-12-{co-per-attack, incarnon-catalogue, case-studies}.md` |
 | `SH §n` | section n of `research/findings/round2-2026-12-community-sheets.md`. Sheet codes: `PB22`, `PB23` (readings of Prof_Blocks_007, Update 31.1.0 and April 2023), `WF` (the WFCD list), `RA31.1` to `RA38` (Rainy's list), `AM22` (the 2022 list); `r12` is row 12 of the tab named there |
 | `IGT-nn`; tests `T-A`, `T-B` and `T-1` to `T-10`; `R2-Tnn`; `CS-Tnn`; `SH-Tn` | in-game tests of `research/test-cases/in-game-tests-2026-12.md`. The tests T-1 to T-10 are not toggles: a toggle id has two digits (T-01). Because T-10 is both, write "test T-10" for the test |
-| `JS L<a>-<b>` | `research/external/inspiration/min.pretty.js`, lines a-b |
+| `JS L<a>-<b>` | `research/external/inspiration/min.pretty.js`, lines a-b. History only, see below |
+
+The keys `I:`, `I:oracle` and `JS L` name the inspiration, the site the project started from. They stay so that older
+citations can be read, as history: they are no source for a rule (section 1.4), and a rule that has no other source is
+`UNVERIFIED`.
 
 ### 0.3 Identifier namespaces
 
@@ -814,7 +818,7 @@ especially useful for ... (Kuva) Ogris") (via `F:addmul` §13, `F:buffs` §1.3-�
 | CD-09 | Attenuation and flat enemy DR apply per damage instance after every modifier. | `F:enemy` §9.1 (U34 note "Modifiers now apply before Damage Attenuation") |
 | CD-10 | Non-beam: every pellet is its own damage instance. Beams: the beams of one tick that hit the target merge into one instance with summed damage and summed SC and a single crit roll; forced procs apply once per merged tick. | `F:core` §7, `W:Multishot` §Continuous Weapons |
 | CD-11 | One target is the default view; several targets are a mode of their own (section 1.2). | brief |
-| CD-12 | A family (a firing attack and its descendants, section 2.3) is one evaluation unit by default in the game profile: its members share one target status timeline merged by time, so a parent's procs (Viral, Corrosive, Heat strip, the CO count) act on its children and back; per-attack outputs are the members' shares (`08` E-8.23). Evaluating each attack on its own is the parity setting (T-22 off, compat profile; `I:agg` §7.5). Two firing attacks of one weapon keep independent schedules when grouped (no game source for alternation; `06` OQ-628). | `I:feat` §10; `F:weapon` §10.1; `08` §9 |
+| CD-12 | A family (a firing attack and its descendants, section 2.3) is one evaluation unit by default: its members share one target status timeline merged by time, so a parent's procs (Viral, Corrosive, Heat strip, the CO count) act on its children and back; per-attack outputs are the members' shares (`08` E-8.23). With T-22 off each attack is evaluated on its own. Two firing attacks of one weapon keep independent schedules when grouped (no game source for alternation; `06` OQ-628). | `F:weapon` §10.1; `08` §9 |
 | CD-13 | Expected values: crit, multishot and proc counts enter linearly; target-state functions use the stack-count distribution (section 4.2), never `f(E[n])`. A quantity that exists only on crits (Hunter Munitions Slash) carries the crit-conditional mass C1, not E[c] (section 4.2). | section 4.2; `02` E-2.8, E-2.16 |
 | CD-14 | Event times: both evaluators hold every schedule time, offset and duration on the integer microsecond grid of `08` E-8.0a (`τ̂ = round_half_even(τ·10^6)`); every equality, ordering, expiry and window test is an exact integer comparison on that grid. `03` ("equality is exact") and `06` (E-6.11, ε = 1e-9) state their time comparisons on it. | `08` §4.3, OQ-807 (consistency decision; no game evidence involved) |
 
@@ -910,13 +914,13 @@ burst total **34,371.00**; sustained **23,878.65**. A crude steady-state TTK, HP
   evaluators read the same resolved stats (stages ST-1 to ST-7) and the same deterministic **schedule generator**
   (`06` ranged, `07` melee), which lists shot times, reload intervals, charge delays, burst spacing, spool, beam ramp
   and melee hit multipliers. The schedule never depends on random draws.
-- **Fresh state.** Every window starts with: no statuses on the target (except external statuses of T-06 and
+- **Fresh state.** Every window starts with: no statuses on the target (except external statuses of
   T-43), full magazine (or Incarnon charge magazine), combo counter at Initial Combo, sniper combo 0, beam ramp at its
   start value, spool at its start, conditional buffs per T-02, Galvanized and arcane stacks per T-02, gauge-gated
   attacks with a full kill gauge (`06` §6.7).
 - **Layer views.** For the four views `health`, `armor`, `shield`, `overguard`, every damage instance is evaluated
   with that view's layer rules (E-12, E-13) against a target that never depletes. `health` ignores armor ("100 %
-  armor stripped", the inspiration's Health panel). The status state is the same in every view, except `og_present`,
+  armor stripped"). The status state is the same in every view, except `og_present`,
   which sets the overguard-dependent caps (Cold 4, hence no Frozen, and VIP Puncture 3, CD-07) and the overguard
   ragdoll immunity (`03` E-3.13; ρ_RAG = 0 in the `overguard` view, `08` E-8.27): the `overguard` view uses
   `og_present = true`, and the `health`, `armor` and `shield` views, which model damage as if overguard were gone
@@ -928,9 +932,9 @@ burst total **34,371.00**; sustained **23,878.65**. A crude steady-state TTK, HP
   (`W:Damage/Cold_Damage` L27; U36); the per-view split is a modelling
   Decision (`03` OQ-321, `05` OQ-529, `08` OQ-804).
 - **DoT accounting.** *Landed*: a tick counts at the time it lands; ticks after `t_win` do not count toward window
-  metrics and are reported as "pending DoT". *Credited*: the whole DoT of a proc counts at the proc time (the
-  inspiration's accounting, `I:agg` §6, `JS L10982-10986`); used only for parity outputs. Steady-state metrics use
-  per-proc totals (equal to landed in the long run, Little's law).
+  metrics and are reported as "pending DoT". *Credited*: the whole DoT of a proc counts with the hit that applied
+  it; used only for the averages per hit (section 4.5, `08` §8.8) and the optimizer's hit metrics (`08` §10), never
+  for a DPS figure. Steady-state metrics use per-proc totals (equal to landed in the long run, Little's law).
 - **DPS definitions** (all per attack and per view):
 
 | Output ID | Definition |
@@ -940,7 +944,6 @@ burst total **34,371.00**; sustained **23,878.65**. A crude steady-state TTK, HP
 | `dps_window` | Expected damage landed in [0, `t_win`] from the fresh state, using the real schedule (reloads included), divided by `t_win`. Headline number; default optimizer metric. |
 | `dps_window_mc` | The same quantity per Monte Carlo run; reported as mean, median and percentiles. |
 | `dps_series[b]` | Damage landed in time bin b (default 1 s bins) divided by the bin width. |
-| `queue_dps_parity` | The inspiration's "Random queue dps": credited damage of each hit spread over 1-s buckets by hit index (`getDmgPerSecond`, `JS L12787-12801`), median of the `t_win` buckets (`JS L12802-12805`, `L13269-13273`). Parity output only (section 4.5). |
 
 ### 4.2 Evaluator (a): deterministic expected value (EV)
 
@@ -955,7 +958,7 @@ numbers without noise. `08` owns the full algorithm; these decisions bind it.
 | Multishot | linear: expected pellets `MS` per shot. Effects that depend on pellet order (the sequential CO count) use, per instance j, the presence probabilities of the instances before j weighted by their existence probabilities (pellet `floor(MS)` exists with probability `frac(MS)`); row "Distinct statuses" below, `08` E-8.10. |
 | Proc counts | expected procs of s per pellet `SC·w_s + φ_s` plus the proc-triggered procs of `02` E-2.15 to E-2.18; proc rate `λ_s` per second. Hunter Munitions `p_HM·P_c` per instance (P_c = P(k ≥ 1)); Internal Bleeding / Hemorrhage `p_IB·π_IB` once per instance, `π_IB = P(Impact status ∧ no own Slash)` (`02` E-2.16; Magnetic Welt likewise with π_W); the pair gives at most one Slash: `E[X_SLA] = 1 − (1 − p_HM·P_c)(1 − p_IB·π_IB)`, crit-weighted mass `E[c·X_SLA] = p_IB·π_IB·E[c] + p_HM·C1·(1 − p_IB·π_IB)` (`F:addmul` §8; `W:Internal_Bleeding`, `W:Hemorrhage`, `W:Magnetic_Welt` §Notes: "Proccing impact more than once ... will not allow this mod to proc more than once", "Cannot produce multiple procs in a single instance of damage alongside any other Slash sources"; `W:Hunter_Munitions`). |
 | Live stacks | the live count of s at τ is (procs certain to exist, i.e. forced procs of instances that exist with probability 1, whose duration window covers τ) + a random part with mean μ_s (the expected rolled and other random procs whose duration window covers τ): Poisson(μ_s) when certain procs are present, otherwise exact probability of 0 Π_e (1 − A_{s,e}) and a zero-truncated Poisson positive part that keeps the mean (`08` E-8.3, A-3); independent across status types; stacks `n_s = min(N, cap_s)`. Per event, the presence of s is the exact `P(event applies ≥ 1 proc of s)` of `02` E-2.18 (A_s per instance), not `1 − exp(−η)` (a forced proc is present with probability 1, which Poisson(1) would put at 0.632; `08` G-1, OQ-801; `08` §5.3 combines the exact presence with the count distribution). Every nonlinear target function uses this distribution: `E[Vir(n)]`, `E[Mag(n)]`, `E[DR(A_eff)]` over the joint distribution of n_COR and the Heat strip step k_h (`08` E-8.6), `E[cold_cd(n)]`, `E[punc_cc(n)]`. |
-| Distinct statuses | `E[n] = Σ_s P(n_s ≥ 1) + external statuses (T-06, T-43)`; `P(n_s ≥ 1) = 1 − Π_e (1 − A_{s,e})` over the events e whose procs of s cover τ (= 1 when a certain forced proc covers τ; `1 − exp(−μ_s)` for a count that is Poisson only). Exact by linearity under the independence assumption. CO bonuses are linear in n, so `E[C]` follows. For instance j of a shot, add the chance that the instances before j (which ones: `04` E-4.2) applied a new type; `08` E-8.10 owns this expectation, including n_COL,j and the cap. |
+| Distinct statuses | `E[n] = Σ_s P(n_s ≥ 1) + external statuses (T-43)`; `P(n_s ≥ 1) = 1 − Π_e (1 − A_{s,e})` over the events e whose procs of s cover τ (= 1 when a certain forced proc covers τ; `1 − exp(−μ_s)` for a count that is Poisson only). Exact by linearity under the independence assumption. CO bonuses are linear in n, so `E[C]` follows. For instance j of a shot, add the chance that the instances before j (which ones: `04` E-4.2) applied a new type; `08` E-8.10 owns this expectation, including n_COL,j and the cap. |
 | Heat | one shared refreshing timer: Heat is present at time τ iff a Heat proc landed in the last `D_HEA` seconds (presence as in the row above); while present, the pool sums every Heat proc since ignition. The armor strip follows the step counter k_h, which outlives the episode (`03` E-3.8, `08` E-8.6). The pool has no steady state while Heat keeps being refreshed (`F:status` §4.4), so the Heat DoT contribution to `dps_burst` and `dps_sustained` is its expected mean over [0, `t_win`]. |
 
 **Ramp-up.** Two time modes:
@@ -1001,63 +1004,46 @@ Purpose: game-faithful simulation, distributions, validation of the EV evaluator
 - **RNG.** Counter-based generator (Philox4x32-10 or ChaCha8; `08` fixes one), keyed by
   `(seed, run, attack, event index, mechanic id)`, so results do not depend on thread count and two builds evaluated
   with the same seed see the same draws per mechanic (common random numbers for the optimizer's validation stage).
-  Exact fractions are used; no rounding of chances to whole percent (D-017).
+  Exact fractions are used; no rounding of chances to whole percent.
 - **Runs.** Default `n_runs = 1000`, `seed = 0`; each run starts from the fresh state. Pass V simulates the window
   with a non-depleting target (layer views); pass L, with the same draws, simulates the `layered` target with
-  depletion, shield gate and overflow (CD-08) until kill or `t_ttk_max`; pass L0 (parity outputs only, A0 > 0) is L
-  with armor ignored, the inspiration's Health-panel TTK (`08` §6.4).
+  depletion, shield gate and overflow (CD-08) until kill or `t_ttk_max` (`08` §6.4).
 - **Reported.** For `dps_window_mc` of every view: mean, standard deviation, 95 % confidence interval of the mean,
   median, p5, p25, p75, p95. `dps_series` (mean and p10/p90 per bin). Per-damage-type and per-source breakdown
   (direct, DoT by status, extra hits, special instances). Status uptime and mean stacks per bin. Crit-tier
   histogram. TTK: kill probability within `t_ttk_max`, median, mean of killed runs, p5, p95; shots and ammo to kill.
   Pending DoT at `t_win`.
-- **Fight window.** Default `t_win = 20 s` (the inspiration's `queueLength`, `JS L5496`), range 1-60 s (parity),
-  advanced up to 600 s.
+- **Fight window.** Default `t_win = 20 s`, range 1-60 s, advanced up to 600 s.
 
 ### 4.4 Consistency between the evaluators
 
 The EV `dps_window` MUST equal the MC mean `dps_window_mc` within the MC's 99 % confidence interval plus a 2 %
 modelling tolerance, on the golden scenarios of `08`. A larger gap is either an engine bug or a documented EV
 approximation (shape of the stack-count distribution, `08` E-8.3; independence; Heat window mean); `08` lists the expected gap classes. The optimizer
-validates its top builds with MC (`I:opt` §12.2 proposal).
+validates its top builds with MC.
 
-### 4.5 Outputs: inspiration parity and our additions
+### 4.5 Outputs
 
-Reproduced from the inspiration (`I:feat` §3, §11-§13; `I:agg` §7.4):
-
-| Inspiration output | Our definition |
+| Output | Definition |
 |---|---|
 | Result panels Armor, Health, Shield, Overguard per attack | layer views `armor`, `health`, `shield`, `overguard` (section 4.1); a panel exists when the enemy has that layer |
-| "Random queue dps" | `queue_dps_parity` (one MC run); with "average over cycles": median of per-run values over `n_runs` runs, plus min and max |
-| "avg per bullet (without status dmg)" | mean over parent hits of direct damage + extra-hit direct damage (Xata, Toxic Lash hit) + flat-per-status damage |
-| "avg per bullet (status dmg)" | mean over parent hits of the credited DoT of the procs that hit applied (Toxic Lash ticks included) |
-| "avg per bullet (total)", "median per bullet (total)" | sum of the two means; median over parent hits of direct + credited DoT |
-| TTK | MC `layered` TTK (median over runs; one run for a single "random queue") |
-| "More details" timeline | per-hit event log of one MC run: time, damage per view, crit multiplier, armor reduction, stance and heavy-combo multipliers, extra-hit damage, statuses applied, one-tick value per status, live stacks per status; reload markers |
-| Weapon panel modded stats and per-type damage | resolved stats of ST-1 to ST-7 (`q_t·Y·(1 + F)` per type) |
+| Average per hit, direct | mean over parent hits of direct damage + extra-hit direct damage (Xata, Toxic Lash hit) + flat-per-status damage (`08` §8.8) |
+| Average per hit, status | mean over parent hits of the credited DoT (section 4.1) of the procs that hit applied (Toxic Lash ticks included) |
+| Average and median per hit, total | sum of the two means; median over parent hits of direct + credited DoT |
+| Time to kill (TTK) | MC `layered` TTK (median over runs) |
+| Timeline | per-hit event log of one MC run: time, damage per view, crit multiplier, armor reduction, stance and heavy-combo multipliers, extra-hit damage, statuses applied, one-tick value per status, live stacks per status; reload markers |
+| Weapon panel: modded stats and per-type damage | resolved stats of ST-1 to ST-7 (`q_t·Y·(1 + F)` per type) |
 | Enemy panel (health, shield, armor, overguard, DR) | `05` scaled values |
 
-Added outputs: `dps_burst`, `dps_sustained`, EV `dps_window`, MC distribution of `dps_window_mc`, `dps_series` chart,
+Further outputs: `dps_burst`, `dps_sustained`, EV `dps_window`, MC distribution of `dps_window_mc`, `dps_series` chart,
 per-damage-type and per-source breakdown, steady-state stacks and distinct-status count, status uptime chart,
 crit-tier distribution, damage per shot and per magazine, ammo and shots to kill, kill probability, pending DoT,
 parent + child summed DPS for attack groups, EV-versus-MC deviation flag.
 
-The **arsenal value** is one more added output, for display only: the damage number the game's arsenal shows for an
+The **arsenal value** is one more output, for display only: the damage number the game's arsenal shows for an
 attack (`W:Damage/Calculation` §Total Damage: multishot included, no rounding to 1/32, no faction bonus). It is the one
 number a player can compare without a test, and nothing else reads it. Definition: `08` §8.5 (AC-184). Which conditional
 bonuses the arsenal shows is not stated (UNVERIFIED).
-
-### 4.6 The inspiration as test oracle
-
-The inspiration runs offline in headless Chromium (`I:oracle`). It is compared with our engine in two ways (`08`
-owns the procedure):
-
-1. **Compatibility profile.** An internal configuration `compat = inspiration` switches every register row marked
-   `Compat` in section 5 to the inspiration's behaviour. Golden tests compare `queue_dps_parity` (median over seeded
-   runs, `Math.random` seeded per `I:oracle`) with the inspiration's averaged output. Such tests are valid only on
-   scenarios where no register row marked `—` applies.
-2. **Game profile.** With the normal (game) profile, oracle comparisons are valid only on scenarios where no
-   register row applies at all (both programs agree by construction); `08` lists the oracle-safe scenario rules.
 
 ---
 
@@ -1065,163 +1051,156 @@ owns the procedure):
 
 ### 5.1 Policy
 
-1. Game behaviour wins (section 1.4). Every known disagreement is a row below; a topic document that finds a new one
-   adds a row in its own range (`D-n01`...).
+1. The register records decisions where game sources disagree, are silent or are easy to get wrong. The game is the
+   only standard (section 1.4); the inspiration is background reading. A topic document that finds a new case adds a
+   row in its own range (`D-n01`...).
 2. The decision states exactly what the engine does. If game sources disagree among themselves or are unverified,
-   the decision names the chosen behaviour and is marked `UNVERIFIED`.
-3. **Toggle** column: `User` = the behaviour can be changed by a section 6 toggle; `Compat` = an internal flag of the
-   compatibility profile (oracle tests only, not shown in the UI); `—` = no switch (oracle tests must avoid it).
+   the decision names the chosen behaviour and is marked `UNVERIFIED`. So is a rule whose only source is the
+   inspiration.
+3. **Toggle** column: `User` = a toggle of section 6 or a behaviour field (BP, document `10`) switches the rule that
+   the row decides, replaces a value it sets, or is itself the subject of the row. `—` = the rule is fixed. A control
+   that only feeds an input to the rule (fight window, conditions mode, hit location, enemy, buffs) does not count, and
+   one that acts on a rule of another row is named in that row only.
 4. The owner document restates its rows with the full detail.
 
 ### 5.2 Register
 
-Inspiration line references are to `min.pretty.js` as cited in the inspiration findings.
+The column "Inspiration behaviour" is history: it says what the site did when the row was written, and no decision rests
+on it.
 
 | ID | Topic (owner) | Inspiration behaviour | Game behaviour (source) | Decision | Toggle |
 |---|---|---|---|---|---|
-| D-001 | Quantization grid (01) | 1/16 of modded base (`setQuantize`, JS L9787-9791) | 1/32 since U40 ("(Undocumented) Damage Quantization changed from 1/16 to 1/32", `W:Damage` patch history; `F:core` §14) | 1/32 | Compat |
-| D-002 | What is inside quantization (01) | Eclipse, `multiple`, frozen, Broadhead, Mecha, Madurai, Cyte, CO, Sharpshot inside the rounding (`I:stat` §7, Q5) | only per-type composition is quantized; uniform multipliers outside (`W:Damage/Calculation` §Quantization Summary) | CD-02 | Compat |
-| D-003 | Base crit multiplier quantization (02) | none (`I:stat` §9.2) | 32/4095 grid in f32 before mods (`W:Critical_Hit` §Quantization) | E-4 | Compat |
+| D-001 | Quantization grid (01) | 1/16 of modded base (`setQuantize`, JS L9787-9791) | 1/32 since U40 ("(Undocumented) Damage Quantization changed from 1/16 to 1/32", `W:Damage` patch history; `F:core` §14) | 1/32 | — |
+| D-002 | What is inside quantization (01) | Eclipse, `multiple`, frozen, Broadhead, Mecha, Madurai, Cyte, CO, Sharpshot inside the rounding (`I:stat` §7, Q5) | only per-type composition is quantized; uniform multipliers outside (`W:Damage/Calculation` §Quantization Summary) | CD-02 | — |
+| D-003 | Base crit multiplier quantization (02) | none (`I:stat` §9.2) | 32/4095 grid in f32 before mods (`W:Critical_Hit` §Quantization) | E-4 | — |
 | D-004 | Two innate primary elements (01) | JSON key order, progenitor last (JS L12912-12917; `I:stat` Q6) | Heat > Cold > Electricity > Toxin order (`W:Damage` §Modding; Kuva rendered pages; `F:core` §5.2 rule 5) | HCET | — |
 | D-005 | Incarnon flat split (01) | spread proportionally to type split incl. progenitor, ratio from listed total without progenitor (`addDmgToBase`, JS L13193-13205) | split not documented (`F:core` §3.1, open question 1) | X split proportionally to `Bw_t + V_t` (Bw: base after the Strength factor and base conversions, `01` E-1.3), summing exactly to X; UNVERIFIED (OQ-030) | — |
 | D-006 | Violet shard Electricity position (01) | combined in slot order (shard slots 23-27, before innate elements) (`I:stat` §4.1) | added after modded elements, ordered with innate and progenitor elements by HCET (`W:Violet_Archon_Shard`, `F:buffs` §5) | game order; UNVERIFIED for other non-mod elements (OQ-024) | — |
-| D-007 | Phoenix Talons ("Madurai") (01, 04) | ×1.3 on physical types, not on exalted weapons (JS L9254-9256, L9495) | +0.30 × total base (elements included) added as physical, split by physical shares, after physical mods; applies to exalted weapons (`W:Focus/Madurai`, `F:buffs` §6) | game formula; base-bucket scaling UNVERIFIED (OQ-020) | User (T-19) + Compat |
+| D-007 | Phoenix Talons ("Madurai") (01, 04) | ×1.3 on physical types, not on exalted weapons (JS L9254-9256, L9495) | +0.30 × total base (elements included) added as physical, split by physical shares, after physical mods; applies to exalted weapons (`W:Focus/Madurai`, `F:buffs` §6) | game formula; base-bucket scaling UNVERIFIED (OQ-020) | User (T-19) |
 | D-008 | Faction mods vs Murmur, Corpus Amalgam (01) | no Murmur key → NaN → ×1 (Q15); Corpus mods do not hit Corpus Amalgam (`I:model` Q2) | Murmur bane works; Corpus/Grineer/Infested mods apply to Amalgam/Kuva/Deimos (`W:Faction_Damage_Bonus` §Mechanics) | game | — |
 | D-009 | Impact-to-Puncture swap (01) | overwrites an existing Puncture value (`swapDmgType`, JS L7342-7350) | Ruvox's Incarnon form converts: "100% of Impact damage is converted to Puncture damage" (`W:Ruvox`, Evolution I; AC-34). Its base has Impact only, so there is no Puncture to add to. No PvE mod for primary, secondary or melee weapons converts (the "converted into Impact/Puncture/Slash" mods are Conclave-only, `W:Comet_Rounds` L3, `Module:Mods/data` `Conclave = true`); mods for beast claws do (SPEC-22), and their wording "convert all ... to Impact" is weak evidence for adding (`01` §4.4) | generic `convert_base` hook, used by Ruvox's form; a type that already has a value is added to, not overwritten (UNVERIFIED) | — |
 | D-010 | Riven Weak Point Critical Chance (02, 04) | stored under `SMITE`, no effect (JS L14722-14725; `I:stat` Q14) | relative crit chance on weak-point hits (`F:addmul` §11) | game | — |
 | D-011 | Riven Weak Point Damage (02, 04) | mapped to the headshot-multiplier bucket `mult_for_head` (JS L14728) | weak-point damage bonus ΣWP (`F:addmul` §10-§11) | game | — |
-| D-012 | Custom "Weak Point Increase Damage (as Primary Acuity)" (02) | adds the raw value to the head part `3 + x` (JS L9070-9076) while the Acuity mod itself is stored as 5.25 = 1.5 × 3.5 | ΣWP counts 1.5× on head weak points (`W:Enemy_Body_Parts`) | the custom stat enters ΣWP (head part gains 1.5 × value) | — |
-| D-013 | Head-crit (02) | every headshot crit uses `2·CDM` (JS L8319-8328) | only on head-crit parts; no head-crit on Corpus humanoids, most Murmur and Techrot, MOA packs; 1×-headshot weapons never (`W:Critical_Hit`, `F:core` §10) | game; per-enemy part data (`05`) | — |
-| D-014 | Absolute crit damage placement (02) | `crit_mult_add` (Crepuscular, Tenacious Bond) and Melee Doughty added after tier scaling: `1 + k(CDM − 1) + abs` (JS L8314-8328; `I:stat` Q10) | added to CDM before tiers: `1 + k(CDM − 1 + abs)` (`W:Arcane_Crepuscular`, `F:core` §9) | game | Compat |
-| D-015 | Cold crit damage (02, 03) | +0.05 per stack (+0.5 more at 10) added to the final multiplier after tier and headshot; also on AoE (JS L10821-10825) | +0.10 at 1, +0.05 per stack to +0.50 at 9, Frozen +1.0; absolute, inside CDM before tiers; not on AoE; 4 stacks max on bosses and overguarded units (`W:Damage/Cold_Damage`, `F:status` §4.5) | game | Compat |
-| D-016 | Hunter Munitions (02) | needs a crit, then rolls `0.3 × min(CC, 1)` (JS L10761-10766): P = 0.3·CC² below 100 % CC | 30 % per critical damage instance (`W:Hunter_Munitions` lines 2, 38) | game; tier independence UNVERIFIED (OQ-018) | Compat |
-| D-017 | Fractional chances (02) | crit, status and multishot fractions rounded to whole percent before rolling (JS L10005, L10012, L10054, L10679) | exact | exact | Compat |
+| D-012 | Custom "Weak Point Increase Damage (as Primary Acuity)" (02) | adds the raw value to the head part `3 + x` (JS L9070-9076) while the Acuity mod itself is stored as 5.25 = 1.5 × 3.5 | ΣWP counts 1.5× on head weak points (`W:Enemy_Body_Parts`) | the custom stat enters ΣWP (head part gains 1.5 × value) | User (T-26) |
+| D-013 | Head-crit (02) | every headshot crit uses `2·CDM` (JS L8319-8328) | only on head-crit parts; no head-crit on Corpus humanoids, most Murmur and Techrot, MOA packs; 1×-headshot weapons never (`W:Critical_Hit`, `F:core` §10) | game; per-enemy part data (`05`) | User (BP-05) |
+| D-014 | Absolute crit damage placement (02) | `crit_mult_add` (Crepuscular, Tenacious Bond) and Melee Doughty added after tier scaling: `1 + k(CDM − 1) + abs` (JS L8314-8328; `I:stat` Q10) | added to CDM before tiers: `1 + k(CDM − 1 + abs)` (`W:Arcane_Crepuscular`, `F:core` §9) | game | — |
+| D-015 | Cold crit damage (02, 03) | +0.05 per stack (+0.5 more at 10) added to the final multiplier after tier and headshot; also on AoE (JS L10821-10825) | +0.10 at 1, +0.05 per stack to +0.50 at 9, Frozen +1.0; absolute, inside CDM before tiers; not on AoE; 4 stacks max on bosses and overguarded units (`W:Damage/Cold_Damage`, `F:status` §4.5) | game | — |
+| D-016 | Hunter Munitions (02) | needs a crit, then rolls `0.3 × min(CC, 1)` (JS L10761-10766): P = 0.3·CC² below 100 % CC | 30 % per critical damage instance (`W:Hunter_Munitions` lines 2, 38) | game; tier independence UNVERIFIED (OQ-018) | — |
 | D-018 | Crit tier on a failed roll (02) | tier from `CC − 99`: one tier too many when frac(CC) ∈ (0.99, 1) (JS L9826) | `floor(CC)` (`F:core` §9) | E-6 | — |
 | D-019 | Multishot floor (02) | none for negative riven multishot (JS L8983-9006) | "When affected by a Multishot curse, Multishot can no longer go below 1 so it will only have an effect if the weapon has innate Multishot ..." (`W:Multishot` L197) | `MS ≥ 1` for every weapon, innate-multishot weapons included | — |
-| D-020 | Proc type selection (02) | 100-slot mask with `ceil(share)` slots per type; last types lose up to n − 1 points (JS L12239-12246, L10022) | exact proportional weights (`W:Status_Effect` §Damage Distribution) | exact | Compat |
+| D-020 | Proc type selection (02) | 100-slot mask with `ceil(share)` slots per type; last types lose up to n − 1 points (JS L12239-12246, L10022) | exact proportional weights (`W:Status_Effect` §Damage Distribution) | exact | — |
 | D-021 | Encumber random status (02, 04) | `round(random × 12)`: Impact and Viral at half weight (JS L10036, L12875) | "Random proc is uniformly chosen from the following and is independent from the weapon's damage distribution" (13 listed statuses); at most one added status per instant of time, shared by simultaneous hits including explosions (`W:Secondary_Encumber` L31, L34, L41-54) | uniform over the 13 listed statuses; one Encumber proc per `08` proc event (the modelling of "instant" is UNVERIFIED, `02` OQ-231) | — |
-| D-022 | Stealth damage (04, 07) | melee non-crit ×7; crit `c + 7`; weapon rank ignored (`getStealthDmgBonus`, JS L8330-8336) | `× (1 + SDB)` non-crit = ×8 at rank 30; crit `1 + SDB + k(CDM − 1)`; `SDB = 1 + 0.2·rank`, capped at rank 30 (`W:Stealth` lines 36-49); weapons with maximum rank 40 `1 + 0.15·rank` (`W:Finisher` L103-104) | game (E-12) | User (T-08) + Compat |
-| D-023 | Weak-point crit chance multiplicative (02) | hidden option `o.w` and per-attack `isWPCritMult` multiply CC by `(1 + WP CC)` (JS L8201-8210) | additive in the relative bucket (`W:Primary_Acuity`, `F:addmul` §10) | additive; option kept for link import | User (T-21, hidden) |
+| D-022 | Stealth damage (04, 07) | melee non-crit ×7; crit `c + 7`; weapon rank ignored (`getStealthDmgBonus`, JS L8330-8336) | `× (1 + SDB)` non-crit = ×8 at rank 30; crit `1 + SDB + k(CDM − 1)`; `SDB = 1 + 0.2·rank`, capped at rank 30 (`W:Stealth` lines 36-49); weapons with maximum rank 40 `1 + 0.15·rank` (`W:Finisher` L103-104) | game (E-12) | User (T-08) |
+| D-023 | Weak-point crit chance multiplicative (02) | hidden option `o.w` and per-attack `isWPCritMult` multiply CC by `(1 + WP CC)` (JS L8201-8210) | additive in the relative bucket (`W:Primary_Acuity`, `F:addmul` §10) | additive | — |
 | D-024 | Proc weights quantized (02) | weights from unquantized modded damage (JS L10063-10077) | not stated (`F:status` §8 open 2) | weights from `q_t`; UNVERIFIED (OQ-004) | — |
-| D-025 | DoT "+1" accumulator (03) | none (JS L9154-9204) | `tick = max(1, (1 + Σ S_i) × C) × M`, one "+1" per tick group; the seeds S_i hold the crit multiplier and the status damage, so neither scales the "+1" (`W:Damage/Calculation` §Damage Over Time, edited 2026-12-14; AC-18). Electricity and Gas group by shared pulse, Slash and Toxin by 10 timing slots, each further by source; Heat is one pool | apply (E-13). What "source" means and the place of V_sd are UNVERIFIED (OQ-023); Part_dot inside the seed by analogy (`03` OQ-301). Alternative grouping: `dot_groups` of T-44 | Compat |
-| D-026 | Heat armor strip (03, 05) | flat 50 % while any Heat stack is live (JS L10815) | ramp: ×0.5^(1/4) every `0.5·(1 + SD)` s to 50 % at 2 s; returns in 4 steps every 1.5 s over 6 s after Heat ends (`W:Damage/Heat_Damage` §Armor Stripping, edited 2026-11-14) | game | Compat |
-| D-027 | Heat stacking (03) | each Heat proc expires on its own timer in the DPS numbers; TTK uses a shared refreshing timer (JS L11139-11143, L13690-13703) | one shared timer refreshed by every new proc; all procs pool into one tick per second; duration = longest SD among stacks (`W:Damage/Heat_Damage` §Stack Combining) | game, both evaluators | Compat |
+| D-025 | DoT "+1" accumulator (03) | none (JS L9154-9204) | `tick = max(1, (1 + Σ S_i) × C) × M`, one "+1" per tick group; the seeds S_i hold the crit multiplier and the status damage, so neither scales the "+1" (`W:Damage/Calculation` §Damage Over Time, edited 2026-12-14; AC-18). Electricity and Gas group by shared pulse, Slash and Toxin by 10 timing slots, each further by source; Heat is one pool | apply (E-13). What "source" means and the place of V_sd are UNVERIFIED (OQ-023); Part_dot inside the seed by analogy (`03` OQ-301). Alternative grouping: `dot_groups` of T-44 | User (T-44) |
+| D-026 | Heat armor strip (03, 05) | flat 50 % while any Heat stack is live (JS L10815) | ramp: ×0.5^(1/4) every `0.5·(1 + SD)` s to 50 % at 2 s; returns in 4 steps every 1.5 s over 6 s after Heat ends (`W:Damage/Heat_Damage` §Armor Stripping, edited 2026-11-14) | game | User (T-23) |
+| D-027 | Heat stacking (03) | each Heat proc expires on its own timer in the DPS numbers; TTK uses a shared refreshing timer (JS L11139-11143, L13690-13703) | one shared timer refreshed by every new proc; all procs pool into one tick per second; duration = longest SD among stacks (`W:Damage/Heat_Damage` §Stack Combining) | game, both evaluators | — |
 | D-028 | Heat inherit (03) | custom stat `heatInherit` replaces the Heat elemental bonus (JS L9154-9204) | a burning target keeps the first source's Heat elemental and faction bonus for later procs; inherited faction applies once (`W:Damage/Heat_Damage` §Heat Inherit) | external first source via the T-26 custom stats `heatInherit` and `heatInheritFaction` (F_inh); same-weapon later procs keep faction² (UNVERIFIED, OQ-006) | User (T-26) |
-| D-029 | Viral and Magnetic after expiry (03) | multiplier keeps its last value after the last stack expires (`I:status` Q6, JS L10320-10321, L10779-10804) | multiplier is 1 without stacks (`W:Damage/Viral_Damage`) | game | Compat |
-| D-030 | Own-hit and same-shot timing (03) | a hit sees its own procs and earlier pellets' procs for every debuff (`timelineStatus`, JS L10093-10136) | a hit deals damage before its procs; sibling pellets do not share Viral; CO counts earlier pellets (`W:Damage/Viral_Damage`, `F:addmul` §1.2) | CD-04 | Compat |
-| D-031 | Target-side terms on DoT ticks (03) | Viral, Magnetic and armor strip frozen at the inducing hit (`I:enemy` §3.3, §9.2) | evaluated when each tick lands (`W:Damage/Viral_Damage`) | CD-05 | Compat |
-| D-032 | Puncture duration (03) | 6 s (JS L5547) | 10 s (`W:Damage/Puncture_Damage`, `W:Status_Effect` tables; `W:Damage` table still says 6 s, outdated) | 10 s | Compat |
+| D-029 | Viral and Magnetic after expiry (03) | multiplier keeps its last value after the last stack expires (`I:status` Q6, JS L10320-10321, L10779-10804) | multiplier is 1 without stacks (`W:Damage/Viral_Damage`) | game | — |
+| D-030 | Own-hit and same-shot timing (03) | a hit sees its own procs and earlier pellets' procs for every debuff (`timelineStatus`, JS L10093-10136) | a hit deals damage before its procs; sibling pellets do not share Viral; CO counts earlier pellets (`W:Damage/Viral_Damage`, `F:addmul` §1.2) | CD-04 | — |
+| D-031 | Target-side terms on DoT ticks (03) | Viral, Magnetic and armor strip frozen at the inducing hit (`I:enemy` §3.3, §9.2) | evaluated when each tick lands (`W:Damage/Viral_Damage`) | CD-05 | — |
+| D-032 | Puncture duration (03) | 6 s (JS L5547) | 10 s (`W:Damage/Puncture_Damage`, `W:Status_Effect` tables; `W:Damage` table still says 6 s, outdated) | 10 s | — |
 | D-033 | Impact duration (03) | 1 s (JS L5545) | 6 s per stack (`W:Damage/Impact_Damage`; the table of `W:Status_Effect`, rewritten 2026-12-23, agrees: 6 s is the status, 1 s the stagger; AC-119) | 6 s | — |
-| D-034 | Blast (03) | unlimited stacks, no detonation; damage `0.3·` scaled by `parseInt(1.5·(1 + SD))` and Blast element mods; ignored by TTK (JS L5571, L9177, L11356-11360, L13669) | 1.5 s fuse per stack (SD lengthens it), one 0.3·H hit at expiry; 10 stacks (4 bosses) or death detonate all; no elemental scaling (`W:Damage/Blast_Damage`, edited 2026-11-03; `W:Damage_over_Time` agrees since 2026-11-29; `W:Damage/Calculation`, edited 2026-11-04, disagrees on host damage at detonation, `03` D-306) | Blast page; no elemental scaling (OQ-007, closed); host damage at detonation UNVERIFIED (`03` D-306, OQ-306) | Compat |
+| D-034 | Blast (03) | unlimited stacks, no detonation; damage `0.3·` scaled by `parseInt(1.5·(1 + SD))` and Blast element mods; ignored by TTK (JS L5571, L9177, L11356-11360, L13669) | 1.5 s fuse per stack (SD lengthens it), one 0.3·H hit at expiry; 10 stacks (4 bosses) or death detonate all; no elemental scaling (`W:Damage/Blast_Damage`, edited 2026-11-03; `W:Damage_over_Time` agrees since 2026-11-29; `W:Damage/Calculation`, edited 2026-11-04, disagrees on host damage at detonation, `03` D-306) | Blast page; no elemental scaling (OQ-007, closed); host damage at detonation UNVERIFIED (`03` D-306, OQ-306) | — |
 | D-035 | Gas (03) | one Gas proc per hit credited `gasStacks × tick`; drops non-crit headshot factor; extra faction in non-crit path (JS L11219-11290; `I:status` Q22) | each proc: 6 ticks at t + 0 .. t + 5, own timer, cap 10 (`W:Damage/Gas_Damage`) | game | — |
-| D-036 | Status duration rounding (03) | `parseInt(D0·(1 + SD))` for every status, incl. debuffs, Blast and Toxic Lash (JS L9085-9093) | DoT ticks rounded down (Lasting Sting note); debuff rounding unknown | CD-06; UNVERIFIED (OQ-005) | Compat |
-| D-037 | Toxic Lash DoT duration and Saryn's passive (03, 04) | fixed 7.5 s for Toxic Lash procs only (7 ticks credited in DPS, 8 in TTK); the weapon's own procs get no Saryn bonus (JS L5555-5561, L13706-13713; no Saryn code in the bundle) | Toxin DoT `floor(6·(1 + SD))` ticks; Saryn passive +25 % SD on every status of Saryn's weapons (`W:Toxic_Lash`, `F:buffs` §1.4, `W:Saryn/Abilities/Passive`) | Saryn's passive (+0.25 SD; "Status Effects inflicted by Saryn's weapons and abilities last 25% longer", additive with Lasting Sting, `W:Saryn/Abilities/Passive` L1-2) applies to every proc of the build when Saryn is the frame; T-16 implies Saryn is the frame (Toxic Lash is not subsumable); counted once if also selected in `04` | — |
-| D-038 | Innate DR on DoT (05) | `(1 − innateDR)²` on most ticks, cubed on armor (JS L10885, L9202) | one application per damage instance (`F:enemy` §9) | once | Compat |
-| D-039 | DoT on shields (05) | ×3 on the shield layer (`Ob`, JS L10576); no source | no such multiplier | ×1 | Compat |
-| D-040 | Armor-layer DoT faction modifier (05) | type modifier applied twice (JS L9198-9202) | once | once | Compat |
+| D-036 | Status duration rounding (03) | `parseInt(D0·(1 + SD))` for every status, incl. debuffs, Blast and Toxic Lash (JS L9085-9093) | DoT ticks rounded down (Lasting Sting note); debuff rounding unknown | CD-06; UNVERIFIED (OQ-005) | User (T-44) |
+| D-037 | Toxic Lash DoT duration and Saryn's passive (03, 04) | fixed 7.5 s for Toxic Lash procs only (7 ticks credited in DPS, 8 in TTK); the weapon's own procs get no Saryn bonus (JS L5555-5561, L13706-13713; no Saryn code in the bundle) | Toxin DoT `floor(6·(1 + SD))` ticks; Saryn passive +25 % SD on every status of Saryn's weapons (`W:Toxic_Lash`, `F:buffs` §1.4, `W:Saryn/Abilities/Passive`) | Saryn's passive (+0.25 SD; "Status Effects inflicted by Saryn's weapons and abilities last 25% longer", additive with Lasting Sting, `W:Saryn/Abilities/Passive` L1-2) applies to every proc of the build when Saryn is the frame; T-16 implies Saryn is the frame (Toxic Lash is not subsumable); counted once if also selected in `04` | User (T-16) |
+| D-038 | Innate DR on DoT (05) | `(1 − innateDR)²` on most ticks, cubed on armor (JS L10885, L9202) | one application per damage instance (`F:enemy` §9) | once | — |
 | D-041 | Mecha Empowered and Eclipse on DoT (03, 04) | Mecha squared on elemental DoT, once on Slash; Eclipse once on elemental DoT, not on Slash; Mecha unconditional (`I:status` Q13, Q24) | Mecha "applied each time damage is calculated" (twice on every DoT), only vs marked targets; Eclipse is part of the modded hit, once on every DoT (`W:Mecha_Empowered`, `W:Damage_over_Time`) | game (E-13 `M_dot`) | — |
-| D-042 | Overguard scaling (05) | f1 below Δ 45, f2 from Δ 45, no smoothstep; Δ = level − BaseLevel (JS L7624-7636) | smoothstep over 45-50; `q = level − 1` per the page text (2026-07 rewrite), `level − BaseLevel` in the wiki gadget (`F:enemy` §7.5) | smoothstep with `q = L − 1`, as `W:Enemy_Level_Scaling` states (OQ-009) | Compat |
-| D-043 | Eximus scaling (05) | default health/shield curves × step factor on absolute level; armor × up to 1.625 (JS L7637-7686) | faction curves with **base level 1 for every Eximus**: q = L − 1 for health, shield and armor; base health `max(1.1·B, c·(B + 900)·k(L))`, c = 0.25 or 0.375, with the step factor k of the **absolute level L**; no armor multiplier (level-scaling gadget of `W:Enemy_Level_Scaling`, revision 2825620: "Dynamically update base level to 1 if eximus is checked"; `F:enemy` §8.2; AC-11) | game (gadget); the lowest allowed level of an Eximus is 1 as well; `05` E-5.4, E-5.5 (OQ-010, closed; IGT-13 is a check only) | Compat |
-| D-044 | Faction scaling curves (05) | Techrot health 0.015Δ^2.1 / 13.64Δ^0.72, shield 3.4106; Scaldra, Amalgam, Anarchs on default; Sentient shield f2 2.0; Infested C2 16.0997 (JS L8048-8095) | Techrot 0.02/2.12, 15.0998/0.70, shield 3.5; Scaldra = Grineer, Amalgam = Corpus, Anarchs = Orokin (Corrupted), now stated by the page: "The formula by which Anarchs and Corrupted health scales", and the same for shields (`W:Enemy_Level_Scaling`; AC-122); Sentient shield 1.6; Infested 16.0998 (page) vs 16.1 (module) (`F:enemy` §7.2-§7.3) | wiki page values; UNVERIFIED where page and module differ | Compat |
-| D-045 | Scaling arithmetic (05) | f64 `f1(1 − s) + f2·s`; values rounded to 0.01 then integer; armor `round` (JS L8096-8125) | f32, growth terms blended without the 1, which is added last: `g = ((g2 − g1)·(3 − 2t))·t² + g1`, multiplier `g + 1`, no pre-grouping of s (`W:Enemy_Level_Scaling`, order of 2026-12-14; AC-122); armor `floor` (wiki gadget) (`F:enemy` §7.1, §3.2) | NP-2, armor floor; the order moves overguard by at most 0.06 %, everything else in the last bits; UNVERIFIED (OQ-026) | Compat |
-| D-046 | Faction damage-type table (05) | Sentient +Magnetic; Amalgam lacks Magnetic; Scaldra resists Toxin; Thrax, Void Angel, Wolf of Saturn Six get none; " Infested", " Sentient" match nothing (JS L5503-5518) | U36 table: Sentient Cold/Radiation, resist Corrosive; Amalgam Electricity/Magnetic, resist Blast; Scaldra resists Gas; overrides per enemy (`W:Damage/Overview_Table`, `Module:DamageTypes/data`, `F:enemy` §2) | wiki table + per-enemy `FactionDamageOverride` | — |
+| D-042 | Overguard scaling (05) | f1 below Δ 45, f2 from Δ 45, no smoothstep; Δ = level − BaseLevel (JS L7624-7636) | smoothstep over 45-50; `q = level − 1` per the page text (2026-07 rewrite), `level − BaseLevel` in the wiki gadget (`F:enemy` §7.5) | smoothstep with `q = L − 1`, as `W:Enemy_Level_Scaling` states (OQ-009) | — |
+| D-043 | Eximus scaling (05) | default health/shield curves × step factor on absolute level; armor × up to 1.625 (JS L7637-7686) | faction curves with **base level 1 for every Eximus**: q = L − 1 for health, shield and armor; base health `max(1.1·B, c·(B + 900)·k(L))`, c = 0.25 or 0.375, with the step factor k of the **absolute level L**; no armor multiplier (level-scaling gadget of `W:Enemy_Level_Scaling`, revision 2825620: "Dynamically update base level to 1 if eximus is checked"; `F:enemy` §8.2; AC-11) | game (gadget); the lowest allowed level of an Eximus is 1 as well; `05` E-5.4, E-5.5 (OQ-010, closed; IGT-13 is a check only) | — |
+| D-044 | Faction scaling curves (05) | Techrot health 0.015Δ^2.1 / 13.64Δ^0.72, shield 3.4106; Scaldra, Amalgam, Anarchs on default; Sentient shield f2 2.0; Infested C2 16.0997 (JS L8048-8095) | Techrot 0.02/2.12, 15.0998/0.70, shield 3.5; Scaldra = Grineer, Amalgam = Corpus, Anarchs = Orokin (Corrupted), now stated by the page: "The formula by which Anarchs and Corrupted health scales", and the same for shields (`W:Enemy_Level_Scaling`; AC-122); Sentient shield 1.6; Infested 16.0998 (page) vs 16.1 (module) (`F:enemy` §7.2-§7.3) | wiki page values; UNVERIFIED where page and module differ | User (T-23) |
+| D-045 | Scaling arithmetic (05) | f64 `f1(1 − s) + f2·s`; values rounded to 0.01 then integer; armor `round` (JS L8096-8125) | f32, growth terms blended without the 1, which is added last: `g = ((g2 − g1)·(3 − 2t))·t² + g1`, multiplier `g + 1`, no pre-grouping of s (`W:Enemy_Level_Scaling`, order of 2026-12-14; AC-122); armor `floor` (wiki gadget) (`F:enemy` §7.1, §3.2) | NP-2, armor floor; the order moves overguard by at most 0.06 %, everything else in the last bits; UNVERIFIED (OQ-026) | — |
+| D-046 | Faction damage-type table (05) | Sentient +Magnetic; Amalgam lacks Magnetic; Scaldra resists Toxin; Thrax, Void Angel, Wolf of Saturn Six get none; " Infested", " Sentient" match nothing (JS L5503-5518) | U36 table: Sentient Cold/Radiation, resist Corrosive; Amalgam Electricity/Magnetic, resist Blast; Scaldra resists Gas; overrides per enemy (`W:Damage/Overview_Table`, `Module:DamageTypes/data`, `F:enemy` §2) | wiki table + per-enemy `FactionDamageOverride` | User (T-23) |
 | D-047 | Unique damage reduction (05) | disabled for every enemy since 2025-10-18 (`unique = "notset"`, JS L7690) | attenuation (U40 health-proportional MDPI/MDPS), flat DR (Archons 20 % + 50 % status, Juggernaut 90 %), Sentient adaptation, Orphix DPS-based DR (`F:enemy` §9) | model where documented, parameters UNVERIFIED (OQ-022); on by default | User (T-28) |
 | D-048 | Shield gate (05) | absent (`I:enemy` §5.3) | 0.1 s at 5 % after a full shield break; weak points and abilities bypass (`W:Shield` §Shield Gating) | MC TTK only (CD-08) | — |
-| D-049 | Layer overflow (05) | overflow of a breaking hit discarded on every layer (`applyDamageLayer`, JS L13805-13809) | overguard: the Update 33.6 note on `W:Overguard` implies that the excess carries over on enemies, a module text speaks of no "damage spillover", neither says what happens to it (AC-17); shield: 5 % during the gate (`W:Shield`) | CD-08: the excess over overguard carries over; UNVERIFIED (OQ-011); alternative `overguard_break` of T-44 | Compat |
+| D-049 | Layer overflow (05) | overflow of a breaking hit discarded on every layer (`applyDamageLayer`, JS L13805-13809) | overguard: the Update 33.6 note on `W:Overguard` implies that the excess carries over on enemies, a module text speaks of no "damage spillover", neither says what happens to it (AC-17); shield: 5 % during the gate (`W:Shield`) | CD-08: the excess over overguard carries over; UNVERIFIED (OQ-011); alternative `overguard_break` of T-44 | User (T-44) |
 | D-050 | Toxin bypass exceptions (05) | none (`I:enemy` §5.1) | Treasurer and Sisters' Hounds shields block Toxin (`W:Shield`, `W:Treasurer`) | enemy flag `toxin_blocked` | — |
-| D-051 | Armor strip option and Corrosive Projection (05) | option applied to base armor before clamps (skipped on Steel Path except at the clamps); Corrosive Projection multiplies with it (JS L7698-7712, L8113-8116, L10805-10820) | ability strips and Corrosive Projection are additive with each other and use total (clamped) armor; Heat and Corrosive multiply (`W:Corrosive_Projection`, `W:Armor` U32 note, `F:enemy` §3.3) | game (E-15) | User (T-07) + Compat |
-| D-052 | Enemy-specific resistance and armor maps (05) | (1) `elemRes` ignored on armor-layer direct hits; (2) the Armor-row TTK (`armorFull` pass) uses the Toxin-only map on shielded targets with Toxin attacks (`JS L11365`; `I:queue` QM16-QM17; the former `08` D-806). The Toxin-only health and armor panel maps are `05` D-504 (Compat) | resistances apply to every instance; every type reaches health and armor once the shield is gone | consistent application | — for both halves: shielded Toxin scenarios are not oracle-safe for the Armor-row TTK |
-| D-053 | Status cap of capped enemies (03, 05) | `maxProcStacks` limits same-type procs inside one hit and live stacks, never DoT damage (JS L10011-10031, L10119-10127) | status-capped enemies (Kuva Liches "no status effect will exceed 4 stacks", U27.3, `W:Bosses` L925; Acolytes; Archons in Archon Hunts) 4 for every status (Kuva Liches Impact 5, Acolytes Impact 3); other bosses Cold 4 and Blast 4 only (`W:Damage/Cold_Damage` L27, L364; `W:Damage/Calculation` L643-645); per-type caps on current pages | CD-07; UNVERIFIED for DoTs (OQ-008) and for the other statuses of ordinary bosses (`05` OQ-531) | Compat |
+| D-051 | Armor strip option and Corrosive Projection (05) | option applied to base armor before clamps (skipped on Steel Path except at the clamps); Corrosive Projection multiplies with it (JS L7698-7712, L8113-8116, L10805-10820) | ability strips and Corrosive Projection are additive with each other and use total (clamped) armor; Heat and Corrosive multiply (`W:Corrosive_Projection`, `W:Armor` U32 note, `F:enemy` §3.3) | game (E-15) | User (T-07) |
+| D-052 | Enemy-specific resistance and armor maps (05) | (1) `elemRes` ignored on armor-layer direct hits; (2) the Armor-row TTK (`armorFull` pass) uses the Toxin-only map on shielded targets with Toxin attacks (`JS L11365`; `I:queue` QM16-QM17; the former `08` D-806). The Toxin-only health and armor panel maps are `05` D-504 | resistances apply to every instance; every type reaches health and armor once the shield is gone | consistent application | — |
+| D-053 | Status cap of capped enemies (03, 05) | `maxProcStacks` limits same-type procs inside one hit and live stacks, never DoT damage (JS L10011-10031, L10119-10127) | status-capped enemies (Kuva Liches "no status effect will exceed 4 stacks", U27.3, `W:Bosses` L925; Acolytes; Archons in Archon Hunts) 4 for every status (Kuva Liches Impact 5, Acolytes Impact 3); other bosses Cold 4 and Blast 4 only (`W:Damage/Cold_Damage` L27, L364; `W:Damage/Calculation` L643-645); per-type caps on current pages | CD-07; UNVERIFIED for DoTs (OQ-008) and for the other statuses of ordinary bosses (`05` OQ-531) | User (T-23) |
 | D-054 | Magnetic break proc (03) | not modelled (`I:status` §5.2) | on shield or overguard break: forced Electricity proc, `0.03·n_MAG·max pool` over 6 s, status damage twice, faction twice (`W:Damage/Magnetic_Damage`, U36) | model (MC; EV in TTK only) | — |
 | D-055 | Steel Path flat base-health bonuses (05) | not modelled (`I:enemy` §2.6) | Juggernaut +1,800 etc. (`Module:Enemies/data` `SteelPathHealthBonus`) | add to base before ×2.5 (gadget order; UNVERIFIED) | — |
 | D-056 | CO status count (04) | number of damage types in the attack's modded damage (+1 for external Viral), static (`getCountDifferentStatuses`, JS L12015-12020) | distinct status types on the target from any source, excluding the hit's own (`W:Condition_Overload_(Mechanic)` §What Counts) | expected or simulated count | User (T-05) |
 | D-057 | CO additive vs multiplicative (04) | global option or per-attack data flag `isCoMult` (JS L9235, L9393) | per-attack catalogue: behaviour, ratio `B_co/B_ref`, "does not apply" list (`W:Condition_Overload_(Mechanic)`) | catalogue (E-11); default `adding`, ρ_co = 1 | User (BP-01) |
-| D-058 | Adding-CO omissions (04) | CO term multiplied by Eclipse, `multiple` and the other map multipliers (JS L9389-9401, L9492-9498) | Eclipse, Garuda, Parasitic Link, Overdriver, Furious Javelin, Longbow Sharpshot, projectile Primary Compression, Dragon Key, falloff, bow charge omit the CO term (`F:addmul` §1.6; the wiki's list also names Duality and Hall of Mirrors, which raise a specter's or clones' damage, not the weapon's, AC-130) | E-11 with `G_F` | Compat |
-| D-059 | CO on AoE and Incarnon flat (04) | off for every `shot_type == "AoE"` and slam; the Incarnon-flat path applies additive CO even with conditions off, on AoE and on slams, and drops Sharpshot (JS L9402-9414; `I:stat` Q2) | hitscan explosions give CO to the directly hit target from the hitscan damage; flat excluded from B_co on Adding attacks (`F:addmul` §1.3, §1.7) | catalogue rules | — |
-| D-060 | Secondary Shiver (04) | +4.5 whenever conditions are on, Cold stacks not read (JS L9365) | +0.45 per Cold stack on the target (`W:Secondary_Shiver`) | per stack (expected or simulated) | Compat (n_COL = 10 whenever conditions are on; `04` OQ-434) |
+| D-058 | Adding-CO omissions (04) | CO term multiplied by Eclipse, `multiple` and the other map multipliers (JS L9389-9401, L9492-9498) | Eclipse, Garuda, Parasitic Link, Overdriver, Furious Javelin, Longbow Sharpshot, projectile Primary Compression, Dragon Key, falloff, bow charge omit the CO term (`F:addmul` §1.6; the wiki's list also names Duality and Hall of Mirrors, which raise a specter's or clones' damage, not the weapon's, AC-130) | E-11 with `G_F` | User (BP-01) |
+| D-059 | CO on AoE and Incarnon flat (04) | off for every `shot_type == "AoE"` and slam; the Incarnon-flat path applies additive CO even with conditions off, on AoE and on slams, and drops Sharpshot (JS L9402-9414; `I:stat` Q2) | hitscan explosions give CO to the directly hit target from the hitscan damage; flat excluded from B_co on Adding attacks (`F:addmul` §1.3, §1.7) | catalogue rules | User (BP-01) |
+| D-060 | Secondary Shiver (04) | +4.5 whenever conditions are on, Cold stacks not read (JS L9365) | +0.45 per Cold stack on the target (`W:Secondary_Shiver`) | per stack (expected or simulated) | — |
 | D-061 | Conditional stacks over time (04) | Galvanized, arcanes, on-kill mods fixed at max stacks under "trigger all conditions", else ignored (`I:queue` §8) | stacks ramp and decay with their triggers (`F:mods` §6.1) | T-02 modes `all_max`, `none`, `simulated` | User (T-02) |
-| D-062 | Light-attack combo (04, 07) | combo-scaled bonuses use 12× when the option is off (`combo_counter = 11`, JS L8219-8224, L9906-9910) | combo ramps from Initial Combo with hits (`W:Melee_Combo`) | option off → simulated ramp | User (T-10) + Compat |
+| D-062 | Light-attack combo (04, 07) | combo-scaled bonuses use 12× when the option is off (`combo_counter = 11`, JS L8219-8224, L9906-9910) | combo ramps from Initial Combo with hits (`W:Melee_Combo`) | option off → simulated ramp | User (T-10) |
 | D-063 | Combo range (07) | combo inputs accept 1-13 for every weapon (`I:feat` quirk 5) | cap 12×; Venka Prime 13×; Dex Nikana 11 per tier, cap 11× (`W:Melee_Combo`) | clamp to the weapon's cap | — |
-| D-064 | Heavy-attack combo model (07) | combo spent every `int(0.8·hits/T) + heavyHits` hits, never rebuilt, Initial Combo restored instantly (JS L12158-12181) | combo gained per stance hit, spent by heavies with HAE retention (≤ 0.9), Initial Combo regenerates at 40/s (`W:Melee_Combo`, `W:Melee`) | game | Compat (`07` E-7.39) |
-| D-065 | Melee hit timing (07) | hits spread evenly over the window; heavy count from the default stance table even with a stance mod; slams 1/s and forced `statuses[0]` on every slam hit (JS L10137-10216, L12115-12150) | stance combo durations and per-hit lists; per-weapon heavy, wind-up and slam attacks (`Module:Stances/data`, `F:melee` §1-§4) | game data; uniform spacing inside a combo (UNVERIFIED) | Compat (`07` E-7.38) |
-| D-066 | Sniper combo (06) | fixed multiplier, 1.5 by default even with the option off (JS L10326-10330) | count rises per hit, `M = 1.5 + 0.5·floor(log3(count/MinCombo))`, decays (`W:Sniper_Rifle`) | simulated unless T-12 fixes it | User (T-12) + Compat |
+| D-064 | Heavy-attack combo model (07) | combo spent every `int(0.8·hits/T) + heavyHits` hits, never rebuilt, Initial Combo restored instantly (JS L12158-12181) | combo gained per stance hit, spent by heavies with HAE retention (≤ 0.9), Initial Combo regenerates at 40/s (`W:Melee_Combo`, `W:Melee`) | game | User (BP-14) |
+| D-065 | Melee hit timing (07) | hits spread evenly over the window; heavy count from the default stance table even with a stance mod; slams 1/s and forced `statuses[0]` on every slam hit (JS L10137-10216, L12115-12150) | stance combo durations and per-hit lists; per-weapon heavy, wind-up and slam attacks (`Module:Stances/data`, `F:melee` §1-§4) | game data; uniform spacing inside a combo (UNVERIFIED) | User (T-30) |
+| D-066 | Sniper combo (06) | fixed multiplier, 1.5 by default even with the option off (JS L10326-10330) | count rises per hit, `M = 1.5 + 0.5·floor(log3(count/MinCombo))`, decays (`W:Sniper_Rifle`) | simulated unless T-12 fixes it | User (T-12) |
 | D-067 | Spiteful Defilement (04) | doubles the whole crit multiplier when total stacks < 3 (JS L10752-10760) | "Despite what the in-game description says, the bonus is a +1x flat bonus to critical damage, calculated after percentage modifiers, similarly to Tenacious Bond's bonus" (`W:Phenmor` L133-139); applies with fewer than 3 distinct statuses | +1.0 in ΣCD_abs when `n < 3` (with Vital Sense and CDM0 2.0: CDM 5.401, where ΣCD_rel would give 6.402; `02` TV-02-01) | — |
 | D-068 | Melee Careen and Archon Electricity ability shard (04) | unconditional multipliers (JS L10466, L10389); the shard applies to exalted weapons | Careen ×2.5 only vs Frozen targets; ability-damage shards never apply to exalted weapons (`W:Melee_Careen`, `W:Archon_Shard`) | game | — |
 | D-069 | Per-status status-damage bonuses (03) | Emerald Toxin etc. added to the product `zb` (outside `multiple` and other factors) (JS L11003, L11084) | additive with Elementalist inside one bucket (`W:Archon_Shard` line 337) | inside A_sd (E-13) | — |
 | D-070 | Hunter Munitions proc as a stack (03) | its Slash DoT is credited but never enters the timeline (JS L10761-10766) | it is a Slash status | counts for stacks and CO | — |
-| D-071 | Xata's Whisper (04) | double-counts headshot and vulnerability, ×21 in non-crit branches, innate DR inside the armor argument (JS L11403, L11584, L11763, L13226-13243) | E-14 (`W:Extra_Hit`, `W:Xata's_Whisper`) | E-14; Blast-detonation trigger modelled in MC (UNVERIFIED magnitude) | — |
-| D-072 | Toxic Lash damage types (04) | the extra hit inherits the weapon's per-type modifiers (JS L11465-11495) | it is a Toxin instance (`W:Toxic_Lash`) | E-14 | — |
-| D-073 | Primary Debilitate faction (03) | faction applied a third time on its procs (JS L11459) | "The extra Status Effect created by this arcane is applied as a separate damage instance, causing Faction Damage Bonuses to multiply the Damage over Time effect of Heat, Electricity, and Toxin status three separate times" (`W:Primary_Debilitate` L31; `W:Extra_Hit` §Weapon Effects, `04` §6.5) | three times: the inspiration's count agrees with the game; the seed of the 0-damage extra hit's proc is UNVERIFIED (`03`, `03` OQ-313, `04` OQ-414) | — (seed rule not compared) |
-| D-074 | Nightwatch Napalm (03, 06) | DoT base 75 overwritten by 150; progenitor scaling; credited at hit (JS L10409-10441) | blaze 150 Heat per tick (the page says the description is outdated), 6 ticks from 0 s, once per second, no crit; Napalm Heat procs last D0 = 3 s (`W:Nightwatch_Napalm` §Notes) | page values: the inspiration's 150 agrees; the differences are progenitor scaling and crediting at hit; UNVERIFIED | — |
-| D-075 | Bow cycle (06) | `1/(CT + reload)` per shot plus a magazine reload after every shot: interval `CT + 2·reload` (JS L12290-12293, L12333-12348) | `EFR = 1/(CT + Reload)`, no separate reload (`W:Fire_Rate`, `W:Bow`) | game | Compat |
-| D-076 | Charge weapons (06) | `1/(CT + reload)` per shot plus magazine reloads; only shot 0 pays the charge (JS L12296, L12351) | `EFR = 1/(CT + 1/FR)`; Lanka `1/CT`; magazine reload as usual (`W:Fire_Rate`) | game | Compat |
+| D-071 | Xata's Whisper (04) | double-counts headshot and vulnerability, ×21 in non-crit branches, innate DR inside the armor argument (JS L11403, L11584, L11763, L13226-13243) | E-14 (`W:Extra_Hit`, `W:Xata's_Whisper`) | E-14; Blast-detonation trigger modelled in MC (UNVERIFIED magnitude) | User (T-44) |
+| D-072 | Toxic Lash damage types (04) | the extra hit inherits the weapon's per-type modifiers (JS L11465-11495) | it is a Toxin instance (`W:Toxic_Lash`) | E-14 | User (T-44) |
+| D-073 | Primary Debilitate faction (03) | faction applied a third time on its procs (JS L11459) | "The extra Status Effect created by this arcane is applied as a separate damage instance, causing Faction Damage Bonuses to multiply the Damage over Time effect of Heat, Electricity, and Toxin status three separate times" (`W:Primary_Debilitate` L31; `W:Extra_Hit` §Weapon Effects, `04` §6.5) | three times; the seed of the 0-damage extra hit's proc is UNVERIFIED (`03`, `03` OQ-313, `04` OQ-414) | — |
+| D-074 | Nightwatch Napalm (03, 06) | DoT base 75 overwritten by 150; progenitor scaling; credited at hit (JS L10409-10441) | blaze 150 Heat per tick (the page says the description is outdated), 6 ticks from 0 s, once per second, no crit; Napalm Heat procs last D0 = 3 s (`W:Nightwatch_Napalm` §Notes) | page values (150, not the number of the description); UNVERIFIED | — |
+| D-075 | Bow cycle (06) | `1/(CT + reload)` per shot plus a magazine reload after every shot: interval `CT + 2·reload` (JS L12290-12293, L12333-12348) | `EFR = 1/(CT + Reload)`, no separate reload (`W:Fire_Rate`, `W:Bow`) | game | — |
+| D-076 | Charge weapons (06) | `1/(CT + reload)` per shot plus magazine reloads; only shot 0 pays the charge (JS L12296, L12351) | `EFR = 1/(CT + 1/FR)`; Lanka `1/CT`; magazine reload as usual (`W:Fire_Rate`) | game | — |
 | D-077 | Semi-auto cap (06) | none; no `trigger` field read (`I:agg` §2.3) | 10 shots/s (Komorex ≈ 8) (`W:Fire_Rate` §Mechanics) | cap 10 with per-weapon override; UNVERIFIED value (OQ-012) | — |
-| D-078 | Beam damage ramp (06) | not modelled (`I:agg` §2.3) | rises to 100 % over 0.6 s, decays after 0.8 s idle over 2 s (`W:Continuous_Weapon`); 21 weapon pages print their own low value (AC-78) | linear ramp. A printed value is the level of the first tick (rulings R-F, R-H); a beam without one starts from 0.20 and its first tick already lies one interval into the ramp. Values, formulas and the one exception (Kuva Nukor, a dated reading): `06` §7.1. That a printed value means the first tick is inferred (IGT-77, a check) | Compat |
-| D-079 | Spool-up (06) | no spool code in the scheduler (JS L12251-12406) | rate rises from a start fraction per shot (Gorgon 9 shots from 20 %) (weapon pages, `F:weapon` §6) | game; reset rule UNVERIFIED | Compat |
-| D-080 | Burst delay (06) | divided by `(1 + speed)` and multiplied by `(1 + speed_mult)` (JS L8936-8952) | `BD / (1 + max(0, ΣFR))` (`W:Fire_Rate` §Burst; inspiration changelog 2026-01-28 agrees on scaling) | game; UNVERIFIED numerically (OQ-014) | — |
-| D-081 | Shot-count bound (06) | planned count `Pa` truncates: rates below `1/T` give 0 shots (JS L12299-12321) | — | event loop only | — |
+| D-078 | Beam damage ramp (06) | not modelled (`I:agg` §2.3) | rises to 100 % over 0.6 s, decays after 0.8 s idle over 2 s (`W:Continuous_Weapon`); 21 weapon pages print their own low value (AC-78) | linear ramp. A printed value is the level of the first tick (rulings R-F, R-H); a beam without one starts from 0.20 and its first tick already lies one interval into the ramp. Values, formulas and the one exception (Kuva Nukor, a dated reading): `06` §7.1. That a printed value means the first tick is inferred (IGT-77, a check) | User (BP-23) |
+| D-079 | Spool-up (06) | no spool code in the scheduler (JS L12251-12406) | rate rises from a start fraction per shot (Gorgon 9 shots from 20 %) (weapon pages, `F:weapon` §6) | game; reset rule UNVERIFIED | User (BP-22) |
+| D-080 | Burst delay (06) | divided by `(1 + speed)` and multiplied by `(1 + speed_mult)` (JS L8936-8952) | `BD / (1 + max(0, ΣFR))` (`W:Fire_Rate` §Burst) | game; UNVERIFIED numerically (OQ-014) | — |
 | D-082 | Battery and per-shell reload (06) | battery recharge uses the ammo-efficiency-inflated magazine; `reloadRate` mods divide a rate; no 0.5 s delay floor; per-shell reloaders use the flat `base/(1 + reload mods)`, ignoring the magazine dependence (JS L9019-9041, L12278-12287; `I:stat` Q21) | battery: `δ/(1 + RS) + Mag/Rate`, and reload-speed bonuses cannot push δ below 0.5 s (data delays below 0.5 s exist, Dex Pixia 0.25; `W:Reload` L54, `06` OQ-608); per shell: `(t_se + t_sh·Mag)/(1 + RS)` (`W:Reload`, `W:Battery_Weapon`) | game | — |
 | D-083 | Ammo cost and efficiency (06) | 0.5 ammo for every attack of a BEAM-tagged weapon; efficiency up to 0.999999 (JS L12267-12273, L12464-12471) | per-attack `AmmoCost`; efficiency capped at 0.75 (Hotfix 44.1.3); infinite-ammo states separate (`W:Ammo`) | game | — |
 | D-084 | First- and last-shot marks (06) | groups of `perMag` shots by index, also for infinite magazines (JS L12182-12196) | first shot = counter at Mag − 1 after a shot; last shot of a real magazine (`W:Primed_Chamber`, `W:Synth_Charge`) | game | — |
 | D-085 | Damage falloff (06) | display only (JS L7841-7842) | applied by distance; progenitor part falls 100 % → 0 % linearly; Incarnon flat ignores falloff (bug) (`W:Damage_Falloff`) | applied at distance T-27 (default 0 m) | User (T-27) |
-| D-086 | DoT accounting in DPS (08) | full DoT credited at the applying hit, never truncated at the window (JS L10982-10986) | ticks land over time | landed for our metrics; credited for parity outputs | Compat |
-| D-087 | DPS statistic (08) | median of 1-s buckets filled by hit index, not time (JS L12787-12805) | — | `dps_window` (mean landed damage / T); parity output kept | Compat |
-| D-088 | Averaging (08) | runs for 5 s wall-clock; "Avg" shows a median (JS L14273-14485) | — | fixed `n_runs`; mean and median labelled | — |
-| D-089 | TTK simulation (08) | base durations (SD ignored), Blast ignored, Toxic Lash 8 ticks, per attack only, frozen target-side terms (JS L13593-13804) | game rules of `03` and `05` | one event model for DPS and TTK | Compat |
-| D-090 | Combine attack effects (08) | timelines merged by hit index; merged procs never expire (JS L12540-12549) | — | merge by time, normal expiry | — |
-| D-091 | Index-mode status extension (08) | uses `round(N/T)` hits per second; 0 below 0.5 hits/s (JS L10295-10310, L10349) | — | time-based only | — |
-| D-092 | Mod capacity and polarity (09) | not modelled (`I:opt` §8) | capacity, drain, polarity, Forma rules (`W:Mod`, `W:Polarity`, `F:mods` §2) | optional constraint modes (09); capacity mode `any_forma` by default | User (T-35, T-36) + Compat (capacity mode `ignore`) |
+| D-092 | Mod capacity and polarity (09) | not modelled (`I:opt` §8) | capacity, drain, polarity, Forma rules (`W:Mod`, `W:Polarity`, `F:mods` §2) | optional constraint modes (09); capacity mode `any_forma` by default | User (T-35, T-36) |
 | D-093 | Mod incompatibility (09) | substring name test plus asymmetric `uncomp` lists (JS L6998-7007, `I:model` Q18-Q19) | same hidden parent type; wiki `Incompatible` lists, union of both directions (`W:Mod/Compatibility`, `F:mods` §5) | wiki lists | — |
-| D-094 | Custom critical chance on heavy attacks (07) | custom crit chance added once per non-empty slot and twice in the per-hit path (`I:stat` Q7-Q8) | — | added once | — |
 | D-095 | Sonar on DoT (03; wiki-versus-wiki, section 1.4 rule (c)) | no Sonar input (no Sonar code in `min.pretty.js`) | `W:Sonar` L25-26: DoTs "will have their damage calculated on the resulting damage if proc'd from a hit that hits a Sonar weakspot" (revision 2813083, 2026-09-25, after the U44 rework: "All status DoTs are affected by Sonar now"); loser: `W:Damage_over_Time` L171 and `W:Damage/Slash_Damage` L60 (pre-rework statement that the spot raises the hit, not the proc; the DoT page's sentence was only shortened since, revision 2827345 of 2026-12-05, without a new test) | `Part_dot = Part` (E-13); Detect Vulnerability by analogy, UNVERIFIED (`03` OQ-312) | — |
+
+The ids D-017, D-039, D-040, D-081, D-086, D-087, D-088, D-089, D-090, D-091 and D-094 are retired: their rows only
+described the inspiration, and what they decided stands in sections 3, 4 and 6.3. Ids are not reused.
 
 ---
 
 ## 6. User-facing toggles that change mechanics
 
-Parity source: the inspiration's "Select additional options" panel, custom-stat popup and simulation controls
-(`I:feat` §8, §9, §11; `I:model` §4.5). Every toggle below is part of the scenario, is saved in our build link, and
-changes the engine exactly as defined. Values are fractions unless stated (the UI shows percent).
+Every toggle below is part of the scenario, is saved in our build link, and changes the engine exactly as defined. Values
+are fractions unless stated (the UI shows percent).
 
 ### 6.1 Toggle definitions
 
-| ID | Toggle (inspiration control, link key) | Values, default | Engine definition |
+| ID | Toggle (control) | Values, default | Engine definition |
 |---|---|---|---|
 | T-01 | Fight window ("Continuous firing / attack duration", slider) | 1-60 s (advanced 1-600), 20 | sets `t_win` (section 4.1) |
-| T-02 | Conditions ("Trigger all conditions for mods with conditions", `o.m`) | `all_max` (inspiration on, default), `none` (inspiration off), `simulated` (ours) | See 6.2; order of evaluation: E-10.2 (`10` §4.2). |
-| T-03 | Hit location ("Headshot/Weak Point bonus active", `o.hs`) | `body` (default), `head`, `weak_point` (non-head, ours), `part(<name>)` (ours: any part of the enemy's `05` part list by name, such as Juggernaut maw or belly or a crit-promotion part; `02` OQ-229, `05` OQ-523) | every direct damage instance (not radial, not extra hits except Xata, DoT inherits) uses E-7 with the selected part from `05` (`head` = first part with the headshot flag; `weak_point` = first non-head weak point, else body); `torso_only` attacks (Peacemaker, `02` §4.10) ignore T-03 and hit the body part; radial instances use the body part (the parent instance's part for `radial_parent_part` attacks, `02` §4.10); weak-point-conditional effects trigger |
-| T-04 | CO multiplicative ("damage per status calculated as multiplicative", `o.md`) | off (default) / on | on: every attack whose CO behaviour is `adding` uses `multiplying` with ρ_co = 1; `none` stays `none` |
-| T-05 | CO status count ("Manual selection of the total number of statuses", `o.ms`; plus ours) | `expected` (default), `weapon_types` (inspiration rule), `manual(N)`, N ∈ 1..50 | n for CO-type bonuses: `expected` = section 4.2 (EV) or the live target state (MC); `weapon_types` = number of nonzero damage types of the attack after combination, +1 if T-06 is on and the attack has no Viral; `manual` = N. At most 20 distinct types can be on a target (section 2.2), so 20 is the natural maximum of n |
-| T-06 | External Viral (`o.v`) | off / N ∈ 1..10, default off (10 when switched on) | the target permanently holds N Viral stacks from another source; own Viral stacks add, capped at the Viral cap (enemy cap applies); Viral counts as present for n. T-06 is T-43 restricted to Viral, kept for link import |
-| T-07 | External armor strip (`o.d`) | 0-0.99, 0 | an ability-type strip of total armor in E-15 (additive with Corrosive Projection) |
-| T-08 | Stealth (melee) (`o.s`) | off / on; weapon rank 0..maximum rank (30 or 40), default the maximum | every melee hit uses `c_k = 1 + SDB + k(h·CDM − 1)` with SDB of section 2.4 (`1 + 0.2·min(rank, 30)`, or `1 + 0.15·rank` for maximum-rank-40 weapons); the DoT of such a hit inherits it |
-| T-09 | Heavy attack (melee) and start combo (`o.h`) | off / on; start multiplier 1..weapon cap, default 12 | attacks without an explicit heavy flag are evaluated as heavy attacks (`07`); the first heavy uses the start multiplier; consumption and regeneration per `07` |
+| T-02 | Conditions ("Trigger all conditions for mods with conditions") | `all_max` (default), `none`, `simulated` | See 6.2; order of evaluation: E-10.2 (`10` §4.2). |
+| T-03 | Hit location ("Headshot/Weak Point bonus active") | `body` (default), `head`, `weak_point` (non-head, ours), `part(<name>)` (ours: any part of the enemy's `05` part list by name, such as Juggernaut maw or belly or a crit-promotion part; `02` OQ-229, `05` OQ-523) | every direct damage instance (not radial, not extra hits except Xata, DoT inherits) uses E-7 with the selected part from `05` (`head` = first part with the headshot flag; `weak_point` = first non-head weak point, else body); `torso_only` attacks (Peacemaker, `02` §4.10) ignore T-03 and hit the body part; radial instances use the body part (the parent instance's part for `radial_parent_part` attacks, `02` §4.10); weak-point-conditional effects trigger |
+| T-05 | CO status count ("Manual selection of the total number of statuses") | `expected` (default), `manual(N)`, N ∈ 1..50 | n for CO-type bonuses: `expected` = section 4.2 (EV) or the live target state (MC); `manual` = N. At most 20 distinct types can be on a target (section 2.2), so 20 is the natural maximum of n |
+| T-07 | External armor strip | 0-0.99, 0 | an ability-type strip of total armor in E-15 (additive with Corrosive Projection) |
+| T-08 | Stealth (melee) | off / on; weapon rank 0..maximum rank (30 or 40), default the maximum | every melee hit uses `c_k = 1 + SDB + k(h·CDM − 1)` with SDB of section 2.4 (`1 + 0.2·min(rank, 30)`, or `1 + 0.15·rank` for maximum-rank-40 weapons); the DoT of such a hit inherits it |
+| T-09 | Heavy attack (melee) and start combo | off / on; start multiplier 1..weapon cap, default 12 | attacks without an explicit heavy flag are evaluated as heavy attacks (`07`); the first heavy uses the start multiplier; consumption and regeneration per `07` |
 | T-10 | Light-attack combo multiplier | off (simulated ramp) / M ∈ 1..cap, default off | M fixes `combo_mult` for combo-scaled bonuses (Blood Rush, Weeping Wounds, Gladiator); light attacks are never multiplied by the combo multiplier. M also feeds the upper combo gate of Melee Scourge, which stops at a multiplier of 6 (`W:Melee_Scourge`) |
-| T-11 | Combo ability multiplier (exalted, `o.ac`) | `simulated` (default) / fixed 1..12 | the ability combo multiplier of pseudo-exalted melee weapons (Shadow Clones, Landslide Fists, Shattered Lash, Whipclaw). `simulated`: an ordinary combo counter that starts at the build's Initial Combo and grows with each cast (`07` §6.10; the cast interval is T_cyc of the T-30 plan `cycle_loop`, 1.0 s; AC-10). A fixed value replaces the simulated one |
-| T-12 | Sniper combo multiplier (`o.sc`) | off (simulated count) / M ∈ 1.5..100 | M fixes `sniper_combo_mult` for sniper-combo attacks |
-| T-13 | Roar (`o.r`) | off (default) / on, value mode `auto` (default) or `manual`; `manual` starts at 0.30 | `sum_faction += value`. `auto`: listed value × Strength; for an ally's Roar (T-37) the caster Strength input and the subsumed value 0.30, unless the user picks the native value. Value modes: see below the table |
-| T-14 | Eclipse (`o.z`) | off (default) / on, value mode `auto` (default) or `manual`; `manual` starts at 0.30 | factor `1 + value` in `G_F` |
-| T-15 | Xata's Whisper (`o.x`) | off (default) / on, value mode `auto` (default) or `manual`; `manual` starts at 0.26 | extra hit E-14 with `p_xh = value` |
-| T-16 | Toxic Lash (`o.l`) | off (default) / on, value mode `auto` (default) or `manual`; `manual` starts at 0.30; sub-option "target has Spores", off by default, suggested when the frame is Saryn | extra hit E-14, `p_xh = value` (×2 for melee), forced Toxin proc; implies Saryn is the frame, so Saryn's passive adds +0.25 SD to every proc of the build (D-037). With Spores on the target the direct extra hit counts twice and the forced Toxin proc once ("will take TWO Extra Hits from Toxic Lash, though the target will receive only one stack of Toxin status", `W:Toxic_Lash`; AC-53) |
-| T-17 | Nourish (`o.n`) | off (default) / on, value mode `auto` (default) or `manual`; `manual` starts at 0.45 | `sum_elem[VIR] += value`, non-combining |
-| T-18 | Flat crit chance ("~Kullervo, Harrow", `o.j`) | off (default) / on; mode `flat` (default) with a value (0.50) and a weapon scope chosen by the user, `covenant` with a value, or `wrathful_advance` | `flat`: `sum_cc_abs += value` on the weapons of the scope (all weapons until the user narrows it, Decision); `covenant`, all weapons: the value is Covenant's v_cov, entering ΣCC_abs as `min(v_cov, 0.50)` on non-weak-point hits and `min(4·v_cov, 2.00)` on weak-point hits (`02` E-2.4; `04` OQ-421); `wrathful_advance`, melee and exalted melee only: `sum_cc_abs += 2.00·Str` native or `1.00·Str` subsumed ("melee final critical chance", `W:Wrathful_Advance`; AC-132) |
-| T-19 | Phoenix Talons ("Madurai", `o.g`) | off / on | Phoenix Talons per D-007 |
-| T-20 | Ability strength (`o.t`) | 0-10, 1.0 | `strength` (Str) for exalted weapons and Strength-scaled weapon effects |
-| T-21 | Weak-point crit chance multiplicative (`o.w`, hidden) | off / on | on: weak-point crit chance multiplies `(1 + WP CC)` instead of adding (D-023); kept for link import |
-| T-22 | Combine attack effects (popup) | per family (section 2.3); default on in the game profile, off in the compat profile | on: the family is one evaluation unit whose attacks share one target status timeline merged by time, with group TTK (CD-12, `08` E-8.23); off: every attack is its own unit (parity); two firing attacks of one weapon grouped by the user keep independent schedules (`06` OQ-628) |
+| T-11 | Combo ability multiplier (exalted) | `simulated` (default) / fixed 1..12 | the ability combo multiplier of pseudo-exalted melee weapons (Shadow Clones, Landslide Fists, Shattered Lash, Whipclaw). `simulated`: an ordinary combo counter that starts at the build's Initial Combo and grows with each cast (`07` §6.10; the cast interval is T_cyc of the T-30 plan `cycle_loop`, 1.0 s; AC-10). A fixed value replaces the simulated one |
+| T-12 | Sniper combo multiplier | off (simulated count) / M ∈ 1.5..100 | M fixes `sniper_combo_mult` for sniper-combo attacks |
+| T-13 | Roar | off (default) / on, value mode `auto` (default) or `manual`; `manual` starts at 0.30 | `sum_faction += value`. `auto`: listed value × Strength; for an ally's Roar (T-37) the caster Strength input and the subsumed value 0.30, unless the user picks the native value. Value modes: see below the table |
+| T-14 | Eclipse | off (default) / on, value mode `auto` (default) or `manual`; `manual` starts at 0.30 | factor `1 + value` in `G_F` |
+| T-15 | Xata's Whisper | off (default) / on, value mode `auto` (default) or `manual`; `manual` starts at 0.26 | extra hit E-14 with `p_xh = value` |
+| T-16 | Toxic Lash | off (default) / on, value mode `auto` (default) or `manual`; `manual` starts at 0.30; sub-option "target has Spores", off by default, suggested when the frame is Saryn | extra hit E-14, `p_xh = value` (×2 for melee), forced Toxin proc; implies Saryn is the frame, so Saryn's passive adds +0.25 SD to every proc of the build (D-037). With Spores on the target the direct extra hit counts twice and the forced Toxin proc once ("will take TWO Extra Hits from Toxic Lash, though the target will receive only one stack of Toxin status", `W:Toxic_Lash`; AC-53) |
+| T-17 | Nourish | off (default) / on, value mode `auto` (default) or `manual`; `manual` starts at 0.45 | `sum_elem[VIR] += value`, non-combining |
+| T-18 | Flat crit chance ("~Kullervo, Harrow") | off (default) / on; mode `flat` (default) with a value (0.50) and a weapon scope chosen by the user, `covenant` with a value, or `wrathful_advance` | `flat`: `sum_cc_abs += value` on the weapons of the scope (all weapons until the user narrows it, Decision); `covenant`, all weapons: the value is Covenant's v_cov, entering ΣCC_abs as `min(v_cov, 0.50)` on non-weak-point hits and `min(4·v_cov, 2.00)` on weak-point hits (`02` E-2.4; `04` OQ-421); `wrathful_advance`, melee and exalted melee only: `sum_cc_abs += 2.00·Str` native or `1.00·Str` subsumed ("melee final critical chance", `W:Wrathful_Advance`; AC-132) |
+| T-19 | Phoenix Talons ("Madurai") | off / on | Phoenix Talons per D-007 |
+| T-20 | Ability strength | 0-10, 1.0 | `strength` (Str) for exalted weapons and Strength-scaled weapon effects |
+| T-22 | Combine attack effects (popup) | per family (section 2.3); default on | on: the family is one evaluation unit whose attacks share one target status timeline merged by time, with group TTK (CD-12, `08` E-8.23); off: every attack is its own unit; two firing attacks of one weapon grouped by the user keep independent schedules (`06` OQ-628) |
 | T-23 | Enemy options (`05`): level; Steel Path; Eximus and Eximus kind (`generic` default, Entropic, Guardian); party size 1..4 (1..6 in The Icebind), which feeds squad scaling and the mission modifiers; mission modifier (`05` §7.5); `armor_hydroid`; squad Corrosive Projection count and Coaction Drift; external shield strip (`05` E-5.16); flat base-armor strip rate; target inside a Guardian or Prosecutor aura; `context_overguard`; `shield_removed_externally` and `pt_shield_type` (`05` E-5.26); `overrides` per enemy: health, armor, shield, overguard, status cap, status immunity, flat DR, type resistance, "armor cannot be stripped", attenuation per hit and per second, scaling class | `05` defaults (none or `generic`); party size 1 (solo, Decision); every override empty, with the derived value shown as placeholder ("unknown" for attenuation fractions no source gives, AC-124) | `05` (E-5.4, E-5.5, §4.1 Eximus kind, §7.5, §7.6 and E-5.27 auras, §9.3-§9.4, E-5.11 flat strip rate, §10.3, E-5.26) |
-| T-24 | Progenitor element and value (`j`, `jv`) | 7 elements; 0.25-0.60, default 0.60 | `progenitor_type`, `progenitor_frac` |
-| T-25 | Kitgun grip and loader, zaw grip and link, Chromatic Blade element, Reactive Storm equipped | per item | inputs to ST-1 (`06`, `07`, `04`); Reactive Storm's element is derived from the target's `damage_faction` (`01` Table 4.10-A; "consistent regardless of Mods", `W:Reactive_Storm` L56); a user-chosen type exists only as a compat link-import option (`01` D-101) |
-| T-26 | Custom stat values (popup, `p.*`) | see 6.3 | each value is added to the bucket in 6.3 |
+| T-24 | Progenitor element and value | 7 elements; 0.25-0.60, default 0.60 | `progenitor_type`, `progenitor_frac` |
+| T-25 | Kitgun grip and loader, zaw grip and link, Chromatic Blade element, Reactive Storm equipped | per item | inputs to ST-1 (`06`, `07`, `04`); Reactive Storm's element is derived from the target's `damage_faction` (`01` Table 4.10-A; "consistent regardless of Mods", `W:Reactive_Storm` L56) |
+| T-26 | Custom stat values (popup) | see 6.3 | each value is added to the bucket in 6.3 |
 | T-27 | Target distance (ours) | 0-1000 m, 0 | `distance` d for falloff (`06`); 0 also means "no distance given", for BP-16 only |
-| T-28 | Unique damage reduction (ours) | on (default) / off | off: attenuation, M_dps, adaptation and every flat enemy DR (innate, class, status and part DR) are ignored (`05` §15.5). Off is not inspiration parity: the inspiration always applies its own `innateDR` table (32 enemies); oracle tests avoid the enemies listed in `05` OQ-522 in both settings |
+| T-28 | Unique damage reduction (ours) | on (default) / off | off: attenuation, M_dps, adaptation and every flat enemy DR (innate, class, status and part DR) are ignored (`05` §15.5). |
 | T-29 | Monte Carlo runs and seed (replaces "Calculate average values over several cycles") | `n_runs` 1-100,000 (1000), seed (0) | section 4.3 |
 | T-30 | Melee plan (`07` §8.1) | plan per selected melee attack (`light_loop(K)`, `slide_loop`, `heavy_loop`, `build_spend(M_trig)`, `tennokai`, `slam_loop`, `heavy_slam_loop`, `glaive_cycle`, `cycle_loop`, `data_attack_loop`) with its parameters: combo K, M_trig, heavy policy (`full_regen` default or `back_to_back`), `heavy_cancel` (off) and t_dmg, T_slam (1.0 s), glaive throw kind (charged), T_cyc (a user value where the record has `NO_ATTACK_SPEED`), `zenistar_disc` (disc deployed: in for light plans, out after the first heavy); defaults of `07` §8.1 | the melee schedule generator of `07` (OQ-722) |
 | T-31 | Exalted ability rank (ours) | 0..3 per exalted weapon, default 3 | rank r of `01` E-1.1 (`R_r = s_r/s_3` for model 1, m_r and p_r for models 2 and 3; `W:Exalted_Weapon` §Notes) |
 | T-32 | Weak spots (ours) | per enabled Sonar or Detect Vulnerability source σ: location `L_σ ∈ {hit_part, torso}` (default `hit_part`) and node count ν_σ (Sonar default 1; Detect Vulnerability always 1) | `spot_σ` and `M_son = Π_σ s_σ^(ν_σ·spot_σ)` of `02` E-2.10 (`02` OQ-225) |
 | T-33 | Strength sources (ours) | `derive` (default) or `manual` (T-20); per-buff caster Strength (default 1.0 for squad buffs); Strength at cast per snapshotting buff (default the derived Strength without next-cast sources, `10` §5.1); self-cast Ability Duration Dur_e (default 1.0) | `derive`: Strength from the build's sources in `04` §5 (additive, Parasitic Link multiplicative); 1.0 when the build has none (AC-42). `04` §4.4 (OQ-420) |
 | T-34 | Finisher mode (ours) | off (default) / stealth / back / front / universal | `04` §7.2 (OQ-437) |
-| T-35 | Capacity mode (ours) | `ignore`, `current`, `any_forma` (default), `budget(N)`; allowed Forma types; `frame_complete` for warframe capacity | `09` E-9.18 (OQ-915; `ignore` reproduces the inspiration, D-092) |
+| T-35 | Capacity mode (ours) | `ignore`, `current`, `any_forma` (default), `budget(N)`; allowed Forma types; `frame_complete` for warframe capacity | `09` E-9.18 (OQ-915; D-092) |
 | T-36 | Lower mod ranks in the optimizer (ours) | off (default) / on | on: the optimizer may choose ranks below the maximum (`09`, OQ-915) |
 | T-37 | Caster of T-13 Roar (ours) | `self` / `ally` (default) | the caster field of `04` §4.4 for T-13; feeds the Helminth rule `09` E-9.32 (OQ-915). Eclipse, Xata's Whisper and Toxic Lash act only on the caster's own weapons (`W:Eclipse` L9, `W:Xata's_Whisper` L8, `W:Toxic_Lash` L14), so T-14 … T-16 are always self-cast and E-9.32 always applies to them (adopted from `09` OQ-926) |
 | T-38 | Aiming and zoom (ours) | aiming on (default) / off; zoom level, default the highest under `all_max` and none under `none` (`04` D-406) | `while_aiming` buffs, sniper scope rules and zoom-only children (`06` §5.9, §7.2; `06` OQ-619 (c), (d)). It is the default for attacks whose field BP-21 (`aim_state`) does not fix the state: a mode that exists only aimed or only from the hip ignores T-38 (AC-91) |
@@ -1229,12 +1208,11 @@ changes the engine exactly as defined. Values are fractions unless stated (the U
 | T-40 | Timed reload (ours) | off (default) / on | on: non-battery weapons skip the 1/FR reload lead (timed reload press, `W:Reload` L6; `06` §5.8, OQ-619 (e)) |
 | T-41 | Pellet hit fraction (ours) | 0..1 per attack; the default comes from the attack's record, else 1 (the only record that differs is the recall of Cantare, 0) | fraction of the instances of a shot (shotgun pellets, AoE children, attacks of `07` table 9-C, recalled projectiles) that hit the target (`06` OQ-619 (b), `08` OQ-808); the value is a user input, no spread data exists |
 | T-42 | Gauge uses per minute (ours) | ≥ 0, default 0 | 0 changes nothing: each gauge-gated attack follows its field BP-20 (`gauge_fill`), whose value `computed` gets the rate from the player's own hits (AC-73). A value above 0 selects `manual` for every gauge-gated attack whose BP-20 the user has not set: first use at once from the full gauge, then the given uses per minute, without magazine cost (`06` §6.7, OQ-623) |
-| T-43 | External statuses (ours; generalises T-06) | per status type s: off (default) / N_s stacks, 1..cap_s (COL 1..9; PUN up to 6, for a squadmate whose weapon raises the cap); a preset list that fills the counts, which stay editable: Arcane Truculence 10 Viral; Nourish 10 Viral (1 when subsumed); Piercing Roar 5 Puncture; Neote maximum Cold and Puncture; Fangs of Raksh 5 random statuses at 10 stacks, picked by the user (AC-139) | the target holds N_s stacks of s from another source for the whole window, with no damage and no expiry. They count as present for n ("Bonus damage from status procs may originate from any source, including ... Warframe abilities, companions, other players, or the environment", `W:Galvanized_Shot` L48); they enter every stack-dependent function (Vir, Mag, c_corr, cold_cd, punc_cc, tau_sc, n_COL for Secondary Shiver and Shattering Frost; HEA: strip step k_h = 4 for the window, the episode's inherit source external per T-26); own stacks use the cap_s − N_s free slots (replacement acts among own stacks only, as T-06); external stacks fire none of the build's on-proc triggers. The per-status rules are Decisions (UNVERIFIED); `08`'s `n_ext` and `03`'s stack state read them |
+| T-43 | External statuses (ours) | per status type s: off (default) / N_s stacks, 1..cap_s (COL 1..9; PUN up to 6, for a squadmate whose weapon raises the cap); a preset list that fills the counts, which stay editable: Arcane Truculence 10 Viral; Nourish 10 Viral (1 when subsumed); Piercing Roar 5 Puncture; Neote maximum Cold and Puncture; Fangs of Raksh 5 random statuses at 10 stacks, picked by the user (AC-139) | the target holds N_s stacks of s from another source for the whole window, with no damage and no expiry. They count as present for n ("Bonus damage from status procs may originate from any source, including ... Warframe abilities, companions, other players, or the environment", `W:Galvanized_Shot` L48); they enter every stack-dependent function (Vir, Mag, c_corr, cold_cd, punc_cc, tau_sc, n_COL for Secondary Shiver and Shattering Frost; HEA: strip step k_h = 4 for the window, the episode's inherit source external per T-26); own stacks use the cap_s − N_s free slots (replacement acts among own stacks only); external stacks fire none of the build's on-proc triggers. The per-status rules are Decisions (UNVERIFIED); `08`'s `n_ext` and `03`'s stack state read them |
 | T-44 | Unsettled game rules (ours) | seven entries, each with its own options: `overguard_break`, `health_rounding`, `dot_groups`, `tick_count`, `negative_types`, `second_slash`, `extra_hit_order`; defaults in the table below | global and advanced: open behaviours that hold for every weapon, so that a per-weapon field cannot express them. Each entry has a level and alternatives like a behaviour field (`10` §6.3), but never raises a mark of its own |
 
-The toggles T-04, T-06 and T-21 and the option `weapon_types` of T-05 are retired and must not be used, and a row above
-that still shows one is void: BP-01 replaces T-04, T-43 set to Viral replaces T-06, and the additive rule of D-023,
-which has a game source, replaces T-21; ids are not reused.
+The toggles T-04, T-06 and T-21 and the option `weapon_types` of T-05 are retired, and ids are not reused: BP-01 replaces
+T-04, T-43 set to Viral replaces T-06, and the additive rule of D-023, which has a game source, replaces T-21.
 
 **Entries of T-44.** The first option is the default. The level is the evidence level of `10` §3.2.
 
@@ -1304,38 +1282,40 @@ it (frame, loadout statement); the T-02 mode as defined above, with these except
 
 ### 6.3 Custom stats (T-26)
 
-The inspiration's 26 custom stats (`I:feat` §9), plus one companion input of ours. Percent inputs are fractions in the
-engine.
+The custom stats are inputs of ours: 26 stats and one companion input. Percent inputs are fractions in the engine.
 
-| Inspiration key (link) | Label | Engine bucket |
+| Key | Label | Engine bucket |
 |---|---|---|
-| `base` (`p.a`) | Base Damage | `sum_base_dmg` |
-| `base_per_status` (`p.b`) | Base Damage per Status Effect | CO-type per-status bonus in `sum_co` |
-| `flat_change_dmg` (`p.z`) | Increase Base Damage by +X | `incarnon_flat` (HP) |
-| `abilityCombo` (`p.u`) | Combo Ability Multiplier | T-11 value |
-| `crit_chance` (`p.c`) | Critical Chance | `sum_cc_rel` |
-| `mult_crit_chance` (`p.d`) | Critical Chance (multiple with others) | factor `(1 + x)` in M_cc of E-5 (inside the CC_min floor, `02` E-2.4); game source of the form: Deadly Maneuvers, "multiplicatively applied after buffs" (`W:Deadly_Maneuvers` L30; ×5 per its rank table, the page example implies ×6, `04` OQ-438) |
-| `flat_crit_chance` (`p.e`) | Critical Chance (absolute bonus after mods) | `sum_cc_abs` |
-| `crit_chance_weakp` (`p.f`) | Weak Point Increase Critical Chance | `sum_cc_rel` on weak-point hits |
-| `crit_mult` (`p.g`) | Critical Multiplier | `sum_cd_rel` |
-| `crit_mult_add` (`p.h`) | Critical Multiplier (absolute bonus after mods) | `sum_cd_abs` (before tiers, D-014) |
-| `crit_mult_mult` (`p.i`) | Critical Multiplier (multiple after all sources) | `cd_field_mult` factor `(1 + x)` |
-| `status_chance` (`p.j`) | Status Chance | `sum_sc_rel` |
-| `status_chance_mult` (`p.k`) | Vulnerable to Status Chance | factor `(1 + x)` in `sc_mult` |
-| `absolute_status_chance` (`p.l`) | Status Chance (absolute bonus after mods) | `sum_sc_abs` |
-| `status_damage` (`p.m`) | Status Damage (as Elementalist) | `sum_status_dmg` |
-| `vuln_status_damage` (`p.o`) | Vulnerability Status Damage (as Burning Hate) | entry x in the status-damage vulnerability group V_sd of E-13 (`V_sd = 1 + Σ v_j`, additive with Burning Hate and Pageflight, snapshotted at proc creation; `03` §9.4; the inspiration sums Burning Hate, itself the stat `vuln_status_damage: 1.2`, and the custom stat into one factor `(1 + md)`, `JS L205-209`, `L10467-10469`, `L10498-10502`; no game source for a custom stat, grouping UNVERIFIED, `03` OQ-324) |
-| `speed` (`p.p`) | Fire Rate / Attack Speed | fire-rate or attack-speed bucket |
-| `multishot` (`p.q`) | Multishot | `sum_ms` |
-| `magazineSize` (`p.r`) | Magazine Size Increase | magazine percent bucket |
-| `reloadTime` (`p.s`) | Reload Time Increase | reload-speed bucket |
-| `mult_for_head` (`p.t`) | Headshot Increase Damage (as Deadhead) | `sum_hs_mult` |
-| `headshot_mult` (`p.v`) | Weak Point Increase Damage (as Primary Acuity) | `sum_wp_dmg` (D-012) |
-| `initialCombo` (`p.w`) | Initial Combo | initial combo count |
-| `dmgVulnerability` (`p.x`) | Damage Vulnerability | multiplicative entry in `vuln` |
-| `heatInherit` (`p.y`) | Heat Inherit | Heat DoT elemental bonus of an external first Heat source (D-028) |
-| `heatInheritFaction` (ours, companion of `p.y`) | Heat Inherit faction bonus | faction bonus F_inh of the external first Heat source, default 0 (`03` §10.3; "While Faction Damage is inherited, it is only applied once to subsequent procs that inherit it", `W:Damage/Heat_Damage` L84-86) |
-| `heatAdd` (`p.aa`) | Add Heat Damage Instance (like Ember augment) | non-combining `sum_elem[HEA]` |
+| `base` | Base Damage | `sum_base_dmg` |
+| `base_per_status` | Base Damage per Status Effect | CO-type per-status bonus in `sum_co` |
+| `flat_change_dmg` | Increase Base Damage by +X | `incarnon_flat` (HP) |
+| `abilityCombo` | Combo Ability Multiplier | T-11 value |
+| `crit_chance` | Critical Chance | `sum_cc_rel` |
+| `mult_crit_chance` | Critical Chance (multiple with others) | factor `(1 + x)` in M_cc of E-5 (inside the CC_min floor, `02` E-2.4); game source of the form: Deadly Maneuvers, "multiplicatively applied after buffs" (`W:Deadly_Maneuvers` L30; ×5 per its rank table, the page example implies ×6, `04` OQ-438) |
+| `flat_crit_chance` | Critical Chance (absolute bonus after mods) | `sum_cc_abs` |
+| `crit_chance_weakp` | Weak Point Increase Critical Chance | `sum_cc_rel` on weak-point hits |
+| `crit_mult` | Critical Multiplier | `sum_cd_rel` |
+| `crit_mult_add` | Critical Multiplier (absolute bonus after mods) | `sum_cd_abs` (before tiers, D-014) |
+| `crit_mult_mult` | Critical Multiplier (multiple after all sources) | `cd_field_mult` factor `(1 + x)` |
+| `status_chance` | Status Chance | `sum_sc_rel` |
+| `status_chance_mult` | Vulnerable to Status Chance | factor `(1 + x)` in `sc_mult` |
+| `absolute_status_chance` | Status Chance (absolute bonus after mods) | `sum_sc_abs` |
+| `status_damage` | Status Damage (as Elementalist) | `sum_status_dmg` |
+| `vuln_status_damage` | Vulnerability Status Damage (as Burning Hate) | entry x in the status-damage vulnerability group V_sd of E-13 (`V_sd = 1 + Σ v_j`, additive with Burning Hate and Pageflight, which add to each other by `W:Burning_Hate` L34; snapshotted at proc creation; `03` §9.4). That the custom value joins this group is UNVERIFIED (`03` OQ-324): its only source is the inspiration, which sums it with Burning Hate, itself the stat `vuln_status_damage: 1.2` (`JS L205-209`, `L10467-10469`, `L10498-10502`) |
+| `speed` | Fire Rate / Attack Speed | fire-rate or attack-speed bucket |
+| `multishot` | Multishot | `sum_ms` |
+| `magazineSize` | Magazine Size Increase | magazine percent bucket |
+| `reloadTime` | Reload Time Increase | reload-speed bucket |
+| `mult_for_head` | Headshot Increase Damage (as Deadhead) | `sum_hs_mult` |
+| `headshot_mult` | Weak Point Increase Damage (as Primary Acuity) | `sum_wp_dmg` (D-012) |
+| `initialCombo` | Initial Combo | initial combo count |
+| `dmgVulnerability` | Damage Vulnerability | multiplicative entry in `vuln` |
+| `heatInherit` | Heat Inherit | Heat DoT elemental bonus of an external first Heat source (D-028) |
+| `heatInheritFaction` (companion of `heatInherit`) | Heat Inherit faction bonus | faction bonus F_inh of the external first Heat source, default 0 (`03` §10.3; "While Faction Damage is inherited, it is only applied once to subsequent procs that inherit it", `W:Damage/Heat_Damage` L84-86) |
+| `heatAdd` | Add Heat Damage Instance (like Ember augment) | non-combining `sum_elem[HEA]` |
+
+The names "custom p.d" and "custom p.o" in section 3.1a, E-13 and CD-05 are old names of `mult_crit_chance` and
+`vuln_status_damage`.
 
 ### 6.4 Behaviour profile
 
@@ -1371,7 +1351,7 @@ arcanes, shards, focus, auras, set bonuses and rivens; `09` decides which of the
 | `05-enemies.md` | enemy data model (incl. status immunities and per-enemy status caps as data); faction damage-type table and overrides; level scaling (NP-2), Steel Path (incl. flat bonuses), Eximus, overguard scaling, party scaling; armor (DR, clamp, floor, E-15 strip combination incl. ability strips, Corrosive Projection, flat base-armor strips, Hydroid); per-type minimum 1; shields (Toxin bypass and exceptions, gate, recharge for TTK); overguard (modifiers, caps, Fortifier); health (Viral stage); vulnerability stage; innate DR; unique DR (attenuation, flat DR, adaptation, Orphix) and T-28; layer order and overflow (CD-08); body-part data and head-crit capability supplied to `02` | status values (`03`), TTK procedure (`08`) |
 | `06-ranged-firing-model.md` | the ranged schedule generator used by both evaluators; fire rate (bow ×2, semi-auto cap, Cannonade lock, floor); burst; charge (incl. partial charges); beams (ticks, ammo, ramp); spool (incl. Kohm pellets); shotguns; AoE and falloff (Φ(d), progenitor falloff, Incarnon-flat exception, radial headshot rule); parent and child attacks; magazine, ammo cost, efficiency, infinite ammo; reload (standard, per shell, battery, magazine-1, Vectis, Epitaph); first/last-shot schedule; sniper combo (count, multiplier, decay); kitgun assembly; arch-guns; exalted ranged weapons; companion weapons; Incarnon form (magazine, switch time); duty ρ per class | crit/status math (`02`), CO ratios of child projectiles (`04`) |
 | `07-melee.md` | the melee schedule generator; attack speed; stance combos (durations, hit multipliers, physical bonuses, forced procs, CO ratio data) and stanceless defaults; combo counter (gain, tiers, caps, duration, decay, Initial Combo, regeneration); heavy attacks (damage, heavy and combo multipliers, Incarnon-flat exception, crit doubling, HAE, wind-up, Tennokai); slams and heavy slams; slide attacks; glaives; gunblades; whips; zaw assembly; exalted melee and ability combo (T-11); melee-only multipliers in `G` | arcane values (`04`), stealth formula (`04`) |
-| `08-evaluation-and-outputs.md` | EV algorithm (section 4.2 in full: stack-count model (E-8.3), independence, window walk, Heat window mean, Little's law); the EV expectation of the sequential-pellet counts n_j and n_COL,j (E-8.10, sole owner; the counting rule is `04` E-4.2); MC simulator (event set and order, RNG choice and keying, two passes); layer views; TTK (layered, horizon, extrapolation, EV approximation); every output of section 4.5 with exact formulas; attack groups and "combine attack effects"; compatibility profile and the oracle procedure (tolerances, oracle-safe scenarios); EV-versus-MC tolerance; optimizer metric definitions (DPS variants, TTK, max hit), not the search | game mechanics (all other documents) |
+| `08-evaluation-and-outputs.md` | EV algorithm (section 4.2 in full: stack-count model (E-8.3), independence, window walk, Heat window mean, Little's law); the EV expectation of the sequential-pellet counts n_j and n_COL,j (E-8.10, sole owner; the counting rule is `04` E-4.2); MC simulator (event set and order, RNG choice and keying, two passes); layer views; TTK (layered, horizon, extrapolation, EV approximation); every output of section 4.5 with exact formulas; attack groups and "combine attack effects"; EV-versus-MC tolerance; optimizer metric definitions (DPS variants, TTK, max hit), not the search | game mechanics (all other documents) |
 | `09-build-rules.md` | slot layout per equipment class; mod compatibility (type tree, tags); incompatibility groups; duplicate rules; capacity, drain, polarity, Forma, Catalyst, overlevelled weapons, aura and stance capacity; exilus; arcane slots (weapon, warframe, arch-gun pair, kitgun and zaw extra slots; duplicates); archon shard slots; Helminth damage-buff restriction; set-bonus counting (active weapon since U38.5); riven legality (classes, trait counts and signs, elements limit, splices, one per weapon, disposition 1.2, value ranges for validation); Incarnon tiers (one perk per tier, variant values); valence fusion range; mod rank scaling | effect values (`04`), bucket math (owners above) |
 | `10-behaviour-profiles-and-overrides.md` | the behaviour profile: field list (BP), evidence levels, resolution order; scenario state inputs (SI) and buff inputs (BI) with the order E-10.2; import of the wiki's page tables; entries of T-44 | the formulas a field selects (the owning document) |
 
@@ -1399,7 +1379,7 @@ arcanes, shards, focus, auras, set bonuses and rivens; `09` decides which of the
 | Ragdoll target state RAG | `03` (§8.10) | `02` (Impact rule), `07` (crowd-control events) |
 | Which variant of a rule an attack uses (behaviour profile) | `10` | `01` to `08` |
 | Event time grid (CD-14) | `08` (E-8.0a) | `03`, `06`, `07` |
-| External statuses (T-06, T-43) | `03` (stack state) | `04` (CO count, n_COL), `08` (`n_ext`) |
+| External statuses (T-43) | `03` (stack state) | `04` (CO count, n_COL), `08` (`n_ext`) |
 | Sequential-pellet CO counts n_j, n_COL,j | rule (which earlier instances of the shot count): `04` (E-4.2; instance order `03` §7.1 P4a, count definition and cap `03` E-3.12); EV expectation: `08` (E-8.10), sole owner (per-instance proc probabilities from `02` E-2.18) | `04` (C, E-4.1), `03` (DoT seeds take the inducing instance's n_j) |
 | Elemental DoT membership (`dot_elem`: which elemental sources raise their element's DoT) | rule: `03` (§9.3); per-source `dot_scaling` flags (the rule applied): `04` for the sources it catalogues, `01` for the others (§4.10.5, Table 4.10-B); the sum `elem_dot_sum`: `01` (E-1.15) | `03` (E^dot_s in E-13), E-14 (extra-hit DoT) |
 
@@ -1561,3 +1541,21 @@ it names:
 - Not applied: entry `tick_count` of T-44 keeps the default `floor` and the levels of `10` §6.3, although the later
   ruling R-H (a) asks for one more tick on Electricity and Gas. SPEC-03 has to open the page behind that ruling again
   before the rule is written; CD-06, §2.4 `dot_ticks`, E-13 and the entry must then change together.
+
+Inspiration parity removed (2026-12-30), ticket SPEC-00b, after the owner's decision of 2026-12-28 (ruling R-E); no rule
+or number of the game changed:
+
+- §0.2: the keys `I:`, `I:oracle` and `JS L` are history, not sources.
+- §3.7: CD-12 without the compat profile.
+- §4.1 to §4.4: no `queue_dps_parity`, no pass L0; credited DoT only in the averages per hit and the
+  optimizer's hit metrics, never as a DPS figure; T-43 for T-06.
+- §4.5: the outputs are listed as our own. The section on the test oracle that followed it is deleted.
+- §5.1: new policy; the Toggle column is `User` or `—`.
+- §5.2: every `Compat` switch is gone; eleven rows retired (ids below the table); D-023, D-052, D-073, D-074 and D-080
+  reworded. Now `User`: D-025, D-036, D-049, D-071, D-072 (T-44), D-026, D-044, D-046, D-053 (T-23), D-012 (T-26),
+  D-013 (BP-05), D-037 (T-16), D-058, D-059 (BP-01), D-064 (BP-14), D-065 (T-30), D-078 (BP-23), D-079 (BP-22).
+- §6, §6.1: T-04, T-06, T-21 and the option `weapon_types` of T-05 deleted; T-02, T-22, T-25, T-28, T-35 and T-43 without
+  parity text; no link keys.
+- §6.3: the first column gives our key; in `vuln_status_damage` the part with a game source is separated from the part
+  that only the inspiration supports.
+- §7.1, §7.2: `08` no longer owns an oracle procedure; T-43 for T-06.

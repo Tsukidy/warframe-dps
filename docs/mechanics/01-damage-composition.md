@@ -52,12 +52,12 @@ combination order (slots, exilus position, riven bottom-up order, innate last, H
 Nourish, field elements, Valence Formation, Unairu Impact, Phoenix Talons arithmetic); quantization (E-3, CD-02);
 base-damage bucket membership; faction bucket (members, which bane applies to which enemy faction and sub-faction).
 
-Not in scope: the CO term, `G_F` and `G` (`04`), proc weights (`02`), the falloff curve Φ(d) (`06`), stance data
-(`07`), kitgun and zaw assembly (`06`, `07`), effect values and condition states of individual mods, arcanes and
-buffs (`04`; this document gives values only for the few sources `04` does not catalogue, Table 4.10-B), build
-legality (`09`), the EV time walk (`08`). Decrees and other mode-specific blessings are out of scope as `04` §5.11
-decides (EC-04-88); section 4.10.3 and the "Not members" list of 4.8 record their composition class for a later mode
-only.
+Not in scope: the CO term, `G_F` and `G` (`04`), proc weights (`02`), the falloff curve Φ(d) (`06`), stance data (`07`),
+kitgun and zaw assembly (`06`, `07`), effect values and condition states of individual mods, arcanes and buffs (`04`;
+this document gives values only for the few sources `04` does not catalogue, Table 4.10-B), build legality (`09`), the
+EV time walk (`08`). Decrees and other mode-specific blessings are in scope since 2026-12-29 (overview §1.2); ticket
+SPEC-19 writes their rules, which replace `04` EC-04-88, and they are not computed until then. Section 4.10.3 and the
+"Not members" list of 4.8 only record their composition class.
 
 | Stage | Owned here | Shared with |
 |---|---|---|
@@ -80,7 +80,7 @@ only.
 | Progenitor element and fraction | `progenitor_type` e_v, `progenitor_frac` v | DamageType, fraction | T-24 (legality and fusion range `09`) | v ∈ [0.25, 0.60] |
 | Flat base damage per source | x_s | HP per pellet | value, condition and state `04`; tier choice `09` | Incarnon perks and Secondary Dauntless; 0 when the source is absent or its condition is inactive (section 4.6) |
 | Behaviour fields read here | BP-03, BP-06, BP-07, BP-08, BP-09, BP-10, BP-25 | enum | `10` §2.2 | bucket of Primary Compression (4.8), reach and place of a flat source (4.6), stance on the flat (4.7), base mods locked (4.3), form of exalted model 2 (4.3), choice of the combined type (4.12) |
-| Build layout | — | — | `09` | slot index 0-7 for the 8 weapon mod slots in reading order, 8 = exilus; riven stat rows in display order; weapon arcane, Incarnon perk tiers, warframe arcanes (positions of 4.10.1) |
+| Build layout | — | — | `09` | slot index 0-7 for the 8 weapon mod slots in reading order, 8 = exilus; riven stat rows in display order; weapon arcane, Incarnon perk tiers, innate weapon passive, warframe arcanes (positions of 4.10.1) |
 | Active contributions (each effect's bucket here, value, condition class and state from `04`, T-02; state distribution in EV from `08`) | — | — | `04`, `08` | one record per effect: bucket, element, value, condition state (point mass, or a distribution in EV: E-1.14), `dot_scaling` |
 | Stance physical bonus of the current hit | `stance_phys[t]`, S^phys_t | bonus | `07` | 0 outside stance hits |
 | Phoenix Talons value | `phys_talons_frac` pt | fraction | `04` (Focus catalogue), T-19 | 0.30 at max rank |
@@ -193,7 +193,8 @@ E-1.1  r = exalted_rank (0-3, default 3; T-31); s_r, m_r, p_r from Table 4.3-A; 
        model 1 (base_x_str):  m_str = Str · R_r,  R_r = s_r / s_3
        model 2 (mult_in_A):   m_str = 1;  A += m_r·Str − 1             (BP-10 `exalted_form`; alternative A += m_r·Str)
        model 3 (peacemaker):  m_str = 1;  A += p_r·Str
-       none, out_of_scope:    m_str = 1
+       none:                  m_str = 1
+       out_of_scope:          no model written yet; the weapon is not computed
        Bw_t = B0_t · m_str                                (every attack of the weapon unless the table says otherwise)
 ```
 
@@ -220,7 +221,7 @@ Table 4.3-A. Exalted Strength models.
 | Lizzie | Exalted Solo | 2 | m = 1 / 1.08 / 1.15 / 1.25; base fixed (85, sigils 100) | `W:Exalted_Solo` lines 9, 17, 20 |
 | Corecracker | Corecracker | 2 | m = 1 / 1.08 / 1.15 / 1.25; base fixed (550; alternate fire 75 direct and 100 radial). The beams of its overspheres are ability damage (overview §1.3) | `W:Corecracker` ("receives a 1x / 1.08x / 1.15x / 1.25x Weapon Damage multiplier when it is summoned, additive with damage bonuses like Hornet Strike"; "Oversphere damage is not [affected] by damage mods on Corecracker") |
 | Regulators, Regulators Prime | Peacemaker | 3 | p = 1.00 / 1.15 / 1.33 / 1.50; base fixed 50 | `W:Peacemaker` lines 10, 22-23, 35 ("50 fixed base damage, with an innate damage bonus of +100% / +115% / +133% / +150%"; "stacks additively with base damage mods such as Hornet Strike") |
-| Arquebex, Ironbride | Necramech Guard Mode, Exalted Ironbride | `out_of_scope` | — | Necramech exalted weapons (`W:Exalted_Weapon` §Necramech); overview §1.3 |
+| Arquebex, Ironbride | Necramech Guard Mode, Exalted Ironbride | `out_of_scope` (placeholder) | — | Necramech exalted weapons (`W:Exalted_Weapon` §Necramech). In scope since 2026-12-29 (overview §1.2): ticket SPEC-17 writes the model and replaces the placeholder; not computed until then |
 | Garuda Talons (not `Class = "Exalted Weapon"`) | passive | none | — | `W:Garuda_Talons` line 41 ("Does not scale with Ability Strength") |
 
 Sources: model 1 `W:Razorwing` lines 36, 48 ("Because Ability Strength modifies the base damage properties of the
@@ -261,15 +262,15 @@ E-1.13 Chromatic Blade (Exalted Blade, every attack except Slam Attack and Heavy
   Puncture damage" (`W:Ruvox`, Evolution I; AC-34). The strikes of Ruvox are pure Impact, so in the form they are pure
   Puncture: Puncture mods and Phoenix Talons then act on Puncture, Impact mods do nothing, and a Puncture mod can make
   Marrow (E-1.16). An attack without Impact is unchanged (its heavy slam is Blast in the data). TV-01-56.
-- No in-scope PvE *mod* converts one physical type into another. The "X % of Damage converted into
+- No PvE *mod* for the player's own weapons converts one physical type into another. The "X % of Damage converted into
   Impact/Puncture/Slash" mods (Comet Rounds, Ripper Rounds, Serrated Edges, Crash Shot …) are Conclave-exclusive
   (`W:Comet_Rounds` line 3; `Module:Mods/data` `Conclave = true`, internal path `/PvPMods/`). Three non-Conclave
   beast-claw mods do convert physical damage: Brute, Disabling and Precision Conditioning ("+385% Melee Damage / Convert
   all base Physical Damage to Impact / Puncture / Slash Damage", `Conclave = false`, `Type = "Claws"`, Introduced 37,
-  `Module:Mods/data`), but beast claws are companion AI weapons, out of scope (overview §1.3). The generic hook exists
-  for data-driven effects; its rule (the converted amount adds into the target type) is the decision of D-009
-  (UNVERIFIED; the beast-claw wording "convert all … to Impact" on bases that already hold Impact is weak evidence for
-  adding).
+  `Module:Mods/data`). Beast claws are in scope (overview §1.2); ticket SPEC-22 writes their rules, and they are not
+  computed until then. The generic hook exists for data-driven effects; its rule (the converted amount adds into the
+  target type) is the decision of D-009 (UNVERIFIED; the beast-claw wording "convert all … to Impact" on bases that
+  already hold Impact is weak evidence for adding).
 - Reactive Storm converts after physical mods and is therefore specified in E-1.9, not here.
 
 ### 4.5 Progenitor (valence) bonus
@@ -329,12 +330,12 @@ R-G):
   melee or the spectral rapiers", `W:Destreza_Incarnon_Genesis`). DE's note for 43.0.7 calls the number missing in the
   arsenal a UI-only issue; the page is newer and wins (R-F), and the WFCD list says the same (`WF` r377, r387). Check:
   IGT-44.
-- `once`: Stug, whose +175 "is only applied once to the embed DoT and explosion, regardless of the number of stacks"
-  (`W:Stug_Incarnon_Genesis`): the stack count multiplies B_ref, not X. The **Lato line**: the catalogue gives Lato
-  Vandal's form 152 without and 174 with the +22 perk, so the flat counts once per shot, 11 on each of the two pellets,
-  not 22 (`measured`; TV-01-53). Lato and Lato Prime have no number and their page does not say "per pellet": `once`
-  too, by the Vandal's example (`inferred`, UNVERIFIED, OQ-128, R2-T4). With modded multishot every further pellet
-  carries the same share x_s/N0 (Decision, UNVERIFIED, OQ-128).
+- `once`: Stug, whose +175 (Blazing Barrel) and +300 (Overcharge Blast) are each "only applied once to the embed DoT and
+  explosion, regardless of the number of stacks" (`W:Stug_Incarnon_Genesis`): the stack count multiplies B_ref, not X.
+  The **Lato line**: the catalogue gives Lato Vandal's form 152 without and 174 with the +22 perk, so the flat counts
+  once per shot, 11 on each of the two pellets, not 22 (`measured`; TV-01-53). Lato and Lato Prime have no number and
+  their page does not say "per pellet": `once` too, by the Vandal's example (`inferred`, UNVERIFIED, OQ-128, R2-T4).
+  With modded multishot every further pellet carries the same share x_s/N0 (Decision, UNVERIFIED, OQ-128).
 
 The evidence per weapon is the line "Flat damage of Evolution II reaches" of the round-two Incarnon catalogue
 (`round2-2026-12-incarnon-catalogue.md` §2.4, §3); the detection rules are `10` §3.4.
@@ -417,8 +418,8 @@ Membership rules, applied in this order:
   exclusion rule; EC-01-63). Exceptions with a narrower gate or another bucket: Power Throw (`A_w` only, `04` §3.4:
   "multiplicative with Pressure Point, additive with universal weapon damage"); Killing Blow and riven "Melee Damage on
   Heavy Attack" (heavy gate); Master's Edge (Tennokai gate); Sacrificial Pressure and Kinbound Hornet Strike (set
-  scaling, `04` §9); Necramech mods (overview §1.3) and arch-melee mods (arch-melee is not a weapon class of overview
-  §1.2).
+  scaling, `04` §9). Necramech and arch-melee mods are in scope (overview §1.2), but ticket SPEC-17 writes their rules;
+  they are not computed until then.
 - **R4.** Whatever has no such stat line (every riven stat, arcane, perk, buff and other non-mod source) and every mod
   whose bucket `04` states by hand (Vigorous Swap, Spectral Serration, Range Advantage, Holster Amp, Shotgun Amp,
   Dreadful Killshot …) takes the bucket of its `04` catalogue entry (riven traits: `04` §8.1). `04`'s default rule
@@ -465,9 +466,9 @@ Blank", `W:Felarx`; AC-36), Vauban passive, Navigator, Mecha Empowered, Slam Dam
 Incarnon "+Y damage on multishot pellets", Torid Plentiful Mayhem, Peacemaker ramp (`G`, `04`, `06`, `07`); flat base
 damage (X and X_a, section 4.6); the stance hit multiplier S_j and the heavy-attack multiplier H_j (ST-1 base factors,
 `07` E-7.20, E-7.20b; section 4.7); Power Throw (`A_w` only, `04` §3.4); faction sources (F); Phoenix Talons (E-1.7);
-elemental and physical bonuses (E-1.6 to E-1.9). Decrees are out of scope (`04` §5.11); for a later mode: Fearsome
-Bonanza, Dominus Temper and Inner Absorption (−0.50) are stated additive with Serration, Hornet Strike and Pressure
-Point (`W:Decree` lines 237-239, 501-502, 531-533).
+elemental and physical bonuses (E-1.6 to E-1.9). Decrees have no rule yet (section 1, SPEC-19); recorded for it:
+Fearsome Bonanza, Dominus Temper and Inner Absorption (−0.50) are stated additive with Serration, Hornet Strike and
+Pressure Point (`W:Decree` lines 237-239, 501-502, 531-533).
 
 Melee projectiles (`mproj_mode` ≠ `standard`: glaive throws and explosions, Exodia Contagion and the other attacks of
 `04` §3.4) split the active members of A into `A_m` (`mproj_melee_dmg`) and `A_w` (`mproj_weapon_dmg`) by `04`'s M
@@ -536,19 +537,21 @@ Every active effect that adds damage of an elemental type (or Impact "like an el
 #### 4.10.1 Combining contributions (take part in the pairing)
 
 Primary elements (HEA, COL, ELE, TOX) from: weapon mods in the 8 slots and the exilus slot (dual-stat elemental mods
-included; conditional ones such as Proton Snap while active), riven elemental stats, primary-element effects of a weapon
-arcane (none today) or an Incarnon perk (one today: Dual Toxocyst's Neurotoxin, evolution IV, "On Headshot: +70% Toxin
-for 3s", `W:Dual_Toxocyst_Incarnon_Genesis`; that it combines is stated nowhere: Decision, UNVERIFIED, OQ-104, IGT-82),
-and warframe-arcane elements: Theorem Demulcent adds the element of the paired Residual zone (Residual Boils → HEA,
-Residual Malodor → COL, Residual Shock → ELE, Residual Viremia → TOX: `Module:Arcane/data` lines 2151, 2168, 2185,
-2202), which "is additive with elemental mods with the element of the paired Residual Arcane, and combines with modded
-elements"; "Different elemental Residual areas will result in separate stacks" (`W:Theorem_Demulcent` lines 34-39;
-Battacor example: Cryo Rounds Cold combines with Residual Viremia's Toxin to make Viral, TV-01-38; value +0.12 per
-second in the zone × 15 = +1.80 and condition from `04`). Value: the effect's bonus fraction (`04`). Elemental bonuses
-are a fraction of the **total** base B', "always applied at 100 % value, even if the element is completely new"
-(`F:core` §5.1, `W:Calculating_Bonuses`, `W:Damage` § Physical Damage). Tau is no member of this list: a Tau mod also
-adds a fraction of the total base, but it never pairs with an element and takes no place in the sequence
-(`W:Damage/Tau_Damage` §Damage Type Combinations; E-1.16).
+included; conditional ones such as Proton Snap while active), riven elemental stats, an innate weapon passive (one
+today: Dual Toxocyst's Frenzy, +1.00 Toxin for 3 s after a headshot, "additive with elemental mods, and will combine
+with any primary element modded onto the weapon", `W:Dual_Toxocyst` §Notes; value and condition `04` §5.12, AC-08),
+primary-element effects of a weapon arcane (none today) or an Incarnon perk (one today: Dual Toxocyst's Neurotoxin,
+evolution IV, "On Headshot: +70% Toxin for 3s", `W:Dual_Toxocyst_Incarnon_Genesis`; that it combines is stated nowhere:
+Decision, UNVERIFIED, OQ-104, IGT-82), and warframe-arcane elements: Theorem Demulcent adds the element of the paired
+Residual zone (Residual Boils → HEA, Residual Malodor → COL, Residual Shock → ELE, Residual Viremia → TOX:
+`Module:Arcane/data` lines 2151, 2168, 2185, 2202), which "is additive with elemental mods with the element of the
+paired Residual Arcane, and combines with modded elements"; "Different elemental Residual areas will result in separate
+stacks" (`W:Theorem_Demulcent` lines 34-39; Battacor example: Cryo Rounds Cold combines with Residual Viremia's Toxin to
+make Viral, TV-01-38; value +0.12 per second in the zone × 15 = +1.80 and condition from `04`). Value: the effect's
+bonus fraction (`04`). Elemental bonuses are a fraction of the **total** base B', "always applied at 100 % value, even
+if the element is completely new" (`F:core` §5.1, `W:Calculating_Bonuses`, `W:Damage` § Physical Damage). Tau is no
+member of this list: a Tau mod also adds a fraction of the total base, but it never pairs with an element and takes no
+place in the sequence (`W:Damage/Tau_Damage` §Damage Type Combinations; E-1.16).
 
 Position key (combine order), ascending:
 
@@ -556,7 +559,7 @@ Position key (combine order), ascending:
 |---|---|---|
 | 0 … 7 | weapon mod slots in reading order: top row left → right (0-3), bottom row left → right (4-7) | `W:Damage` § Modding lines 191-195 ("closest to top left (first) … to the bottom right (last)"); `W:Calculating_Bonuses` line 230 ("the slots are ordered from left to right, top row then bottom row, with any inherent elemental damage … added last") |
 | 8 | exilus slot | Decision (overview OQ-024: "exilus after slot 7 (position 8)"), UNVERIFIED; no current exilus weapon mod adds an element (scan of `Module:Mods/data`: only Truth's Flame matches, and only in its curse text), so the choice has no effect on today's data |
-| 9 | weapon arcane slot (sub 0), then Incarnon evolution perks in tier order (sub = tier) | Decision, UNVERIFIED (OQ-104): no game source gives this order |
+| 9 | weapon arcane slot (sub 0), then Incarnon evolution perks in tier order (sub = tier, 1 to 5), then an innate weapon passive (sub 6) | Decision, UNVERIFIED (OQ-104): no game source gives this order. That Frenzy combines is sourced, its position is not: the example on its page has one element mod (Heat + Frenzy → Gas) and fits every position |
 | 10 | warframe-arcane elements (Theorem Demulcent), sub = HCET index of the element | Decision, UNVERIFIED (OQ-119): after every weapon-side position, before the innate group |
 | 11 | innate group (section 4.10.2) | `W:Damage` § Modding line 191 ("Innate weapon elemental damages are considered the very last") |
 
@@ -602,7 +605,7 @@ DoT.
 
 | Source | Type | Applies to | `dot_scaling` | Source of the non-combining rule |
 |---|---|---|---|---|
-| Tau mods: Sensate Rounds, Shell, Shot, Strike (+0.90); Sensate Barrel, Edge (+1.20, arch-guns and arch-melee) | TAU | the mod's weapon class | n/a | they sum into T (`sum_tau`), not into η_TAU, and go through E-1.16, which can merge them with one physical type. "Mods that add Tau to weapons will add an amount to the weapon's Base damage, just like other Elemental mods" (`W:Damage/Tau_Damage`); values `Module:Mods/data`; rivens cannot roll Tau (`W:Update_45:_Tau`) |
+| Tau mods: Sensate Rounds, Shell, Shot, Strike (+0.90); Sensate Barrel (+1.20, arch-guns); Sensate Edge (+1.20, arch-melee, rules by SPEC-17); Sensate Claws (+0.90, beast claws, rules by SPEC-22) | TAU | the mod's weapon class | n/a | they sum into T (`sum_tau`), not into η_TAU, and go through E-1.16, which can merge them with one physical type. "Mods that add Tau to weapons will add an amount to the weapon's Base damage, just like other Elemental mods" (`W:Damage/Tau_Damage`); values `Module:Mods/data`; rivens cannot roll Tau (`W:Update_45:_Tau`) |
 | Nourish | VIR | weapons (universal bonus, `W:Universal_Weapon_Bonuses` line 82) | n/a | "Think of it like adding a +75 % Viral mod"; already combined (`W:Nourish` line 20; `F:buffs` §1.5) |
 | Valence Formation | chosen element (any, incl. primaries) | all of Lavos's weapons (universal bonus, `W:Valence_Formation` line 39) | true for HEA, ELE, TOX, GAS; false for BLA (lines 31-32) | "added parallel to the weapon's Elemental Damage, meaning it will NOT combine" (`W:Valence_Formation` line 29) |
 | Fireball Frenzy (HEA), Shock Trooper (ELE), Freeze Force (COL) | primary | every weapon whose `Class` is not `Exalted Weapon`, so Garuda Talons too (EC-01-62); not abilities (`W:Fireball_Frenzy` line 31, `W:Shock_Trooper` line 35, `W:Freeze_Force` line 30) | HEA true ("does contribute to DoT", `W:Fireball_Frenzy` line 30; 38.5.1 fix), ELE true (38.5.1 fix), COL n/a | 38: "Elemental Damage from the Thermal Transfer and Valence Formation Augments will now be added parallel … This also applies to Mods that apply Elemental damage to Ally weapons, like Fireball Frenzy … changed for relevant Decrees and Saya's Visions Blessings with 37.0.7" (`W:Fireball_Frenzy` lines 44-47) |
@@ -618,7 +621,7 @@ DoT.
 | Sentient Incision (weakness element, section 4.10.4) | primary, secondary, or IMP against Sump Dazannah | Venato and Venato Prime, every attack except Slam Attack and Heavy Slam Attack ("Slam attacks are unaffected", `W:Sentient_Incision` line 40); value +1.20 at rank 5 (+0.20 per rank, lines 11-21), not Strength-scaled, unconditional | false ("does not scale status damage", bug, line 46) | `Module:Mods/data` description: "+120% additional damage matching the target's weakness. Does not combine with other damage types." |
 | Reactive Storm (converted Impact, E-1.9; Impact merged into Bind is not converted) | primary or secondary | Desert Wind and Desert Wind Prime with the augment equipped, every attack with Impact (no value: a conversion) | false (Decision: converted base, like an innate element, not a bonus; UNVERIFIED, OQ-122) | "If damage becomes a primary element, it will not combine with other modded primary elements" (`W:Reactive_Storm` line 30); 38.5.5 "Fixed … combining base Elemental weaknesses with modded base Elements" (line 58) |
 | Unairu Initiative | IMP, +1.0 per completed order | weapons (`W:Universal_Weapon_Bonuses` lines 87-90) | n/a | "calculated like an Elemental mod bonus … scales with the weapon's total base damage … allows it to affect weapons with no innate Impact" (`W:The_Perita_Rebellion` lines 128-130; `W:Universal_Weapon_Bonuses` lines 87-90) |
-| Decree elements (out of scope, `04` §5.11): Smoldering Strike HEA, Sythel's Outburst ELE, Storm Caller ELE (a flat addition after base-damage bonuses, OQ-120) | primary | — | — | "does not combine with modded elements" (`W:Decree` lines 159, 479-480, 487) |
+| Decree elements (in scope, rules by SPEC-19; not computed until then): Smoldering Strike HEA, Sythel's Outburst ELE, Storm Caller ELE (a flat addition after base-damage bonuses, OQ-120) | primary | — | — | "does not combine with modded elements" (`W:Decree` lines 159, 479-480, 487) |
 
 #### 4.10.4 Weakness-element map (Reactive Storm, Sentient Incision)
 
@@ -672,14 +675,15 @@ E-1.15 elem_dot_sum[t] = Σ_{c ∈ elem_contrib, c.type = t, c.dot_scaling} c.va
 
 `dot_scaling` per source, as `03` §9.3 applies: weapon-mod and riven primaries true ("mods, riven element stats …
 whether or not it was combined"); Proton Snap true (a mod); Theorem Demulcent true (`03` §9.3 lists arcanes; its value
-is "additive with elemental mods" of its element, UNVERIFIED); Arcane Thermodynamic's Heat true (its page says that it
-raises Heat status damage; Table 4.10-B); Violet shard Electricity true (`03` §9.3 lists archon shards; UNVERIFIED, `03`
-OQ-316); non-combining sources per Table 4.10-B (`04`'s field where `04` catalogues the source). Sentient Incision is
-false in Table 4.10-B (`W:Sentient_Incision` line 46, "Elemental damage from this augment does not scale status damage
-of the corresponding element"), and `03` §9.3 lists it under "Excluded everywhere". `03` §9.3 takes E^dot_s as
-`elem_dot_sum[s]`, and overview E-14 its E^dot_all,e as `elem_dot_sum[e]`, as consumers of the computed value. T, Bind,
-Marrow and Rend have no DoT and never enter the sum. The aura Elemental Focus, new beside Thermodynamic, gives status
-chance only (`02`, `04` §5.8) and is no element contribution (AC-27). TV-01-39, TV-01-59.
+is "additive with elemental mods" of its element, UNVERIFIED); Dual Toxocyst's Frenzy and Neurotoxin true (`03` §9.3
+counts every elemental bonus of the element; no page states it for these two, UNVERIFIED); Arcane Thermodynamic's Heat
+true (its page says that it raises Heat status damage; Table 4.10-B); Violet shard Electricity true (`03` §9.3 lists
+archon shards; UNVERIFIED, `03` OQ-316); non-combining sources per Table 4.10-B (`04`'s field where `04` catalogues the
+source). Sentient Incision is false in Table 4.10-B (`W:Sentient_Incision` line 46, "Elemental damage from this augment
+does not scale status damage of the corresponding element"), and `03` §9.3 lists it under "Excluded everywhere". `03`
+§9.3 takes E^dot_s as `elem_dot_sum[s]`, and overview E-14 its E^dot_all,e as `elem_dot_sum[e]`, as consumers of the
+computed value. T, Bind, Marrow and Rend have no DoT and never enter the sum. The aura Elemental Focus, new beside
+Thermodynamic, gives status chance only (`02`, `04` §5.8) and is no element contribution (AC-27). TV-01-39, TV-01-59.
 
 ### 4.11 Element combination algorithm
 
@@ -688,8 +692,9 @@ E-1.8  Element combination (per attack; positions from 4.10.1, innate group from
 
   input : Cset = combining contributions that are active (never TAU, BIN, MAR or REN: E-1.16), each (pos, sub, element p ∈ PE, value > 0), sorted by
                  (pos, sub); sub = 0 except: riven element rows at their slot, sub = k − 1 − i for display row i of
-                 the riven's k primary-element rows (bottom-up); Incarnon perks at position 9, sub = tier; warframe-
-                 arcane elements at position 10, sub = HCET index of the element
+                 the riven's k primary-element rows (bottom-up); Incarnon perks at position 9, sub = tier, an
+                 innate weapon passive there with sub = 6; warframe-arcane elements at position 10, sub = HCET index
+                 of the element
           IG   = innate group members (set of PE); violet = Violet shard ELE bonus (0 if none)
   output: seq (ordered, ≤ 4 distinct PE), groups {final type t → Grp_t}, ê_p for p ∈ PE
 
@@ -765,10 +770,13 @@ E-1.16 Tau step (per attack, on that attack's own base types; per stance hit and
   Strike and Heavy Trauma from left to right, "Puncture will be combined into Marrow" (`W:Damage/Tau_Damage`; TV-01-48).
 - **Per attack, never per weapon.** Each attack and each radial child decides on its own base types: with Sensate Strike
   and Rending Strike, Deconstructor "will inflict Impact + Tau, Marrow, and then Rend in sequence" (`W:Deconstructor`).
-- **UNVERIFIED** (OQ-126, IGT-08): that two physical rows of a riven count bottom-up like its elements; that a later
-  type takes over when the first one in O_phys is not eligible (the alternative: nothing combines); that innate Tau
-  joins the sum (no weapon has both today: only Haalvu has Tau, and no physical damage); that an exilus mod counts at
-  position 8 (no exilus mod gives weapons a physical bonus today).
+- **An absent first type is skipped.** The same Deconstructor example shows it: Rending Strike gives O_phys = [PUN, SLA],
+  each shot has one physical type, and the Slash shot, which has no Puncture, still makes Rend. So a named type with
+  `B'_t = 0` leaves its place to the next one (TV-01-49 (d)).
+- **UNVERIFIED** (OQ-126, IGT-08): that two physical rows of a riven count bottom-up like its elements; that the next
+  type also takes over when the first one is present but its total bonus is at or below −100 % (the alternative: nothing
+  combines); that innate Tau joins the sum (no weapon has both today: only Haalvu has Tau, and no physical damage); that
+  an exilus mod counts at position 8 (no exilus mod gives weapons a physical bonus today).
 - **Side effects** (AC-21). A combined type is a damage type of its own, so whatever reads the plain type loses it: Bind
   does not trigger Shattering Impact (`W:Shattering_Impact` §Notes; `05` §9.4), the faction modifier of the physical
   part and of Tau is gone (`05` §5.1, IGT-05), and a build whose Slash merges into Rend rolls no Bleed. Forced physical
@@ -909,7 +917,7 @@ Table 4.15-A. Members of F.
 | Riven faction stats: Grineer, Corpus, Infested; spliced Orokin, Scaldra, Techrot | v (base 0.45 × formula) | `W:Faction_Damage_Bonus` lines 148-149; `F:mods` §8.4 |
 | Roar (and subsumed Roar) | 0.50·Str (0.30·Str), value final per T-13; at most one Roar source: the strongest overwrites (`04` §5.6, EC-04-93) | `F:buffs` §1.1; `W:Universal_Weapon_Bonuses` § Faction Damage Bonus |
 | Damage Blessing (True Master's Font) | 0.25 | `W:Faction_Damage_Bonus` line 147 |
-| Summoner's Wrath (aura) | per `04` §5.13 | "additive to Faction Damage Bonuses" (`W:Summoner's_Wrath` line 29); companion and summon damage only, so in this engine only companion robotic weapons (UNVERIFIED for robotic weapons, OQ-114) |
+| Summoner's Wrath (aura) | per `04` §5.13 | "additive to Faction Damage Bonuses" (`W:Summoner's_Wrath` line 29); companion and summon damage only, so in this engine only companion robotic weapons (UNVERIFIED for them, OQ-114) and, once SPEC-22 has written their rules, beast claws |
 
 Table 4.15-B. Which source group applies to which target faction (overview §2.2 factions).
 
@@ -1056,7 +1064,7 @@ their owner.
 | EC-01-24 | Attacks with an innate primary and an innate secondary (Arquebex and Afentis Prime radial, Mandonel charge): the primary is in the innate group, the secondary stays. | `Module:Weapons/data` scan; E-1.8 |
 | EC-01-25 | Combined primaries vanish as damage and as proc types; at most two combined elements come from four primaries. | `F:core` §5.2 rule 8; `W:Damage` line 212 |
 | EC-01-26 | Exilus slot is position 8 (after slot 7): Decision; no current exilus weapon mod adds an element. | 4.10.1; overview OQ-024; TV-01-10 |
-| EC-01-27 | Primary elements from an Incarnon perk (Dual Toxocyst's Neurotoxin, +0.70 Toxin for 3 s after a headshot; that it combines is UNVERIFIED, IGT-82) or a weapon arcane (none today) sit at position 9, warframe-arcane elements (Theorem Demulcent) at position 10, both after the exilus and before the innate group: Decision. | 4.10.1; OQ-104, OQ-119; TV-01-38 |
+| EC-01-27 | Primary elements from an innate weapon passive (Dual Toxocyst's Frenzy, +1.00 Toxin for 3 s after a headshot; combines, `W:Dual_Toxocyst` §Notes), an Incarnon perk (Dual Toxocyst's Neurotoxin, +0.70 Toxin for 3 s after a headshot; that it combines is UNVERIFIED, IGT-82) or a weapon arcane (none today) sit at position 9, warframe-arcane elements (Theorem Demulcent) at position 10, both after the exilus and before the innate group: Decision. | 4.10.1; OQ-104, OQ-119; TV-01-38 |
 | EC-01-28 | Violet shard Electricity combines, from the innate group (HCET), merges with an innate Electricity, is pulled forward by an Electricity mod, is additive with Stormbringer, and its per-shard step counts the shard itself; mixed normal and Tauforged shards sum per shard. | `W:Violet_Archon_Shard` lines 36-43; `F:buffs` §5; TV-01-07, TV-01-32 |
 | EC-01-29 | Non-combining sources (augments since U38, decrees and Saya's Visions since 37.0.7, buffing-field elements, Nourish, Valence Formation, Venom Dose, Smite Infusion, Plunder, Melee Exposure, Crucible Overflow, Unairu Impact, Sentient Incision, Reactive Storm, Arcane Thermodynamic, riven spliced and secondary-element mods, `heatAdd`) are added to their own type after combination; a non-combining primary stays separate even when the same element from mods was combined. | 4.10.3; TV-01-19 |
 | EC-01-30 | Thermal Transfer: one field gives its own primary; both fields give one Blast equal to the sum; never combines with weapon elements; not on exalted weapons. | `W:Thermal_Transfer` lines 26-29; D-107; TV-01-33 |
@@ -1069,10 +1077,10 @@ their owner.
 | EC-01-37 | Chromatic Blade: Exalted Blade's physical base becomes one primary (Excalibur's primary emission colour; secondary emission and energy colours have no effect), which combines with modded elements as an innate element; physical mods and Phoenix Talons then do nothing; slams unaffected (listed as a bug). | `W:Chromatic_Blade` lines 29-44; TV-01-13 |
 | EC-01-38 | Reactive Storm: only Desert Wind's Impact (after Impact mods) converts to the target's fixed weakness element (keyed on `damage_faction`: Thrax → COR), non-combining; stays Impact while overguard is present or against enemies without a health type; does not follow Sentient adaptation; Impact merged into Bind is not converted. | `W:Reactive_Storm` lines 28-46, 56; TV-01-21; D-101 |
 | EC-01-39 | Sentient Incision (Venato): +1.2 of the weakness element (Table 4.10-A, keyed on `damage_faction`: Thrax → COR, Corrupted Jackal → MAG); Corrosive while overguard is present ("adapts to Overguard health"); not on Slam and Heavy Slam attacks; never combines (mod description); no element vs unlisted health types (Decision). | `W:Sentient_Incision` lines 29-46; `Module:Mods/data`; D-102; TV-01-27 |
-| EC-01-40 | Physical-to-physical conversion mods are out of scope (Conclave mods; beast-claw Conditioning mods are companion AI); the generic conversion hook adds into the target type (D-009). | `W:Comet_Rounds` lines 3, 26; `Module:Mods/data` |
+| EC-01-40 | No physical-to-physical conversion mod is computed: the Conclave mods are out of scope (overview §1.3); the beast-claw Conditioning mods are in scope, rules by SPEC-22, not computed until then. The generic conversion hook adds into the target type (D-009). | `W:Comet_Rounds` lines 3, 26; `Module:Mods/data` |
 | EC-01-41 | Incarnon flat: per pellet unless BP-06 says otherwise (Okina strikes, Obex, Destreza and most spectral projectiles get none; Stug and the Lato line get it once); condition and variant value `04` §5.12; proportional split (D-005); excluded from the Adding-CO base (`04`); ignores falloff (`06`); ×combo, but neither ×heavy type multiplier nor ×light stance multiplier (BP-07, `07`). | section 4.6; TV-01-14, TV-01-34, TV-01-53, TV-01-54 |
 | EC-01-42 | Incarnon "+Y damage on multishot pellets" (Braton Evo II) and Torid Plentiful Mayhem are not base damage (`G`, `04`). | `F:core` §3.1; `F:mods` §9 |
-| EC-01-43 | Negative members of A are legal (Anemic Agility, Vile Acceleration, riven curse, Inner Absorption for a later decree mode). | `F:core` §2 |
+| EC-01-43 | Negative members of A are legal (Anemic Agility, Vile Acceleration, riven curse, the decree Inner Absorption once SPEC-19 has its rule). | `F:core` §2 |
 | EC-01-44 | Melee projectiles: `04` §3.4 partitions the active members of A into `A_m` and `A_w` by its M and W lists; E-1.11 clamps each factor. | `F:addmul` §12; `04` §3.4 |
 | EC-01-45 | Primary Compression is in A on attacks with BP-03 `additive`, a `G_F` factor on `multiplicative` ones, and nothing on `none`; the mode is per attack, from the imported page table and, for unlisted attacks, the rules of `10` §3.4. Attacks the page calls "Bugged" get no damage bonus. | `W:Primary_Compression`; `04` §3.1; AC-07 |
 | EC-01-46 | Heavy-only melee damage (Killing Blow, Melee Assimilation, riven) enters A only on heavy attacks and heavy slams; Tennokai-only damage (Master's Edge; Truth's Flame after a Tennokai kill) only on Tennokai heavies and heavy slams; Arca Titron's Slam Capacitor only on its slams. | `F:melee` §4, §4.2; `W:Master's_Edge` line 28; `W:Arca_Titron` line 30 |
@@ -1082,10 +1090,10 @@ their owner.
 | EC-01-50 | F applies on every layer, overguard included (Decision, UNVERIFIED), and uses the target's affiliation, not its type-modifier override (Decision). | 4.15; OQ-113 |
 | EC-01-51 | Faction applies twice on DoT and three times on extra-hit DoT: owners `03`, `04` (membership here). | `F:core` §6; `F:addmul` §3 |
 | EC-01-52 | Summoner's Wrath is in F for companion damage only (robotic weapons UNVERIFIED). | `W:Summoner's_Wrath` line 29 |
-| EC-01-53 | A conditional combining primary (Proton Snap, Theorem Demulcent) holds a combine position only while active (T-02); conditional non-combining and secondary contributions (Leaded Gas, Biotic Rounds, Melee Exposure, Valence Formation) only change values. MC recomputes the composition when a state changes; EV evaluates it per state (E-1.14), never from a point value. | 4.10.1; 4.16; OQ-118; TV-01-28 |
+| EC-01-53 | A conditional combining primary (Proton Snap, Frenzy, Theorem Demulcent) holds a combine position only while active (T-02); conditional non-combining and secondary contributions (Leaded Gas, Biotic Rounds, Melee Exposure, Valence Formation) only change values. MC recomputes the composition when a state changes; EV evaluates it per state (E-1.14), never from a point value. | 4.10.1; 4.16; OQ-118; TV-01-28 |
 | EC-01-54 | Kitgun grip damage is a per-type vector per chamber; zaw base from `07`; their innate elements (Catchmoon Heat, Plague Keewar Viral) are ordinary innate types. | `F:weapon` §11; `DS:wiki` §3 |
 | EC-01-55 | Each attack (AoE child, alt-fire, Incarnon Form) has its own innate elements, base and scale; the same mods produce different final elements per attack. | `F:weapon` §10.1; TV-01-35 |
-| EC-01-56 | Out of scope: flat additions (Ballistic Battery, Volt passive, Energy Channel, `F:core` §3.3; decrees Fragile Vanity and Storm Caller; OQ-120), Gale Kick (jump kick), beast-claw physical conversions (Brute, Disabling, Precision Conditioning: companion AI), Railjack turret faction mods, Necramech exalted weapons, finisher conversion and its "half of elemental and physical" rule (`04`/`07`). | `F:core` §3.3; `W:Gale_Kick`; `F:addmul` §9; `W:Decree` lines 477-480, 508-514 |
+| EC-01-56 | In scope since 2026-12-29 (overview §1.2), but without a rule here; not computed until the named ticket has written it: flat additions after the base mods (Ballistic Battery, Volt passive, Energy Channel, `F:core` §3.3; decrees Fragile Vanity and Storm Caller; OQ-120, SPEC-15), other decrees and unscheduled attacks (SPEC-19), beast-claw physical conversions (Brute, Disabling, Precision Conditioning; SPEC-22), arch-melee and Necramech weapons, their exalted ones included (SPEC-17). Out of scope (overview §1.3): Railjack turret faction mods. Owned elsewhere: finisher conversion and its "half of elemental and physical" rule (`04`/`07`). Gale Kick (jump kick) is not computed and has no ticket (`W:Gale_Kick`). | overview §1.2, §1.3; `F:core` §3.3; `W:Gale_Kick`; `F:addmul` §9; `W:Decree` lines 477-480, 508-514 |
 | EC-01-58 | A progenitor and an Incarnon flat on the same attack: no current weapon, but E-1.3 defines the split (TV-01-15). | D-005 |
 | EC-01-59 | A "+X % Damage" line with a condition in its text (Lasting Purity when aiming, Primed Chamber on the first shot) is not in A by its text; Lasting Purity is a `G` factor (Serration + Lasting Purity = 2.65 × 1.6 = 4.24, not 3.25). | R3 of 4.8; `W:Lasting_Purity` line 26; `W:Calculating_Bonuses` line 125 |
 | EC-01-60 | Laetum Overwhelming Attrition is an on-hit buff (+4.00 × 3 stacks, 10 s) triggered by a hit that neither crits nor applies a status; the triggering hit does not benefit from its own new stack (CD-04); later hits get it whatever their own rolls (`W:Extra_Hit` line 159: Xata hits keep it up when every weapon hit crits). | `W:Laetum` lines 147-149 |
@@ -1197,7 +1205,7 @@ hit. "Total" is Σq·Y0. Expected outputs must match to 1e-9 relative.
 | TV-01-46 | **Rend.** Braton Prime; Sawtooth Clip (SLA 1.5), Sensate Rounds | O_phys [SLA]; r_REN = 0.6 × 2.5 + 0.9 = 2.4; q IMP 2, PUN 11, REN 77 (/32), SLA and TAU 0; Σq 90/32; total 98.4375 | E-1.16; overview §3.2 |
 | TV-01-47 | **Bind.** (a) 100 Impact base; Heavy Trauma (IMP 1.5), Sensate Strike. (b) Desert Wind Normal Attack IMP 250, Str 1.0; Reactive Storm; Primed Heavy Trauma, Sensate Strike, Fever Strike; target Infested. (c) as (b) without Primed Heavy Trauma | (a) r_BIN = 2.5 + 0.9 = 3.4, q 109/32, total 340.625. (b) r_BIN = 3.75 + 0.9 = 4.65, q 149/32, TOX 29/32; nothing is converted to Heat; total 1390.625. (c) no Impact mod: HEA 32/32 (converted), TOX 29/32, TAU 29/32, total 703.125 | E-1.16 before E-1.9; `W:Reactive_Storm` §Notes |
 | TV-01-48 | **Marrow.** Nikana Prime; (a) Rending Strike slot 0, Sensate Strike slot 1, Heavy Trauma slot 2; (b) Heavy Trauma slot 0, Rending Strike slot 1, Sensate Strike slot 2 | (a) O_phys [PUN, SLA, IMP]; r_MAR = 0.05 × 2.1 + 0.9 = 1.005; q IMP 4, SLA 55, MAR 32 (/32), Σq 91/32; total 563.0625. (b) O_phys [IMP, PUN, SLA]; r_BIN = 0.05 × 2.5 + 0.9 = 1.025; q PUN 3, SLA 55, BIN 33 (/32), Σq 91/32; total 563.0625 | example on `W:Damage/Tau_Damage` |
-| TV-01-49 | **Physical type not eligible.** (a) Amprex ELE 22; Fanged Fusillade (SLA 1.8), Sensate Rounds. (b) Kuva Nukor RAD 21, IMP valence 0.60; Sensate Shot. (c) as (b) with Concussion Rounds in slot 0. (d) synthetic PUN 30, SLA 70 with an IMP +1.5 mod slot 0, a SLA +1.5 mod slot 1 and Tau +0.9 | (a) B'_SLA = 0: ELE 32, TAU 29 (/32), total 41.9375. (b) valence alone: IMP 12, RAD 20, TAU 29 (/32), total 64.05. (c) r_BIN = 0.375 × 2.5 + 0.9 = 1.8375: BIN 59, RAD 20 (/32), total 82.95. (d) O_phys [IMP, SLA], IMP not eligible, SLA takes over (UNVERIFIED, OQ-126): PUN 10, REN 85 (/32), total 296.875 | E-1.16; `W:Damage/Tau_Damage` |
+| TV-01-49 | **Physical type not eligible.** (a) Amprex ELE 22; Fanged Fusillade (SLA 1.8), Sensate Rounds. (b) Kuva Nukor RAD 21, IMP valence 0.60; Sensate Shot. (c) as (b) with Concussion Rounds in slot 0. (d) synthetic PUN 30, SLA 70 with an IMP +1.5 mod slot 0, a SLA +1.5 mod slot 1 and Tau +0.9 | (a) B'_SLA = 0: ELE 32, TAU 29 (/32), total 41.9375. (b) valence alone: IMP 12, RAD 20, TAU 29 (/32), total 64.05. (c) r_BIN = 0.375 × 2.5 + 0.9 = 1.8375: BIN 59, RAD 20 (/32), total 82.95. (d) O_phys [IMP, SLA], the attack has no Impact, so SLA takes over (as on `W:Deconstructor`): PUN 10, REN 85 (/32), total 296.875 | E-1.16; `W:Damage/Tau_Damage`; `W:Deconstructor` |
 | TV-01-50 | Braton Prime Incarnon Form (B' = 70); riven Impact −1.782 in slot 0. (a) alone; (b) with Sensate Rounds; (c) with Rupture (IMP 1.5) and Sensate Rounds | (a) r_IMP = 0.4 × (−0.782) = −0.3128; q IMP −10, PUN 1, SLA 18 (/32), Σq 9/32; total 19.6875 (alternative `negative_types` = count as 0: 41.5625). (b) 1 + P_IMP = −0.782: not eligible; plain TAU 29/32; Σq 38/32; total 83.125. (c) 1 + P_IMP = 0.718: r_BIN = 0.2872 + 0.9 = 1.1872, q BIN 38, PUN 1, SLA 18 (/32); total 124.6875 | EC-01-08; `W:Damage/Bind_Damage` §Tips; IGT-08, IGT-33 |
 | TV-01-51 | Fragor Prime IMP 189, PUN 40.5, SLA 40.5 (B' = 270); Heavy Trauma, Sensate Strike, Phoenix Talons 0.30 | r_BIN = 1.75 + 0.9 = 2.65; PT 0.256098, 0.021951, 0.021951; q BIN 85, IMP 8, PUN 6, SLA 6 (/32), Σq 105/32; total 885.9375 (default, UNVERIFIED). If only the Impact share is lost: 85, 0, 6, 6, total 818.4375; if Phoenix Talons is lost: 85, 0, 5, 5, total 801.5625 | E-1.7, E-1.16; OQ-127; IGT-09 |
 | TV-01-52 | Furis Normal Attack IMP 3, PUN 14, SLA 3 (B0 = 20); Secondary Dauntless rank 5 (+36). (a) no mods; (b) Hornet Strike; (c) Primed Heated Charge; (d) as (b) with BP-08 `after_damage_mods` | X = 36, B' = 56; q 5, 22, 5 (/32), Σq = 1. (a) 56. (b) Y0 = 56 × 3.2 = 179.2, total 179.2. (c) HEA 53/32, Σq 85/32, total 148.75. (d) X = 0, X_a = 36: Y0 = 20 × 3.2 + 36 = 100, total 100 | E-1.3, E-1.11; OQ-128; IGT-47 |
@@ -1218,7 +1226,7 @@ hit. "Total" is Σq·Y0. Expected outputs must match to 1e-9 relative.
 | OQ-101 | How is the Incarnon flat split across types (restates OQ-030)? | proportional to `Bw_t + V_t` | Braton Prime or Furis with the "+X base damage" perk on a Simulacrum target with a known type modifier (e.g. Grineer, Impact ×1.5): per-type damage numbers before and after selecting the perk |
 | OQ-102 | Do elemental bonuses use the base including the Incarnon flat (B') or the original base? | B' (UNVERIFIED) | Furis Normal Attack with Primed Heated Charge, with and without the +28 perk, non-crit body hit on an unarmored neutral target: Heat part 79.2 × (1 + A) vs 33 × (1 + A) |
 | OQ-103 | Position of the exilus slot in the combine order (overview OQ-024) | after slot 7 (position 8) | only testable once an exilus weapon mod with a primary element exists; recheck `Module:Mods/data` after each update |
-| OQ-104 | Primary elements from Incarnon perks and weapon arcanes: does Dual Toxocyst's Neurotoxin (Toxin) combine at all, and at which position? | it combines, after the exilus slot and before warframe arcanes and innate elements (UNVERIFIED) | IGT-82 (Dual Toxocyst with a Cold mod: Viral grows, or a separate Toxin number). If it combines, for the position: Cold in slot 0, Heat in slot 1: Blast + Toxin (ours) vs Viral + Heat (Toxin first) |
+| OQ-104 | Primary elements from innate weapon passives, Incarnon perks and weapon arcanes: does Dual Toxocyst's Neurotoxin (Toxin) combine at all? At which position do Neurotoxin and the passive Frenzy stand? (That Frenzy combines is settled: `W:Dual_Toxocyst` §Notes.) | Neurotoxin combines; both stand after the exilus slot and before warframe arcanes and innate elements (UNVERIFIED) | A headshot starts Frenzy and Neurotoxin together, for 3 s each, so every test shot in that window has Frenzy's Toxin. (1) Neurotoxin, IGT-82: one Cold mod (+0.9), body shot within 3 s of a headshot, with and without the perk. Without it: Viral 61/32. With it: Viral 83/32 (it combines), or Viral 61/32 and a separate Toxin 22/32. (2) Position, without the perk: Cold in slot 0, Heat in slot 1, same shot: Blast 58/32 + Toxin 32/32 (ours), or Viral 61/32 + Heat 29/32 (Toxin first). The weapon has no innate element, so it cannot tell position 9 from the innate group |
 | OQ-105 | Does a mod-made secondary add to an innate secondary of the same type (Tenet Detron + Heated Charge → one Radiation of 79.04 per pellet before quantization; Tenet Glaxion MAG valence + Stormbringer, TV-01-31)? | yes | Tenet Detron with Electricity valence and Heated Charge on a neutral target: one Radiation number per pellet (79.3 after quantization) vs two |
 | OQ-106 | **High priority since Update 45** (every 3+1 physical riven curse is below −100 %, EC-01-08). Negative per-type values: does a negative type lower the hit total, or count as 0? How do enemy-side terms treat it? What happens when `1 + A ≤ 0`? | keep the sign; the type subtracts from the total (UNVERIFIED; alternative: entry `negative_types` of T-44); no proc weight (`02` E-2.13); Y0 = 0 for `1 + A ≤ 0` (each factor on melee projectiles). Proposed for `05`: negative types are summed without the per-type minimum of 1 and the instance total is floored at 0 | IGT-33: Braton Prime Incarnon Form with a −178.2 % Impact curse and no other mods: 19.7 (subtracts) vs 41.6 (counts as 0) (TV-01-50) |
 | OQ-107 | Is quantization evaluated in f32, and how are near-ties resolved? | f64, `floor(abs(r)·32 + 0.5)` | a composition whose `abs(r)·32` lies within 1e-6 of `k + 0.5` in f64 but on the other side in f32; damage numbers on Simulacrum |
@@ -1240,7 +1248,7 @@ hit. "Total" is Σq·Y0. Expected outputs must match to 1e-9 relative.
 | OQ-123 | Exalted Strength details: Strength scaling of attacks whose page gives no Strength value (Artemis Bow Concentrated Arrow explosion); "Ability Strength is additive and multiplicative to base damage" (Landslide, Shattered Lash); Exalted Shadow rank values (100 / 125 vs 100 / 150 at rank 1) | m_str on every attack; model 1; 125 | hits at two Strength values on each; Exalted Shadow at rank 1 |
 | OQ-124 | Does the Simulor field Electricity combine with weapon elements? | no (as Electric Shield and Mutalist Quanta) | a weapon with Infected Clip fired through a Simulor orb: look for Corrosive |
 | OQ-125 | The two factions of Update 45 in Table 4.10-A: which type does Reactive Storm pick against Fornax Drowners and Sump Dazannah (its page lists neither)? Does Sentient Incision's Impact against Sump Dazannah scale with Impact mods or join Tau? | Reactive Storm as Sentient Incision: ELE, and IMP (stays); Incision's Impact is a fraction of the total base, not scaled, not merged | Desert Wind with Reactive Storm against a Drowner (Electricity or Cold numbers) and a Sump Bushi (Impact or Tau procs); Venato with Sentient Incision and an Impact mod against a Sump Bushi, with and without the Impact mod. Not on the in-game test list yet |
-| OQ-126 | Tau step: order of two physical rows of one riven; does a later type take over when the first named one is not eligible; does innate Tau join the sum; does an exilus mod count at position 8; does a physical bonus from a perk or buff name a type? | last displayed row first; yes; yes; yes; no | IGT-08 (a) for the riven, (c) for the ineligible first type (TV-01-49 (d)). Innate Tau and the exilus slot: testable only when a weapon has both Tau and physical base damage, or an exilus mod gives physical damage. Perk: Destreza's Incarnon Puncture bonus with a Sensate mod and no physical mod |
+| OQ-126 | Tau step: order of two physical rows of one riven; does the next type take over when the first named one is present but at or below −100 % (settled for an absent first type: `W:Deconstructor`, section 4.12); does innate Tau join the sum; does an exilus mod count at position 8; does a physical bonus from a perk or buff name a type? | last displayed row first; yes; yes; yes; no | IGT-08 (a) for the riven, (c) for a first type below −100 %. Innate Tau and the exilus slot: testable only when a weapon has both Tau and physical base damage, or an exilus mod gives physical damage. Perk: Destreza's Incarnon Puncture bonus with a Sensate mod and no physical mod |
 | OQ-127 | Phoenix Talons when the largest physical type is merged: what happens to its share? | it stays a separate amount of the plain type (as overview E-2) | IGT-09: Fragor Prime with Heavy Trauma and Sensate Strike, Phoenix Talons on and off (TV-01-51) |
 | OQ-128 | Flat base damage: (a) Secondary Dauntless: per pellet, proportional split, outside the CO base, on every attack? (b) once per shot on Lato and Lato Prime too? How do extra multishot pellets share a `once` flat? (c) is X_a multiplied by G_F and by a multiplying CO factor? (d) does the flat reach the blast of a projectile form no page names? | (a) yes to all; (b) yes, each extra pellet carries x/N0; (c) yes; (d) yes | (a) IGT-47; (b) R2-T4, repeated with a multishot mod; (c) Miter with Plentiful Mayhem and Eclipse; (d) R2-T11 |
 
@@ -1347,7 +1355,8 @@ it names:
 - AC-55: Corecracker in Table 4.3-A (36 exalted entries), BP-10, OQ-109, TV-01-55.
 - AC-92: §4.3, Glory's alternate fire has A = 0; EC-01-69.
 - AC-09: §4.2, Tombfinger and Sporelacer are a direct attack and a radial child.
-- AC-34: §4.4 and D-009 name Ruvox, §4.10.1, EC-01-27 and OQ-104 name Neurotoxin; EC-01-70, TV-01-56.
+- AC-34: §4.4 and D-009 name Ruvox, §4.10.1, EC-01-27 and OQ-104 name Neurotoxin; EC-01-70, TV-01-56. The same
+  sections name Dual Toxocyst's passive Frenzy, which combines (AC-08; its row in `04` §5.12 is SPEC-04g's).
 - AC-112: §4.8, R2 to R4 classify a line by its text; TV-01-57.
 - AC-07: Table 4.8-A and EC-01-45 point to BP-03 and `04` §3.1; the hand list of attacks is gone.
 - AC-36: Devastating Attrition among the non-members of A.
@@ -1366,5 +1375,7 @@ it names:
 - Inspiration parity removed (owner decision of 2026-12-28): the switches for it, the values computed in its style, the
   paragraph of agreements in §7, the user-chosen type of D-101. Removed ids, not to be reused: EC-01-57, D-105 (its rule
   stands in §4.10.1 and EC-01-53) and D-106 (its rule stands in Table 4.8-A).
+- Scope (owner decision of 2026-12-29): §1, §4.3, §4.4, §4.8, Table 4.10-B, Table 4.15-A, EC-01-40, EC-01-43 and
+  EC-01-56 follow overview §1.2; what another ticket has yet to write is named with that ticket.
 - Not applied here: the answers of research round three to questions of §9 (ticket SPEC-11a) and the rules for flat
   damage after the base mods beyond the two sources of §4.6 (ticket SPEC-15).

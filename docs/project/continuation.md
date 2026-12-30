@@ -1,4 +1,4 @@
-Status: living (project management; updated at every pause; last updated 2026-12-29)
+Status: living (project management; updated at every pause; last updated 2026-12-30)
 
 # Continuation guide
 
@@ -9,7 +9,7 @@ conversation.
 
 "The user" and "the owner" are the same person: the owner of the repository.
 
-Contents: 1 The assignment · 2 How the work is organised · 3 State on 2026-12-29 · 4 Setting up a fresh container ·
+Contents: 1 The assignment · 2 How the work is organised · 3 State on 2026-12-30 · 4 Setting up a fresh container ·
 5 Next steps · 6 Running the orchestration · 7 Operational lessons
 
 ---
@@ -143,7 +143,7 @@ merge to `main` as work lands; no more questions about licences, because this is
 | Where | What |
 |---|---|
 | `CLAUDE.md` | What every agent receives: where information lives, the rules that bind everyone, and the standing corrections (1.6). |
-| `docs/project/decisions.md` | The owner's decisions on product, sources and scope, and the source order R-F and R-G in full until SPEC-00 writes it into 00 §1.4. |
+| `docs/project/decisions.md` | The owner's decisions on product, sources and scope, and the owner's words behind the source order R-F and R-G; `00` §1.4 holds that order for the spec. |
 | `docs/mechanics/00-09` | The damage spec. Normative for every number and rule, except where the register below has an open row. 00 is the master (notation, master formula, evaluators, discrepancy register D-xxx, toggles T-xx, ownership map §7). |
 | `docs/mechanics/audit-2026-12-register.md` | Every open problem in the spec, as clusters AC-nn and NF-n, with an index by spec document (§3) and the manager rulings R-A to R-H (§5; R-F is the owner's rule on the wiki, R-G his rule on tested spreadsheet data, R-H reopens two rulings after round three). Before implementing or editing a spec section, read that section's rows in the index. |
 | `docs/mechanics/10-behaviour-profiles-and-overrides.md` | The design for effects that differ per weapon and attack: how each value is resolved automatically, shown and overridden. |
@@ -153,7 +153,7 @@ merge to `main` as work lands; no more questions about licences, because this is
 | `CONTRACTS.md` | Every change to a frozen interface, and the manager's rulings on contract requests. |
 | `research/findings/` | Research inputs (wiki game truth, data-source evaluations, and as background the study of the inspiration) and the eight audit files `audit-2026-12-<topic>.md`, which hold the evidence behind the register. **To look up one weapon** use the four round-two files: `round2-2026-12-co-per-attack.md` (Condition Overload, one row per gun attack), `round2-2026-12-community-sheets.md` (what the testers' spreadsheets say about the same attacks; §10 lists what beats the first file), `round2-2026-12-incarnon-catalogue.md` (Incarnon weapons), `round2-2026-12-case-studies.md` (Stahlta and Acceltra). The thirteen `round3-*.md` files hold the third round, by kind of weapon and by spec document (`docs/README.md` lists them). |
 | `research/test-cases/in-game-tests-2026-12.md` | 125 tests, no results of our own yet (HUMAN-1). 47 are settled by the wiki, 16 answered by a reading and 7 by a verdict of a spreadsheet, 14 partly open, 41 needed; each has a "Status" line. IGT-03 and T-6 are the control tests for the readings, which are of 2022 and 2023. Nothing waits for them. |
-| `research/external/` | Gitignored third-party material (wiki, WFCD and Public Export caches). Rebuild it by hand (section 4); ticket OPEN-2 builds a script. |
+| `research/external/` | Gitignored third-party material (wiki, WFCD and Public Export caches). A script rebuilds it (section 4). |
 | `tools/orchestration/` | The workflow scripts the manager runs (section 6). `archive/` holds the scripts of finished phases for reference. |
 | `docs/project/` | This guide, the manager log, the ticket plan, and `open-items.md` (details of what was open at the November pause; tickets point at its sections). |
 
@@ -181,12 +181,14 @@ The project went through these phases (the commit history shows each):
 
 ---
 
-## 3. State on 2026-12-29
+## 3. State on 2026-12-30
 
-Permanent branch: `main`, created on 2026-12-29 from the current work, which began at the November head `8cda591`. A session works on its own branch; the manager merges it into `main` and pushes as work lands. The default
-branch on GitHub is still an old one: only the owner can change that setting (Settings, General). No product code has changed since November, only documents, research files and orchestration scripts.
+Permanent branch: `main`, created on 2026-12-29 from the current work, which began at the November head `8cda591`. A session works on its own branch; the manager merges it into `main` and pushes as work lands. `main` is also
+the default branch on GitHub. No product code has changed since November, only documents, research files and orchestration scripts.
 
-**Research round three is complete:** thirteen files, 269 findings, each file cross-checked by a second agent. None of it is in the spec yet. Every finding is given to exactly one ticket (`ticket-plan.md` §11):
+**The ticket work has begun.** Round 1 is merged into `main` and pushed; it closed SPEC-00 (#1), OPEN-1 (#33), OPEN-2 (#21) and OPS-4 (#119). Round 2 started on 2026-12-30 with twelve tickets and is in progress (section 5).
+
+**Research round three is complete:** fourteen files, 284 findings, each file cross-checked by a second agent. None of it is in the spec yet. Every finding is given to exactly one ticket (`ticket-plan.md` §11):
 
 | Ticket | Takes |
 |---|---|
@@ -199,15 +201,15 @@ branch on GitHub is still an old one: only the owner can change that setting (Se
 
 **Two rulings are reopened** (R-H, register section 5): Gas gets the extra tick at fractional status duration as Electricity does, and the value a beam's page prints is the level of the first tick, with no ramp interval on top.
 
-**Fresh wiki edits.** One unregistered account changed 29 pages in the night of 28 to 29 December 2026 and the data modules on 26 and 27 December. The owner has been asked whether he knows the editor and has not answered
-(`decisions.md` §2.5). When he answers, change that section and the tickets' step if needed.
+**Fresh wiki edits.** One unregistered account changed 29 pages in the night of 28 to 29 December 2026 and the data modules on 26 and 27 December. The owner answered on 2026-12-30 that he does not know the editor, so the edits are independent.
+The tickets keep the step that opens such a page and its history again (`decisions.md` §2.5).
 
 **Scope.** Nothing that changes weapon damage is out of scope. Still out: damage an ability deals by itself; what a companion deals without its weapon or its claws; specters with weapons of their own; the Railjack's own weapons;
 Conclave; damage the player takes and the behaviour of enemies; server-only features and parity with the inspiration.
 
-**The spec is one major game update behind.** It targets Hotfix 44.1.4. Update 45 shipped on 2026-12-09; the latest hotfix
-is 45.0.5.1 (2026-12-17), and the matching data package is warframe-items v1.1276.74. Apart from a warning in
-`00-overview.md` §1.1, no spec document has been corrected: the corrections are tickets. The recomputed test vectors of
+**The spec is moving to Update 45, one document at a time.** The master document `00-overview.md` targets Hotfix 45.0.5.1 (2026-12-17) with the
+data package warframe-items v1.1276.74 since SPEC-00. The documents `01` to `09` still describe Hotfix 44.1.4 until their tickets are merged; a note
+in `00` §1.1 says so, and SPEC-99c removes it. The recomputed test vectors of
 documents 00, 01 and 02 all reproduced, so the flaws found are game changes and missing coverage, not arithmetic errors.
 
 | Area | State |
@@ -215,15 +217,15 @@ documents 00, 01 and 02 all reproduced, so the flaws found are game changes and 
 | November research | Done: 20 topic files, 2 architecture proposals in `research/findings/`. |
 | December audit | Done, cross-checked: 213 findings in eight files. |
 | Research round two | Done, cross-checked: 40 findings in three files; 867 gun attacks, 53 Incarnon lines with 456 perks, two guns worked end to end. A fourth file compares the community spreadsheets: 428 of the 867 attacks, 223 with a damage reading. |
-| Research round three | Done, cross-checked: 269 findings in thirteen files (above). |
-| Register | Done and revised under R-F and R-G; R-H changed AC-78 and one row of section 4.1. 198 clusters (10 critical, 116 major, 72 minor) and eleven behaviours NF-1 to NF-11. Every cluster but AC-22 (out of scope) has one ticket that closes it. Many older defaults changed (register section 1 lists them for each rule). A row is open until its correction is in the spec. |
-| Spec `docs/mechanics/00-09` | Reviewed in November for Hotfix 44.1.4. Corrections for Update 45: tickets SPEC-00 to SPEC-99c. |
+| Research round three | Done, cross-checked: 284 findings in fourteen files (above). |
+| Register | Done and revised under R-F and R-G; R-H changed AC-78 and one row of section 4.1. 198 clusters (10 critical, 116 major, 72 minor) and eleven behaviours NF-1 to NF-11. Every cluster but AC-22 (out of scope) has one ticket that closes it. Many older defaults changed (register section 1 lists them for each rule). A row is open until its correction is in the spec. SPEC-00 closed six: AC-01, AC-131, AC-132, AC-133, AC-139 and AC-197. |
+| Spec `docs/mechanics/00-09` | `00` is on Hotfix 45.0.5.1 (SPEC-00), but still holds the inspiration parity that SPEC-00b removes. `01` to `09` were reviewed in November for Hotfix 44.1.4; their corrections are the tickets SPEC-01 to SPEC-99c, the first of them in progress. |
 | Behaviour-profile design (document 10) | Reviewed, then revised under R-F and again under R-G without a second review; not implemented, and not yet applied to the spec or the architecture documents. Each attack gets a profile of 29 fields. A field is resolved in the order user override, tested result for the attack, wiki on the attack, wiki on the weapon, wiki in general, our own test, inference, fallback, and is shown with its evidence level and the date of a test; only what tests and wiki leave open is flagged. The audits' 82 toggle candidates became 21 existing toggles, 30 profile fields, 20 scenario or buff inputs, one new toggle T-44 (it covers seven of the candidates, all unsettled global rules) and 4 rejected or merged. |
 | Architecture `docs/architecture/`, `docs/data/` | Reviewed in November. The design and Update 45 are applied by tickets DES-1 to DES-7. |
-| T01a, T01b, T01c | Merged in November. The contract requests of T01b and T01c still need rulings (OPEN-1). `spec-sync --check`, three of its tests and `doc-check` fail as expected until T01d (open-items §1). |
+| T01a, T01b, T01c | Merged in November. The manager confirmed the rulings on all fourteen contract requests on 2026-12-30 (`CONTRACTS.md`, last section; C-17 to C-22 of T01c, C-23 to C-30 of T01b). The tickets named there still have to apply them. `spec-sync --check`, three of its tests and `doc-check` fail as expected until T01d (open-items §1). |
 | T03 mini fixtures | Merged in November; its 15 review issues (2 critical) are not fixed. Ticket T03 is that fix. |
 | T01d, T02a-d, T03b, T03c, T04 and later | Not started. |
-| Tickets | The drafts and `ticket-plan.md` carry the owner's answers of 2026-12-29 (section 10 there). They also carry research round three (section 11 there). 174 tickets: 158 open, 16 closed (6 because of the decision on the inspiration, 5 by the owner's answers: HUMAN-2, HUMAN-3, RES-1, OPS-1, OPS-8; 5 done: RES-2 to RES-6). Nine are new and get their issue numbers with the next sync; until then the plan says "not created yet". 10 are deferred. Effort of the open ones: high 70, medium 75, xhigh 6; the three human tickets have none. New implementation tasks: T42 to T74, T02e, T15d and T34b. |
+| Tickets | The drafts and `ticket-plan.md` carry the owner's answers of 2026-12-29 (section 10 there). They also carry research round three (section 11 there). 174 tickets, all with an issue: 154 open (12 of them in progress), 20 closed (6 because of the decision on the inspiration, 5 by the owner's answers: HUMAN-2, HUMAN-3, RES-1, OPS-1, OPS-8; 9 done: RES-2 to RES-6, SPEC-00, OPEN-1, OPEN-2, OPS-4). 10 are deferred. Effort of the open ones: high 69, medium 76, xhigh 6; the three human tickets have none. New implementation tasks: T42 to T76, T02e, T15d and T34b. |
 | Interface | Approved (`docs/architecture/ui-direction.md`; the mockup is not in the repository because it contains game art). DES-8 applies it to the documents; T59 builds the mod card, T60 fetches the game pictures. |
 | Optimizer | Parked by the owner: RES-7 (choose the algorithm), DES-9, T02e, T15d, T32, T33, T34b, T35, T62. |
 | Parity with the inspiration | Out of scope since 2026-12-28. The spec, the architecture documents and the merged code (compat flags, link import types, parity outputs) still contain it: the spec tickets, DES-1 to DES-7 and T01d remove it. |
@@ -249,41 +251,49 @@ in the plan means that no issue number is recorded for that ticket.
      to the owner on 2026-12-28 is no longer needed by any ticket. `JS L<n>` and `I:` citations in the spec are history.
    - **Spreadsheets**: the export links redirect to `doc-*-sheets.googleusercontent.com`; the owner allowed `*.googleusercontent.com` on 2026-12-28.
      The two documents linked from the sheets are not in the script.
-4. **Node** is needed for the frontend (T12 onwards) and for the rebuild script of OPEN-2; Playwright with Chromium is
+4. **Node** is needed for the frontend (T12 onwards) and for the rebuild script (step 3); Playwright with Chromium is
    preinstalled in Claude Code cloud containers.
 5. **Commit trailer**: each session has its own trailer lines (the system tells the session which lines to use).
-   Pass them to `run-issues.js` as `args.trailer`.
+   The `Co-Authored-By` line names the model that did the work, so an agent uses the line of its own model, not the manager's; the
+   `Claude-Session` line is the session's. `run-issues.js` takes the lines for its agents as `args.trailer`.
 
 ---
 
 ## 5. Next steps
 
 The gap analysis is [`gap-analysis-2026-12.md`](gap-analysis-2026-12.md): it lists what the tickets still missed to bring the project to completion, and 30 tickets
-came from it (`ticket-plan.md` §9). The owner's answers of 2026-12-29 added 18 more (`ticket-plan.md` §10), and research round three nine (§11). **First:** bring the GitHub issues in line with the drafts (9 new issues, RES-2 to RES-6 to close as completed, about 60 changed). Still to do for the manager: confirm the applications of R-G listed in
+came from it (`ticket-plan.md` §9). The owner's answers of 2026-12-29 added 18 more (`ticket-plan.md` §10), and research round three with the warframe stats 13 (§11). The GitHub issues are in line with the plan. Still to do for the manager: confirm the applications of R-G listed in
 `manager-log.md` §3.
 
 Run the tickets. `ticket-plan.md` section 1 explains the order, the labels and the short names; section 2 lists every ticket
 with its blockers and effort. Work on issues that are open, labelled `ready-for-agent` and have no open blocker in GitHub's native
 dependencies ("blocked by"), never on one that is `deferred`. Closing a ticket frees the ones that waited for it; no label has to be changed.
 
-**Can start at once:** SPEC-00, OPEN-1, OPEN-2 and OPS-4. SPEC-00 goes first, because the other spec tickets wait for it; it also writes the new scope. OPS-4 is worth doing before the first
-implementation tickets run. OPEN-1 only drafts rulings: the manager confirms or changes each one before the ticket closes.
+**Done in round 1 (2026-12-30):** SPEC-00, OPEN-1, OPEN-2 and OPS-4.
+
+**In progress, round 2, started on 2026-12-30** with `run-issues.js`: SPEC-00b (#112), SPEC-01 (#2), SPEC-02 (#3), SPEC-03 (#4), SPEC-04a (#5), SPEC-04c (#7), SPEC-05 (#13), SPEC-06a (#14), SPEC-07a (#16),
+SPEC-08 (#18), SPEC-09 (#19) and OPS-5 (#125).
+None of them is done until its issue is closed. If the round was interrupted, look at the branches `wip/<key>` and the worktrees under `/home/user/wt/` first (section 6.4).
+
+**Can start now:** nothing else. These twelve were all the `ready-for-agent` tickets without an open blocker when the round started. When some of them close, ask GitHub again which tickets are free.
+
+**Carried into round 2:** entry `tick_count` of T-44. `00` §6.1 keeps `floor` as the default, while ruling R-H (a) asks for the extra tick on Electricity and Gas. SPEC-03 checks the source again and settles what `03` says;
+if it confirms the ruling, SPEC-98a changes `00` and SPEC-10 changes `10` §6.3. The exact wording is in the closing comment of #1.
 
 **With the owner** (label `needs-human`), nothing waits for a decision of his:
 
 - **HUMAN-1**: the in-game tests. It blocks nothing. Only the tests marked *needed*, *partly settled* or *partly answered* can change a default, and the
   two control tests IGT-03 and T-6 show whether the readings of 2022 and 2023 still hold; the others are checks of what the wiki or a tester states. T40 uses the results that exist.
 - **HUMAN-4** and **HUMAN-5**: the owner tries the screens, and later the finished app. Both are blocked until there is something to try.
-- The open question on the unregistered wiki account (section 3). Nothing waits for it.
-- The default branch: he sets it to `main` (Settings, General). Remind him once.
 
 **Order:**
 
-1. **Correct the spec**: SPEC-00, then SPEC-01 to SPEC-10; the third research round, one ticket after the other because each numbers new clusters: SPEC-13, SPEC-13c, SPEC-13b, SPEC-13d, SPEC-13e, with SPEC-11a and SPEC-12 beside them;
+1. **Correct the spec**: SPEC-00 (done), then SPEC-00b and SPEC-01 to SPEC-10; the third research round, one ticket after the other because each numbers new clusters: SPEC-13, SPEC-13c, SPEC-13b, SPEC-13d, SPEC-13e, with SPEC-11a and SPEC-12 beside them;
    from SPEC-13b on side by side SPEC-11b, SPEC-11c, SPEC-15 (flat damage), SPEC-16 (amps), SPEC-17 (archmelee, Necramechs), SPEC-18 (several targets) and SPEC-19 (decrees, copies, added hits), from SPEC-13d on also SPEC-22
    (beast claws), SPEC-23 (damage from one full pool of energy, shields or gauge) and SPEC-24 (enemy parts and phases); then the final recheck (SPEC-98a to SPEC-99c) and SPEC-14 (has the game moved?).
    Each ticket also removes what served parity with the inspiration from its sections, and lists the rules that had only the inspiration as a source.
    SPEC-98a to SPEC-98c turn these lists into in-game tests: tell the owner when the test list has grown.
+   Before SPEC-99a and SPEC-99b use `spec-converge.js`, settle the two points in `open-items.md` §5 (its document list and a source it names).
 2. **Apply it**: the architecture documents and the work breakdown (DES-1 to DES-7), then T01d (beside it DES-8, for the interface), then the rest of wave 0. The T03
    review fixes come after T01d.
 3. **Whole-contract review** before wave 1: ticket T43. It reviews every frozen interface (`wfd-model`, the engine contracts

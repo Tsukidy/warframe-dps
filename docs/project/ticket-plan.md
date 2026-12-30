@@ -1,4 +1,4 @@
-Status: living (project management; ticket plan of 2026-12-28, changed three times the same day, see sections 7 to 9, and on 2026-12-29: after the owner's answers, section 10, and with and after the third research round, section 11)
+Status: living (project management; ticket plan of 2026-12-28, changed three times the same day, see sections 7 to 9, and on 2026-12-29: after the owner's answers, section 10, and with and after the third research round, section 11; first tickets closed on 2026-12-30, section 4)
 
 # Ticket plan
 
@@ -83,7 +83,7 @@ of its document, or SPEC-04c, SPEC-06b and SPEC-07c.
 
 | Key | Title | Labels | Effort | Owns | Blocked by | Sources | Issue |
 |---|---|---|---|---|---|---|---|
-| SPEC-00 | SPEC-00: Move the master document to Hotfix 45.0.5.1 | `ready-for-agent`, `documentation` | high | `00-overview.md` without the parts of SPEC-00b; one sentence in `docs/project/decisions.md` §2 | — | primary: AC-01, AC-131, AC-132, AC-133, AC-139, AC-197; DSG §8 `00-overview.md` items 0-7; DSG §6.1-§6.4, §9.2 (T-44, T-02 exceptions); `docs/project/decisions.md` §2 (rulings R-F, R-G) for `00` §1.4 | #1 |
+| SPEC-00 | SPEC-00: Move the master document to Hotfix 45.0.5.1 | `documentation` | high | `00-overview.md` without the parts of SPEC-00b; one sentence in `docs/project/decisions.md` §2 | — | primary: AC-01, AC-131, AC-132, AC-133, AC-139, AC-197; DSG §8 `00-overview.md` items 0-7; DSG §6.1-§6.4, §9.2 (T-44, T-02 exceptions); `docs/project/decisions.md` §2 (rulings R-F, R-G) for `00` §1.4 | #1 (closed, done) |
 | SPEC-00b | SPEC-00b: Remove inspiration parity from the master document | `ready-for-agent`, `documentation` | medium | `00` §4.6, §5.1, the parity text of §4.1-§4.5, §5.2, §6.1 and §6.3 | SPEC-00 | owner decision of 2026-12-28 (section 7); REG ruling R-E | #112 |
 | SPEC-01 | SPEC-01: Correct damage composition for Update 45 | `ready-for-agent`, `documentation` | high | `01-damage-composition.md` | SPEC-00 | primary: AC-02, AC-05, AC-12, AC-21, AC-30, AC-34, AC-35, AC-55, AC-112, AC-118, AC-175; DSG §8 `01` | #2 |
 | SPEC-02 | SPEC-02: Correct crit, headshot, status chance and multishot rules | `ready-for-agent`, `documentation` | high | `02-crit-status-multishot.md` | SPEC-00 | primary: AC-29, AC-56, AC-57, AC-58, AC-87, AC-89, AC-117, AC-119, AC-146, AC-161, AC-173, AC-174, AC-177, AC-179, AC-186, AC-189, AC-190, NF-5; DSG §8 `02` | #3 |
@@ -156,8 +156,8 @@ of its document, or SPEC-04c, SPEC-06b and SPEC-07c.
 
 | Key | Title | Labels | Effort | Owns | Blocked by | Sources | Issue |
 |---|---|---|---|---|---|---|---|
-| OPEN-1 | OPEN-1: Rule on the waiting contract requests | `ready-for-agent`, `documentation` | medium | `CONTRACTS.md` | — | OI §2: T01c C-17 to C-22, T01b C-17 to C-21 and C-23 to C-25 (renumbered); C-4 and C-12 stay with T01d | #33 |
-| OPEN-2 | OPEN-2: Build the research/external rebuild script | `ready-for-agent`, `enhancement` | medium | `research/tools/**`, `research/README.md`; section 4 step 3 of `docs/project/continuation.md`; OI §6 | — | OI §6; `research/external/STATUS.md`; `tools/orchestration/archive/external-rebuild-kit.js`; owner decision of 2026-12-28 (section 7); the five community spreadsheets (ruling R-G) | #21 |
+| OPEN-1 | OPEN-1: Rule on the waiting contract requests | `documentation` | medium | `CONTRACTS.md` | — | OI §2: T01c C-17 to C-22, T01b C-17 to C-21 and C-23 to C-25 (renumbered); C-4 and C-12 stay with T01d | #33 (closed, done) |
+| OPEN-2 | OPEN-2: Build the research/external rebuild script | `enhancement` | medium | `research/tools/**`, `research/README.md`; section 4 step 3 of `docs/project/continuation.md`; OI §6 | — | OI §6; `research/external/STATUS.md`; `tools/orchestration/archive/external-rebuild-kit.js`; owner decision of 2026-12-28 (section 7); the five community spreadsheets (ruling R-G) | #21 (closed, done) |
 
 ### 2.4 Wave 0
 
@@ -308,7 +308,7 @@ system and are closed; section 11 says which ticket carries each of the thirteen
 | OPS-1 | OPS-1: Bring the default branch up to date | `documentation` | low | the sentences on branches in `docs/project/continuation.md` §3 and §4 | — | gap analysis GAP-16; HUMAN-2 point 10 | #137 (closed, not planned) |
 | OPS-2 | OPS-2: Run the checks on GitHub for every push | `ready-for-agent`, `enhancement` | medium | `.github/workflows/ci.yml` | T01d | gap analysis GAP-15; `testing.md` §10 | #138 |
 | OPS-3 | OPS-3: Add the nightly and cross-platform checks | `ready-for-agent`, `enhancement` | medium | `.github/workflows/nightly.yml`, `crates/wfd-engine/tests/cross_platform.rs` | OPS-2, T17, T37 | gap analysis GAP-15; `testing.md` §2.3, §10; AD-19 | #139 |
-| OPS-4 | OPS-4: Make the orchestration scripts fit the tickets | `ready-for-agent`, `enhancement` | medium | `tools/orchestration/**`; `docs/project/continuation.md` §6 | — | gap analysis GAP-17 | #119 |
+| OPS-4 | OPS-4: Make the orchestration scripts fit the tickets | `enhancement` | medium | `tools/orchestration/**`; `docs/project/continuation.md` §6 | — | gap analysis GAP-17 | #119 (closed, done) |
 | OPS-5 | OPS-5: Report which rules a change of a source touches | `ready-for-agent`, `enhancement` | medium | `research/tools/watch/**` | OPEN-2 | gap analysis GAP-18 (a) | #125 |
 | OPS-6 | OPS-6: Write the procedure for a game update and for a new test result | `ready-for-agent`, `documentation` | medium | `docs/project/game-update.md`, `tools/orchestration/game-update-audit.js`; the last paragraph of `docs/project/continuation.md` §5 | OPS-5 | gap analysis GAP-18 (b), GAP-13 | #126 |
 | OPS-7 | OPS-7: Build, check and publish a release for each platform | `deferred`, `enhancement` | medium | `.github/workflows/release.yml`, `CHANGELOG.md`, `crates/wfd-server/tests/upgrade.rs` | T39, T64, OPS-2, DOC-1, HUMAN-5 | gap analysis GAP-19; HUMAN-2 points 6, 7, 9 | #141 |
@@ -432,16 +432,14 @@ sections the index leaves out. SPEC-04i works on `04` and `07` together, because
 
 ## 4. Dependency roots
 
-These tickets have no blocker and can start at once, in parallel:
+The roots that an agent can do, SPEC-00, OPEN-1, OPEN-2 and OPS-4, were closed as done on 2026-12-30 (round 1). Of the 174 tickets 154 are open and 20 closed.
 
-- **SPEC-00**: everything else in the spec waits for it, so it goes first. It also writes the new scope.
-- **OPEN-1** and **OPEN-2**: OPEN-1 blocks DES-1 and T01d. OPEN-2 blocks OPS-5, and through it OPS-6, SPEC-14 and DES-1, so it should not be left for later.
-- **OPS-4**: worth doing before the first implementation tickets run.
-- **HUMAN-1**: blocks nothing.
+**HUMAN-1** has no blocker and blocks nothing.
 
 RES-7 has no blocker either, but it is `deferred`.
 
-When SPEC-00 closes, SPEC-00b, SPEC-01, 02, 03, 04a, 04c, 05, 06a, 07a, 08 and 09 can run in parallel.
+**In progress since 2026-12-30 (round 2):** SPEC-00b, SPEC-01, 02, 03, 04a, 04c, 05, 06a, 07a, 08 and 09, which waited for SPEC-00, and OPS-5, which waited for OPEN-2. OPS-5 blocks OPS-6, and
+through it SPEC-14 and DES-1.
 
 **The spec, from there on:** the topic tickets and SPEC-10; SPEC-13, SPEC-13c, SPEC-13b, SPEC-13d and SPEC-13e one after the other, because each numbers new clusters, with SPEC-11a and SPEC-12 beside them; from
 SPEC-13b on SPEC-11b, SPEC-11c and SPEC-15 to SPEC-19 in parallel, from SPEC-13d on also SPEC-22 and SPEC-24, from SPEC-13e on SPEC-25 and after it SPEC-23; the recheck SPEC-98a to SPEC-99c; SPEC-14 (has the game moved?); then DES-1.

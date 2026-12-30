@@ -46,7 +46,7 @@ The manager took these points for requirements. He corrected that:
 
 Point 4 was the question whether the damage change under every card in the mod collection is useful; point 5 is the place of the exilus slot.
 
-**Nothing waits for the owner's decision.** One question to him is open: whether he knows the unregistered wiki account that changed 29 pages in the night of 28 to 29 December 2026 (`decisions.md` §2.5). Left for him: the default branch of the repository (Settings, General, Default branch: `main`), which cannot be changed from a session, and the in-game tests (HUMAN-1), which hold nothing up.
+**Nothing waits for the owner's decision.** Asked whether he knows the unregistered wiki account that changed 29 pages in the night of 28 to 29 December 2026, he answered on 2026-12-30 that he does not (his words are in `decisions.md` §2.5). The default branch of the repository is `main` now. Left for him: the in-game tests (HUMAN-1), which hold nothing up.
 Do not ask him about licences again.
 
 ## 2. Effort approvals
@@ -121,6 +121,10 @@ Agents as they ran on 2026-12-28 (all Opus; none was rerun at another level):
 | 2026-12-29 | **Round three in the tickets.** RES-2 to RES-6 are closed as completed. Beast companions, energy as a limit, and enemy parts and phases are in scope and have rules and implementation tickets. SPEC-13 and SPEC-13b are split. RES-7 treats the owner's points on the search as the starting approach, and measured results justify the method. | `ticket-plan.md` §11 |
 | 2026-12-29 | **The pool is a magazine (owner).** Exalted and ability weapons get one more output, the total damage from one full pool of energy, shields or gauge; no income, no downtime, and damage per second stays "while active". This replaces the energy limit in the row above; SPEC-23, T72 and T74 are narrowed. | `decisions.md` §1; `ticket-plan.md` §11 |
 | 2026-12-29 | **Dependencies are GitHub's native "blocked by" links; the label `blocked` is gone.** The owner asked why a label was used instead of the native function, since a mistake with it can cause errors. The label was the manager's choice, made without checking that the native function was reachable. Replaced: the links are written from the drafts, and a ticket can start when GitHub shows no open blocker. | `ticket-plan.md` §1 |
+| 2026-12-30 | **The fourteen contract requests of T01b and T01c** (C-17 to C-22 of T01c; C-23 to C-25 and C-26 to C-30 of T01b, the last five renumbered from C-17 to C-21) are ruled on as OPEN-1 drafted them. The two choices in C-25 that are not spec text (`used` when no layout fits; no capacity report from the optimizer under `ignore`) may be reopened by the ticket that implements them. Follow-up notes are on #63 (T13 owns `benches/resolve.rs`), #38 (DES-5: `DocIssue` becomes `DocKey::ItemUnknown` and `DocKey::ItemRetired`) and #50 (T43: two gaps in the contract). | `CONTRACTS.md`, last section |
+| 2026-12-30 | **T-44 `tick_count` goes to SPEC-03.** SPEC-00 kept `floor` as the default in `00` §6.1, against the newer ruling R-H (a). SPEC-03 opens the source again and settles what `03` says; SPEC-98a (`00`) and SPEC-10 (`10` §6.3) follow if needed. | `00` §6.1; closing comment of #1; `continuation.md` §5 |
+| 2026-12-30 | **Commit trailers.** The `Co-Authored-By` line names the model that did the work, so agents use their own line and not the manager's; the `Claude-Session` line is the session's. | `continuation.md` §4 |
+| 2026-12-30 | **`spec-converge.js` is not ready for SPEC-99a and SPEC-99b.** It covers only `00` to `09`, and its prompt names the inspiration as a source. Both points are settled before the two tickets use it. | `open-items.md` §5 |
 
 ## 4. Spec, audit and ticket rounds and their outcome
 
@@ -142,6 +146,7 @@ Agents as they ran on 2026-12-28 (all Opus; none was rerun at another level):
 | Research round three (2026-12-29) | Thirteen topics, each with a researcher and a verifier; the last two, beast companions and energy cost with breakable parts, were started after the tickets of the round were written | 269 findings in thirteen files, all cross-checked. One finding refuted as a whole (R3-OQ-16). Two rulings reopened (R-H). |
 | Round three into the tickets (2026-12-29) | Every finding id given to one carrying ticket and checked by script; GitHub to follow with the next sync | 9 tickets new (SPEC-13c, SPEC-13d, SPEC-22 to SPEC-24, T71 to T74), 5 closed as done; 170 tickets, 154 open, 10 of them deferred. |
 | Warframe stats (2026-12-29) | The owner asked: "We are already doing weapons. Would it really be that hard to implement warframes as well?" The manager told him it will be added; one researcher and one verifier, then the tickets; GitHub to follow with the next sync | 15 findings (`round3-warframe-stats.md`), all carried by SPEC-13e. 4 tickets new (SPEC-13e, SPEC-25, T75, T76); SPEC-23, T72 and T74 read the pool from the derived stats; 174 tickets, 158 open, 10 of them deferred. |
+| Tickets, round 1 (2026-12-30) | SPEC-00, OPEN-1, OPEN-2 and OPS-4, each in its own worktree, then merged into `main` and pushed | All four closed as completed; 154 of 174 tickets open. `00` is on Hotfix 45.0.5.1; `research/tools/rebuild-external.mjs` rebuilds `research/external/` (603 files); `run-issues.js` runs the rounds from here on. |
 
 ## 5. Candidate standing corrections
 

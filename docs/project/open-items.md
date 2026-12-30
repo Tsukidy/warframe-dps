@@ -1,11 +1,11 @@
-Status: living (project management; open items at the pause of 2026-11-24, all carried by tickets since 2026-12-28)
+Status: living (project management; open items at the pause of 2026-11-24, all carried by tickets since 2026-12-28; sections 2, 3, 5 and 6 updated 2026-12-30)
 
 # Open items at the pause
 
 Everything left unfinished when the work paused, in the order `continuation.md` §5 handles it. Each item names its
 source so the next session can verify it before acting.
 
-Since 2026-12-28 each section is carried by tickets of [`ticket-plan.md`](ticket-plan.md). The text below is still the state
+Since 2026-12-28 each section is carried by tickets of [`ticket-plan.md`](ticket-plan.md). Except where a section says otherwise, the text below is still the state
 of November and stays, because the tickets point at its sections. Where the text and a ticket disagree on order or effort,
 the ticket is newer. Three decisions of the owner of 2026-12-28 changed the ground since: the inspiration is no reference (R-E), the wiki has
 the final say (R-F), and recent tested spreadsheet data comes before untested entries (R-G); all are in the register, section 5.
@@ -13,11 +13,11 @@ the final say (R-F), and recent tested spreadsheet data comes before untested en
 | Section | Ticket |
 |---|---|
 | 1 Failing checks | T01d; the owners behind the `doc-check` names (C-18): DES-7 |
-| 2 Contract requests | OPEN-1, including the renumbering; C-4 and C-12: T01d; the D-028 register row behind C-17 of T01c: SPEC-00 and SPEC-03 (SPEC-20a is closed) |
+| 2 Contract requests | Ruled on with OPEN-1 (closed 2026-12-30), which also did the renumbering; C-4 and C-12: T01d; the D-028 row behind C-17: `00` done with SPEC-00, `03` with SPEC-03 |
 | 3 T03 review issues | T03; item 15 (ownership map): DES-7 |
 | 4 Items left undone | T03; the lint-engine list of T01c: T01d; the full rule tables: T03b and T03c |
 | 5 Spec | The recheck of the last converge round: SPEC-99a and SPEC-99b, inside the final recheck SPEC-98a to SPEC-99c; the `OQ-` items: SPEC-11a to SPEC-11c (check against the wiki), then HUMAN-1 (tests) |
-| 6 `research/external` rebuild kit | OPEN-2 (wiki, WFCD and Public Export only) |
+| 6 `research/external` rebuild kit | Done with OPEN-2 (closed 2026-12-30): wiki pages and modules, WFCD, Public Export and the community spreadsheets |
 
 ## 1. Failing checks on the branch head
 
@@ -34,25 +34,31 @@ the final say (R-F), and recent tested spreadsheet data comes before untested en
   `committed_file_is_current`). Update the pinned counts after checking the new rows, fix the parse failure, then
   run `cargo xtask spec-sync` to regenerate. The Compat counts fall away with the compat flags.
 - `cargo xtask doc-check`: 4 problems, names in `docs/architecture` that no task plans (CONTRACTS.md T01c request
-  C-18). Assign owners in `work-breakdown.md` §8 or remove the names.
+  C-18, ruled on 2026-12-30). DES-7 enters the owners in `work-breakdown.md` §8, DES-5 removes the fourth name.
 
-## 2. Contract requests waiting for a manager ruling
+## 2. Contract requests
 
-`CONTRACTS.md` sections of T01b and T01c (merged 2026-11-24). **Both tasks numbered their requests from C-17, so
-C-17 … C-21 exist twice**; renumber T01b's as part of T01d and fix the references.
+**Ruled on (2026-12-30).** The manager confirmed the rulings on all fourteen requests of T01b and T01c as OPEN-1 had drafted them; they stand in the last
+section of `CONTRACTS.md`, with the tickets that apply each one. Both tasks had numbered their requests from C-17; OPEN-1 renumbered
+T01b's C-17 to C-21 as C-26 to C-30, so no number exists twice. The two choices in C-25 that are not spec text (`used` when no layout fits; no capacity report
+from the optimizer under `ignore`) may be reopened by the ticket that implements them. Notes for the tickets were posted on
+#63 (T13 owns `benches/resolve.rs`), #38 (DES-5: `DocIssue` becomes `DocKey::ItemUnknown` and `DocKey::ItemRetired`) and #50 (T43: two gaps in the
+contract that no request covers).
+
+What the requests were about:
 
 - T01c: C-17 (D-028 register disagreement; decided in SPEC-00 and SPEC-03), C-18 (doc-check names), C-19 (DoD waiver for spec-sync until T01d; moot
   once T01d lands), C-20 (Compat flag rule wording and count, 71 → 74; moot, the flags are removed), C-21 (each command owner may add its
   `mod x;` / `run: Some(..)` lines to `xtask/src/main.rs`; owner of `xtask/Cargo.toml`), C-22 (I-2 lint exemptions).
-- T01b: C-17 … C-21 and C-23 … C-25 (optional DTO fields where 08 says "not available", `ttk_noarmor` metric, MC
-  crit histogram as fractions, extra outputs, EV curves, capacity report). Each follows the spec; review and accept.
+- T01b: C-23 … C-30 (optional DTO fields where 08 says "not available", `ttk_noarmor` metric, MC
+  crit histogram as fractions, extra outputs, EV curves, capacity report). All accepted.
 - T01a: C-4 and C-12 (open, assigned to T01d).
 
 ## 3. T03 review issues (not fixed)
 
 T03 (mini fixtures) was merged at its implementation commit; its review found the 15 issues below and the fix agent
-was stopped before it finished. Run the fix as its own `impl-phase.js` task (`id: "T03"`, `mode: "main"`,
-`review: true`, a note pointing here) after T01d, since some fixes depend on the renumbered toggles.
+was stopped before it finished. Run the fix with `tools/orchestration/run-issues.js` as issue #47 (T03), with a
+manager note pointing here, after T01d (#41), since some fixes depend on the renumbered toggles.
 
 1. **critical** — `data/fixtures/mini/combo_tables.json (every strike, e.g. line 17-21); crates/wfd-model/tests/fixtures.rs:818-819`
    - Problem: Strike.phys is written in IMP, PUN, SLA order. The frozen contract orders it SLA, IMP, PUN. A Slash bonus is therefore stored in the PUN slot and a Puncture bonus in the IMP slot. The acceptance test asserts the wrong layout, which hides the error.
@@ -173,20 +179,25 @@ A later task (T07, T08b, T14) that needs more rule rows would have to edit the T
 
 ## 5. Spec
 
-Since 2026-12-28 tickets carry both points. The spec work has 37 open tickets of 136 in all, and of the spec only SPEC-00 can start at once (the full list of tickets that can start is in
-`continuation.md` §5). The recheck of the first point is part of SPEC-98a to SPEC-99c, which come after the topic tickets, SPEC-13, SPEC-11a to SPEC-11c and SPEC-12.
+Since 2026-12-28 tickets carry both points. The spec work has 48 open tickets of the 154 open in all; eleven of them are in progress in round 2 (`continuation.md` §5
+has the list and says what can start). The recheck of the first point is part of SPEC-98a to SPEC-99c, which come after the topic tickets, SPEC-13, SPEC-11a to SPEC-11c and SPEC-12.
 SPEC-11a to SPEC-11c check the open questions of the second point against the wiki; what they leave open goes to HUMAN-1. The gap analysis, which found that nobody had
 that second task, is [`gap-analysis-2026-12.md`](gap-analysis-2026-12.md).
 
 - The converge loop ran two fix rounds; its final recheck was stopped, so the last round's fixes are unverified. Run
   `tools/orchestration/spec-converge.js` once more (input: a file listing "verify the last converge round", or the
   fixer reports in the `docs/mechanics` Review notes, "Follow-up round" / converge entries) before engine wave 1.
+- **To settle before SPEC-99a (#30) and SPEC-99b (#31) use `spec-converge.js`** (found 2026-12-30): its document list covers only `00` to `09`,
+  not document `10`; and its prompt still names `research/external/inspiration/` as a source for game behaviour, which ruling R-E rules out and the
+  rebuild script does not fetch. The two tickets take the rules from the script's prompts and tell the agent not to run it, so the second point
+  concerns them too.
 - Open questions marked UNVERIFIED (`OQ-` items in each document): first check whether the wiki answers them, because it has the final say
   (ruling R-F, register §5). Only what it leaves open needs in-game testing; that rest goes into the final report. The "Status" lines of
   `research/test-cases/in-game-tests-2026-12.md` show where this has been done.
 
 ## 6. research/external rebuild kit
 
-Done with ticket OPEN-2: `research/tools/rebuild-external.mjs` rebuilds the directory from a manifest; see
-[`research/tools/README.md`](../../research/tools/README.md). The November script `tools/orchestration/archive/external-rebuild-kit.js` still
+Done with ticket OPEN-2: `research/tools/rebuild-external.mjs` rebuilds the directory (603 files) from `manifest.json`; see
+[`research/tools/README.md`](../../research/tools/README.md). `origin.warframe.com` is refused by the network settings of the container used so far, so the
+script reads the Public Export index from `content.warframe.com`; a refused host gives a warning there, not a failure. The November script `tools/orchestration/archive/external-rebuild-kit.js` still
 fetches the inspiration's bundle, which no ticket needs: do not run it.

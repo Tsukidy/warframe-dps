@@ -169,10 +169,12 @@ All entries are one internal effect: they add with each other into `C` (`W:Condi
 | Secondary Shiver (secondary arcane; also archgun bottom slot) | `0.45 · n_COL` | per Cold stack on the target, up to the Cold cap | (a) | `W:Secondary_Shiver`; `M:Arcane` |
 | Shattering Frost (Koumei decree) | 0.80 / 1.60 / 2.40 by decree level | target "affected by Cold Status" (Decision: any live Cold stack; UNVERIFIED, OQ-402) | (a) | `W:Decree` lines 71-75 ("Deal +80/160/240% damage to enemies affected by Cold Status"; "Has the same behavior as Secondary Shiver"); the CO Mechanic source list (line 39) says "+80% vs Frozen, upgradeable to +240%" (alternative, OQ-402) |
 | Cedo, Cedo Prime (weapon innate) | `0.60 · n` | – | (a) | `W:Cedo` §Notes |
-| Dual Toxocyst Incarnon, Evo 2 "Carnage Reign" | `0.33 · n` | – | (a) | CO Mechanic §Sources |
+| Dual Toxocyst Incarnon, Evo 2 "Carnage Reign" | `0.33 · n` while the player's maximum energy is ≥ 200 | – | (a) | CO Mechanic §Sources; the energy condition is not in the game's text: `W:Dual_Toxocyst_Incarnon_Genesis` §Evolutions (revision 2839231): "unlisted requirement of 'With Energy Max ≥ 200'" |
 | Lato Incarnon, Evo 4 "Carnage Reign" | `0.40 · n` | – | (a) | idem |
-| Latron Incarnon, Evo 2 "Swift Punishment" | `0.30 · n` | – | (a) | idem |
-| Angstrum / Despair / Zylok / Soma Incarnon "Fatal Affliction" | `0.40 · n` | – | (a) | idem |
+| Latron Incarnon, Evo 2 "Swift Punishment" | `0.30 · n` while the player's sprint speed is ≥ 1.1 | – | (a) | CO Mechanic §Sources; `W:Latron_Incarnon_Genesis` §Evolutions (revision 2815036): the text says 1.2, "the effect only requires 1.1 or higher" |
+| Angstrum / Despair / Zylok / Soma Incarnon "Fatal Affliction" | `0.40 · n` | – | (a) | CO Mechanic §Sources |
+| Burston, Burston Prime Incarnon, Evo 4 "Fatal Affliction" | `0.40 · n` | – | (a) | `W:Burston_Incarnon_Genesis` §Evolutions (revision 2817705): "+40% Direct Damage per Status Type affecting the target"; missing in the CO page's source list |
+| Sicarus, Sicarus Prime Incarnon, Evo 2 "Feigned Retreat" | 0.40 while target health < 50 % (plus flat X = 50 / 40) | – | (a) | `W:Sicarus_Incarnon_Genesis` §Evolutions (revision 2822006): "additive with mods such as Hornet Strike but does not take into account the Base Damage increase from this perk", which is the adding form of E-4.3; missing in the CO page's source list |
 | Kunai / Mk1-Kunai Incarnon, Evo 2 "Swift Conclusion" | **2.00** while target health < 50 % (plus flat X = 70 / 80) | – | (a) | `W:Kunai_Incarnon_Genesis` (perk table: "+200 %"; "additive with Galvanized Shot in both forms"). The CO Mechanic source list says +100 %; the per-perk page wins (overview §1.4 rule 3) |
 | Dread Incarnon, Evo 2 "Hitman's Opportunity" | 1.00 while target health < 50 % (plus flat X = 70) | – | (a) | CO Mechanic §Sources; `W:Dread_Incarnon_Genesis` (fetched 2026-11-23): "Increase Base Damage by +70", "+100% Damage to enemies below half Health", which "ignores the base damage increase from the same perk, the 2x damage from the charged shot (Primary Fire only) and Galvanized Aptitude's damage bonus" (consistent with an adding CO-family term on the charged shot, ρ_co = 0.5, flat excluded). On the `multiplying` Incarnon form (row 36) the same note conflicts with the general multiplying rule (flat included): §2.4 Decision `cond_flat_excluded`, OQ-442 |
 | Custom stat `base_per_status` (T-26) | `x · n` | – | (a) | overview §6.3 |
@@ -180,7 +182,10 @@ All entries are one internal effect: they add with each other into `C` (`W:Condi
 Not in the family (ordinary bonuses in their own bucket, catalogued in §5): Galvanized Chamber, Diffusion, Hell,
 Scope, Crosshairs, Acceleration, Steel, Elementalist, Reflex; Lavos Catalyze (exponential, radial, ability damage)
 (`F:addmul` §1.1). Archguns receive only Secondary Shiver and Shattering Frost (`W:Condition_Overload_(Mechanic)`
-§Archguns, "as of U43").
+§Archguns, "as of U43"; unchanged in revision 2838812 of 2026-12-27).
+
+In the family but out of scope: "Cull the Weak" (+60 % per status type), a mod for the claws of beast companions
+(`W:Cull_the_Weak`; `00` §1.2 covers robotic companion weapons only).
 
 ### 2.2 The sum C
 
@@ -192,8 +197,8 @@ E-4.1  CO-family sum for one damage instance of attack a
   n      = distinct statuses on the target before this instance (definition 03; count source T-05)
   n_COL  = live Cold stacks on the target before this instance, 0 .. stack_cap[COL]; Cold procs of earlier pellets of
            the same shot count (the CO rule of §2.3, not the sibling-debuff rule of CD-04; Decision, UNVERIFIED, OQ-433)
-  C_cond = Σ condition-gated entries (Swift Conclusion 2.00, Hitman's Opportunity 1.00, Shattering Frost) whose
-           condition holds before this instance
+  C_cond = Σ condition-gated entries (Swift Conclusion 2.00, Hitman's Opportunity 1.00, Feigned Retreat 0.40,
+           Shattering Frost) whose condition holds before this instance
   Shattering Frost reading (Decision, OQ-402): one fixed term s_SF ∈ {0.80, 1.60, 2.40} while n_COL ≥ 1
            (alternatives: only while Frozen; s_SF per Cold stack like Secondary Shiver)
 ```
@@ -203,16 +208,15 @@ Per T-02 (§4.3):
 | T-02 | n | n_COL | C_cond |
 |---|---|---|---|
 | `none` | – | – | C = 0 (every class (a) entry off) |
-| `all_max` | per T-05 (`expected`: target state, `weapon_types`, `manual(N)`) | target state (expected in EV, live in MC) | every condition true |
+| `all_max` | per T-05 (`expected`: target state; `manual(N)`) | target state (expected in EV, live in MC) | every condition true |
 | `simulated` | per T-05 | target state | condition from the target state; health thresholds only in the `layered` pass (§4.3) |
 
-- `n_COL` always comes from the target state (Decision; D-060 "per stack, expected or simulated"). The inspiration
-  uses the constant `0.45 × 10 = 4.5` (JS L9365). Register row D-060 now has Toggle `Compat` (adopted from OQ-434):
-  the compatibility profile uses `n_COL = 10` whenever conditions are on, so oracle tests may use Secondary Shiver.
+- `n_COL` always comes from the target state, per Cold stack (`W:Secondary_Shiver`; D-060).
 - Galvanized stack count m follows the condition model (class (c) on-kill, default max under `all_max` and under
   `simulated` with default uptime; §4.3).
 - `C` is a scalar per instance; it never changes the quantized composition `q_t` (overview E-11 note, OQ-002).
-- The cap on n is the 03 definition (16 or 17 types, `F:addmul` §1.2; OQ-408).
+- n is the count of `03` E-3.12 over the 21 status types of `00` §2.2. Knockdown and Lifted exclude each other, so n is
+  at most 20 (`W:Condition_Overload_(Mechanic)` §What Counts As A Status Effect; OQ-408, closed).
 
 Source: `W:Condition_Overload_(Mechanic)` §Sources, §What Counts As A Status Effect; `W:Secondary_Shiver` §Notes
 ("Bonus is additive to damage per status type from Galvanized Shot").
@@ -266,17 +270,19 @@ where both forms agree.
 ### 2.4 The three behaviours (refines overview E-11)
 
 ```text
-E-4.3  Base scalar Y of one instance of attack a (ST-4; overview E-11 as adopted 2026-11-24)
+E-4.3  Base scalar Y of one instance of attack a (ST-4; overview E-11)
   Y0          = B'·max(0, 1 + A)                  (clamp 01 E-1.11; melee projectiles: the mproj_mode forms of
                                                    01 E-1.11 and §3.4, each factor clamped)
   none        : Y = Y0·G_F
-  multiplying : Y = Y0·(1 + ρ_co·C)·G_F           ρ_co = 1 on every multiplying row except Tenet Agendus waves (0.2)
-  adding      : Y = Y0·G_F + κ·B_co·C             κ = co_ms_factor for pellets j ≥ 1 of a shot (Tenet Detron 0.65),
-                                                   1 for pellet 0 and for every other attack
+  multiplying : Y = Y0·(O + ρ_co·C)·G_F           ρ_co = 1 on every multiplying row except the Tenet Agendus disks (0.2)
+  adding      : Y = Y0·G_F·O + B_co·C
   then        : Y ← max(0, Y)
   B_co = B_co^abs                    if co_ref = fixed     (not scaled by Str, progenitor or flat)
        = ρ_co·B_ref                  otherwise             (B_ref includes the progenitor, excludes the Incarnon flat X)
-  G_F  = Π of the members of §3.1 that apply to the instance, times every multiplier listed in co_omit(a)
+  G_F  = Π of the members of §3.1 that apply to the instance
+  O    = Π of the multipliers named in co_omit(a), 1 for an empty set. A multiplier in O is applied here only, not
+         again in G_F, G or Part. The stance multiplier is no factor of O: when co_omit names it, it stays in B'_j
+         and leaves B_ref,j (E-4.6)
 
   multiplying, flag cond_flat_excluded (Dread Incarnon form, row 36; Decision, UNVERIFIED, OQ-442):
                 Y = [ B'·max(0, 1 + A)·(1 + C − C_x) + B_ref·max(0, 1 + A)·C_x ]·G_F,  then Y ← max(0, Y)
@@ -284,10 +290,26 @@ E-4.3  Base scalar Y of one instance of attack a (ST-4; overview E-11 as adopted
                 every other CO-family entry keeps the general rule (B', flat included)
 ```
 
-`B_co^abs` for the `fixed` rows is not an amendment: E-11 names the catalogue ratio, and a fixed base is the
-catalogue's statement that the ratio is relative to a constant (Noctua, Artemis Bow, Sporelacer). The ratio on
-multiplying rows and κ were proposed here (OQ-428) and adopted into overview E-11; rows 114 (κ_ms) and 165-166
-(ρ_co = 0.2 on a multiplying attack) evaluate with them (TV-04-34, TV-04-35).
+`B_co^abs` for the `fixed` rows is no exception to E-11: it names the catalogue ratio, and a fixed base is the
+catalogue's statement that the ratio is relative to a constant (Noctua, Artemis Bow, Sporelacer).
+
+**The Tenet Agendus disk (rows 165, 166; AC-67).** It is `multiplying` with ρ_co = 0.2 and `co_omit = {combo}`. The page
+says of both rows "Also does not factor Melee Combo or Stance multipliers" (`W:Condition_Overload_(Mechanic)` §Melees,
+revision 2838812), and the comment of edit 2838709 says that this is about the CO part; the disk itself is "affected
+normally" by the combo (`W:Tenet_Agendus` §Tips). With the combo multiplier M(c) in O and G' for the rest of
+G, `Y·G = B'·max(0, 1 + A)·G_F·G'·(M(c) + 0.2·C)`. The stance is not in `co_omit`: the 2880 of the data is 576 times the
+heavy factor 5 (`W:Tenet_Agendus` §Characteristics, revision 2838708), and 0.2 = 1/5 already takes that factor out of the
+CO part. Naming the stance as well would remove it twice. Which damage bonuses enter A here is §3.4 (TV-04-34, TV-04-49;
+IGT-42 is a check only).
+
+**Extra pellets of Tenet Detron "Normal Attack" (row 114; AC-64).** Pellets that multishot adds beyond the innate ten
+(j ≥ 10) are pellets of the plain Detron: damage 40, crit chance 4 %, crit multiplier 1.5, status chance 9 % per pellet.
+Their CO base stays Tenet Detron's own B_ref (26 plus progenitor), so the CO part is not weaker, it only looks like 26/40 =
+65 % beside the larger base ("Condition Overload effects continue to scale off of Tenet's 26 damage rather than Detron's
+40", `W:Tenet_Detron` §Bugs, revision 2796822). Pellets 0 to 9 and the alt-fire "Burst Shot" are normal. The progenitor
+bonus also applies to the 40 (`WF` r320, a first-hand verdict without a number). The replacement is field BP-19 (`10` §2.2,
+value `donor`; BP-18 selects the pellets), level `known_bug`, with the attack's own stats as the intended value (`10`
+§3.3). E-4.3 itself has no term for it (TV-04-35; IGT-57 is a check only).
 
 What the adding form omits from the CO term, exhaustively:
 
@@ -298,26 +320,37 @@ What the adding form omits from the CO term, exhaustively:
 | the Incarnon flat X | `B_ref` instead of `B'` | idem ("Base Damage increases from Incarnon Genesis Evolutions"); `W:Braton_Incarnon_Genesis` §Known Bugs |
 | bow charge scaling | `ρ_co` from the uncharged (or partially charged) reference value (§2.7); the charge itself is in the data attack's damage (`06`), so no separate charge factor exists | CO Mechanic catalogue rows "only applies to base (uncharged) damage" |
 | some stance multipliers on multi-hit inputs | r_in (E-4.6) | CO Mechanic §Stances |
-| melee combo on `no_combo` attacks | `co_omit = {combo}` | catalogue rows Argo & Vel, Arum Spinosa, Quassus Prime |
-| part of the CO on multishot-created projectiles | κ_ms (Tenet Detron 0.65), overview E-11 κ (OQ-428, adopted) | catalogue row Tenet Detron |
+| melee combo on `no_combo` attacks | `co_omit = {combo}`: M(c) is in O | catalogue rows Argo & Vel, Arum Spinosa, Quassus Prime; also on the `multiplying` Tenet Agendus disks |
+| body part and stance multiplier on Innodem | `co_omit = {body part, stance}` | `W:Innodem` §Bugs (revision 2824288): the page's formula puts the location and stance multipliers on the damage term only, for projectiles and direct hits (AC-69) |
 
 What the adding form does **not** omit: the elemental and physical composition `q_t` (stated by the melee formula
 `Total = Base × [1 + DamageMods + CO × n] × (1 + ElementalMods)`, `W:Condition_Overload` §Notes, and consistent with
 the Zhuge Prime quantization note, EC-04-16), faction `(1 + F)`, every `G` member (beam ramp-up included: the page
-lists range falloff as omitted "but not Beam ramp-up"), body part, crit and the enemy side. That faction, G, body
-part, crit and the enemy side multiply the CO term is the framing of every wiki example but is stated on no page
-(Decision, overview OQ-001).
+lists range falloff as omitted "but not Beam ramp-up"), body part, crit and the enemy side. For crit this is measured:
+readings of April 2023 on critical hits equal (base part + CO part) × crit multiplier (`PB23` Primaries; AC-197):
+
+| Reading | (base + CO) × crit | Read | If the crit left the CO part out |
+|---|---|---|---|
+| Daikyu "Charged Shot", r40 | 755 × (2.65 + 1.6) × 2 = 6,417.5 | 6,416 | 5,209.5 |
+| Kuva Bramma arrow, r66 | 234 × 4.25 × 2.1 = 2,088.5 | 2,090 | 1,676.6 |
+| Dread "Uncharged Shot", r47 | 213 × 4.25 × 2 = 1,810.5 | 1,808 | 1,469.7 |
+
+The target's damage-type modifier multiplies the CO part too, because the unmodded number of each reading already
+contains it. That faction, G and the body part do is the framing of every wiki example but is stated on no page
+(Decision, UNVERIFIED, overview OQ-001, IGT-01); Innodem is the known exception for the body part.
 
 Order of operations and rounding: composition is quantized first (E-3, CD-02), Y is computed in f64 without
 rounding, then `W_t = q_t·Y·(1 + F)·G·Part·c_k` (E-12). `C` does not enter the quantization scale (OQ-002).
 `(1 + A)` may be negative only through negative mods; the clamp of the base bucket belongs to `01`; the engine clamps
-`Y ≥ 0` after adding the CO term (Decision; the inspiration clamps each type at 0, JS L9414).
+`Y ≥ 0` after adding the CO term (Decision, UNVERIFIED, `01` OQ-106; the only source is the inspiration, which clamps each
+type at 0, JS L9414). With `1 + A` already clamped, this last step acts only on a negative custom stat.
 
-Multiplying uses `B'` including the Incarnon flat (Kunai Incarnon: "CO-bonus DOES use base damage increase
-Evolution", catalogue) and `G_F` multiplies the whole product, so G_F and G are mathematically interchangeable for
-`multiplying` and `none` attacks; the distinction matters only for `adding`. The Kunai evidence is a measurement of
-GunCO (Galvanized Shot) on the Incarnon form, and the CO page carries the same note on both Kunai rows (123, 124); it
-says nothing about a conditional Incarnon perk on another weapon.
+Multiplying uses `B'` including the Incarnon flat, and `G_F` multiplies the whole product, so G_F and G are
+mathematically interchangeable for `multiplying` and `none` attacks; the distinction matters only for `adding`. Two
+weapons prove the flat: the Kunai pair (rows 123, 124: "CO-bonus DOES use base damage increase Evolution") and Ballistica
+Prime (row 99: the module's 830 plus the +3 of Evolution II gives the row's 833, and its CO bonus at +100 % is 833 as
+well; AC-181). Both are measurements of GunCO (Galvanized Shot) on the Incarnon form; they say nothing about a
+conditional Incarnon perk on another weapon.
 
 **Dread Incarnon form (Decision, UNVERIFIED, OQ-442).** `W:Dread_Incarnon_Genesis` (lines 48-52) says that Hitman's
 Opportunity's "+100% Damage to enemies below half Health" "ignores the base damage increase from the same perk, the 2x
@@ -337,26 +370,52 @@ Sharpshot)] + Galvanized Aptitude`); `W:Eclipse` (adding CO not multiplied).
 ### 2.5 Per-attack data and the default rule
 
 Every attack of every weapon carries `co_behavior`, `co_ratio` (ρ_co), `co_ref`, `co_base_abs`, `co_omit`,
-`co_ms_factor`, `co_dot_mode`, `mproj_mode`. The data pipeline fills them from the catalogue (§2.14); attacks not in
-the catalogue receive the first matching default:
+`co_dot_mode`, `mproj_mode` and, for the behaviour and the ratio, an evidence level. The level is one of the fourteen of
+`10` §3.2; it replaces the earlier bit `co_tested`.
 
-| # | Attack kind (data: `ShotType`, parent link `parent(a)` of `06` E-6.23, `07` attack type) | Default | Source |
+The order of the sources is `10` §3.1: the user's override, a tested result or a wiki statement for this attack, one for
+the weapon, the wiki's general rules, then our own inference. The rules for attacks without a row or record are in `10`
+§3.4 and are not repeated here: W1 to W6 of the wiki, and R0, R2, R4, R4a, R6 and R7 of ours. This section adds only what
+the CO family needs to read them.
+
+- **The default is the wiki's, not our guess.** An unlisted primary or secondary attack is `adding` with ρ_co = 1,
+  because the CO page says so: "Anything not listed should be assumed to be Additive with +100% bonus" (§Primaries,
+  §Secondaries, revision 2838812). Its level is `wiki_assumed`: shown, not flagged (W6; AC-60). The same rule gives the
+  ratio 1.0 to an unlisted hitscan explosion or embedded cloud; the ratio of the parent is the stored alternative. The
+  page has the same sentence above its tables of melee, arch-gun, exalted and robotic weapons; for those attacks `10`
+  §3.4 uses its rules R2 to R7, flagged where they are guesses.
+- **"Projectiles multiply" is not a default.** In the readings of February 2022 and April 2023, 55 of the 190 direct
+  projectile hits on which CO does something multiply (29 %) and 135 add (community sheets `PB22`, `PB23`). The UI may
+  quote this share with its date.
+- **Order.** The embedded cloud (W4) is tried before the explosion of a projectile (W2), because every cloud also fits
+  W2; slams and other melee radials (R0) are tried before W3 and W4, which are for guns (AC-113).
+- **Parent.** The parent of an attack is its nearest ancestor along `parent(a)` (`06` E-6.23) that is not an AoE attack.
+  The data module links the contact hit of a cluster bomblet to the explosion that releases it (Kuva Bramma: contact 49 →
+  "Radial Attack" 839 → "Charged Shot" 187); its CO parent is the projectile (187). Rules and rows with `co_ref = parent`
+  read the parent this way (AC-23).
+- **Override.** The user sets behaviour and ratio per attack with fields BP-01 and BP-02 (`10` §2.2). A forced behaviour
+  that differs from the automatic one is the plain form of E-4.3: ρ_co = 1 until the user changes it, `co_ref = self`, no
+  fixed base, empty `co_omit`; `direct_target_only` stays.
+- **Community sheets.** Their results enter as hand records (`10` §3.5) that the tasks T53 to T56 copy from
+  `research/findings/round2-2026-12-community-sheets.md` §4.3 and §10. They are not copied into §2.14. A result that a
+  sheet marks as second-hand sets no value.
+- **Arch-guns** use the same rules, but `b_co = 0` (§2.1).
+- **Partial and quick shots** are separate data attacks (`06`: Lanka "Partially Charged Shot", Cinta "Quick Shot"). One
+  without a row or record follows W6 on its own damage (OQ-410, closed).
+
+The ids D1 to D6 of the earlier default rules are retired. Other documents still cite them; each one now means:
+
+| Old id | Attack kind | Rule in `10` §3.4 | Result |
 |---|---|---|---|
-| D1 | named in the `Data attack` column of §2.14 (resolution rule there) | the row | catalogue |
-| D2 | melee slam, heavy slam, glaive heavy-attack explosion, any radial melee explosion | `none` | `W:Condition_Overload` §Notes; `F:melee` §6 |
-| D3 | radial child (`ShotType = AoE`) of a **projectile** parent (rocket explosion, grenade, embedded explosion) | `none` | CO Mechanic §Mechanics ("Projectile Explosion Radius") |
-| D4 | radial child of a **hitscan** parent (hitscan explosion) | `adding`, `direct_target_only`, `co_ref = parent`, ρ_co = B_ref(parent)/B_ref(a) (UNVERIFIED for uncatalogued attacks; every catalogued hitscan-AoE row follows it, OQ-429) | CO Mechanic §Mechanics ("Hitscan Explosion ... only on directly-hit target"), catalogue notes "CO-bonus scales off hitscan damage" |
-| D4a | beam AoE (no separate data attack today; Glaxion Vandal row 45) | `adding`, ρ_co = 1 relative to the beam, on **every** target in the AoE (no `direct_target_only`) | CO Mechanic §Mechanics lists "Beam AoE (e.g., Glaxion Vandal)" among forms that apply CO, with no direct-target clause; row 45 has none |
-| D5 | embedded cloud: the directly embedded target | `adding`, ρ_co = 1; other targets `none` | CO Mechanic §Mechanics (Pox, Torid) |
-| D5a | non-radial child projectile (`ShotType = Projectile`) whose `parent(a)` is a projectile attack (cluster bomblets, child bombs) | `adding`, `co_ref = parent`, ρ_co = B_listed(parent)/B_listed(a), `co_tested = false` (UNVERIFIED; OQ-409) | CO Mechanic §Application Behaviors, behaviour #2: "Child projectiles that spawn from a parent projectile (CO-bonus uses parent projectile damage …): Kuva Bramma's Cluster Bomb Contact, Kulstar's Cluster Bombs"; catalogued children follow it (Kulstar 200/75, Zarr 25/15, Kuva Zarr 50/15) except Phantasma (row 63, `multiplying`) |
-| D5b | standalone AoE attack with no parent (06 EC-06-73: Glory, Talons, Neutralizer grenade) and data attacks with `ShotType = DoT` (lingering damage such as Tysis "Corrosive DoT", Cryotra "Cold Field") | `none` | CO Mechanic §Mechanics (radial explosion and cloud radius do not apply CO); Tysis "Does not affect DoT"; Cryotra row note "CO does not apply to the AoE" |
-| D6 | everything else (hitscan, projectile, beam, melee hit, thrown) | `adding`, ρ_co = 1, `co_tested = false` | CO Mechanic §Primaries: "Anything not listed should be assumed to be Additive with +100% bonus" |
-
-The wiki's observation that projectile attacks *tend* to be `multiplying` is **not** a default: the page instructs
-adding for unlisted attacks, and the listed untested weapons (`F:addmul` §1.9 "Not tested yet") stay at D6 with
-`co_tested = false` so the UI can flag them (OQ-409). D5a is a stated mechanism, not a guess about one weapon, so it
-precedes D6. Archgun attacks use the same rules, but `b_co = 0` (§2.1). Partial and quick shots are separate data
-attacks (`06`: Lanka "Partially Charged Shot", Cinta "Quick Shot"); uncatalogued ones take D6.
+| D1 | named in the `Data attack` column of §2.14 | W1 | the row, with its level |
+| D2 | melee slam, heavy slam, glaive heavy-attack explosion, any radial melee explosion | R0 | `none` (`W:Condition_Overload` §Notes; `F:melee` §6) |
+| D3 | explosion of a projectile (rocket, grenade, embedded explosion) | W2 | `none` |
+| D4 | explosion of a hitscan shot | W3; ratio by W1, else W6 | `adding`, `direct_target_only`; without a row ρ_co = 1, alternative B_ref(parent)/B_ref(a) |
+| D4a | beam AoE (no data attack of its own; Glaxion Vandal, row 45) | W3, its note on beams | `adding` on every target in the area |
+| D5 | embedded cloud | W4; ratio by W1, else W6 | `adding` on the embedded enemy, `none` on others; without a row ρ_co = 1, alternative the parent's base. Ferrox and Tenet Ferrox "Attraction Field": `none` |
+| D5a | child projectile of a projectile (cluster bomblets, child bombs) | W1 with a row, else W6 | with a row the parent's base (§2.8); without one ρ_co = 1, alternative the parent's base |
+| D5b | AoE attack without a parent (`06` EC-06-73: Glory, Talons, Neutralizer grenade); lingering damage with `ShotType = DoT` (Tysis "Corrosive DoT", Cryotra "Cold Field") | R0 | `none`. Exception: the pulses of the Alternox pair ("Alt-Fire Damage over Time") are `adding` with ρ_co = 1 on their own 50, only on the enemy the orb sticks to. The module gives them no `ShotType`, only `Trigger = "DoT"`, so no rule finds them and they need a record (AC-69; reading of April 2023, `PB23` Primaries r9: 50 → 212) |
+| D6 | everything else | W5 and W6 (primary, secondary); R2, R4, R4a, R6, R7 (arch-gun, exalted, robotic, melee) | `adding`, ρ_co = 1, except what R2 copies from a relative and what R6 guesses (`multiplying`) |
 
 ### 2.6 CO base reference
 
@@ -364,19 +423,30 @@ attacks (`06`: Lanka "Partially Charged Shot", Cinta "Quick Shot"); uncatalogued
 |---|---|---|---|
 | `self` | CO scales off the attack's own base | `B_co / B_listed(a)` | `B_co = ρ_co·B_ref(a)` |
 | `uncharged` | CO scales off the uncharged (or partially charged) value of the same attack | as listed (bows 0.5) | as `self` |
-| `parent` | CO scales off the parent projectile or hitscan attack (child projectiles incl. D5a and Kuva Bramma row 202, hitscan AoE, Pox cloud, Mutalist Cernos cloud spawned by the charged shot: `parent_variant`) | listed value of the named variant | for a weapon family row ("values listed for Braton Prime"), the pipeline recomputes `ρ_co = B_listed(parent of this variant)/B_listed(a of this variant)` |
+| `parent` | CO scales off the parent projectile or hitscan attack, the nearest ancestor that is not an AoE attack (§2.5): the child projectiles of §2.8, the hitscan explosions of §2.9 except the Incarnon radials, the Pox cloud, the Mutalist Cernos cloud spawned by the charged shot (`parent_variant`) | listed value of the named variant | for a row that covers several variants the pipeline recomputes `ρ_co = B_ref(parent of this variant)/B_ref(a of this variant)` |
 | `fixed` | CO scales off a constant | – | `B_co = B_co^abs` (Noctua 200 / 2500 / 200, Artemis Bow 75 per arrow, Sporelacer secondary 57) |
 
 Progenitor: B_ref includes the valence bonus V (fixed for hitscan and melee in U31.1.7, for projectiles in
 U31.2/U31.5; "never broken on multiplicative cases", CO Mechanic patch history), so `ρ_co·B_ref` scales with it.
 Strength: for exalted weapons whose base scales with Str (`m_str = Str`), B_ref already contains Str; the
 `fixed` rows are exactly the documented cases where CO does **not** scale with Str. Incarnon flat: excluded from
-`B_ref` (adding), included in `B'` (multiplying).
+`B_ref` (adding), included in `B'` (multiplying). The radials of the Braton, Burston and Zylok Incarnon forms (rows 11,
+14, 148) are `self` with ρ_co = 1: the page's CO bonus (70, 13, 700) is the radial's own damage without the flat, and only
+its listed damage (74, 55, 776) contains the flat (AC-65).
 
 ### 2.7 Bows and charge weapons
 
 - Fully charged bows deal 2× their uncharged damage; adding-CO uses the uncharged value: ρ_co = 0.5 (Cernos family,
   Daikyu Prime, Paris family, Dread charged, Kuva Drakgoon charged) (catalogue).
+- Two charged shots take CO on the **full** charged damage, ρ_co = 1.0, by dated readings. Later wiki texts that name no
+  test say half, so both are `conflict`, flagged, with the alternative 0.5:
+  - Daikyu "Charged Shot": 755 → 3,207 (`PB22` Primaries r28, February 2022; 755 × 4.25 = 3,208.8) and 755 → 6,416 on a
+    critical hit (`PB23` Primaries r40, April 2023). Against it the checklist of the CO page (`/Testing`, revision
+    2838568): "bonus only applies to uncharged (base) damage" (AC-61). Daikyu Prime keeps 0.5 by its row 32.
+  - Opticor and Opticor Vandal "Charged Shot", the direct hit: 1,078 → 4,582 and 419 → 1,780 (`PB22` Hitscan r5, r6; ×
+    4.25 = 4,581.5 and 1,780.8; half the base would read 3,719 on the Opticor). Against it both weapon pages: Galvanized
+    Aptitude "scales from the quick shot damage even if using the charged shot" (`W:Opticor`, revision 2797828; AC-172,
+    test T-6). The rows 56 and 57 of the charged explosion stay.
 - Other references the page labels **uncharged** ("CO-bonus only applies to base (uncharged) damage" or "Uses
   uncharged damage value"): Evensong 325/500 = 0.65, Ballistica 0.25, Ballistica Prime 0.5, Rakta Ballistica 0.25.
   References the page labels **partially charged** ("only applies to base (partially charged) damage"): Lanka
@@ -385,11 +455,11 @@ Strength: for exalted weapons whose base scales with Str (`m_str = Str`), B_ref 
 - Charge level below full: partial and quick shots are separate data attacks with their own damage and charge time
   (`06` §5, "no interpolation", OQ-607), so the engine never scales a charged attack by a charge fraction. Bow charge
   scaling, a G_F member (§3.1), is therefore 1 for every data attack: the charge is already in the data attack's
-  damage (`06`). Each catalogued charged attack keeps its uncharged-reference ρ_co; each partial or quick shot
-  attack has its own row or a §2.5 default (Decision; whether a partially charged shot's CO base also follows the
-  uncharged value is UNVERIFIED, OQ-410).
-- Uncharged bow shots are separate attacks at D6 (`adding`, ρ_co = 1; "Paris's Uncharged Shot" is the wiki's example
-  of intended behaviour).
+  damage (`06`). Each catalogued charged attack keeps the reference of its row; each partial or quick shot has its own
+  row or record or follows W6 on its own damage. Lanka's "Partially Charged Shot" confirms it: 200 → 850 = 200 × 4.25
+  (`PB22` Primaries r55, `PB23` Primaries r69; OQ-410, closed).
+- Uncharged bow shots are separate attacks and follow W6 (`adding`, ρ_co = 1; "Paris's Uncharged Shot" is the wiki's
+  example of intended behaviour) unless a row says otherwise (Mutalist Cernos, row 25: `multiplying`).
 - Charged `multiplying` projectiles (Cinta, Nataruk, Velocitus, Corvas Prime) carry the charge in
   their listed damage and multiply C fully. Corvas (atmosphere) charged hitscan "respects Charge damage increase"
   (adding, ρ_co = 1).
@@ -405,30 +475,53 @@ Child projectiles that the wiki lists use the parent projectile's damage: Kulsta
 (ρ_co = 2.6667; the table's "257 %" is an arithmetic slip, the absolute values are used, OQ-411), Sporelacer
 (secondary) bomblet 9 → 57, Zarr child bomb 15 → 25, Kuva Zarr child bomb 15 → 50, Mutalist Cernos charged toxin
 cloud 5 → 205 (uncharged arrow). The wiki's prose also names the Kuva Bramma cluster contact (behaviour #2) without a
-table row; the general rule D5a (§2.5) covers it and row 202 records it: data "Cluster Bomb Contact" 49 Impact, parent
-"Charged Shot" 187 Impact (06 E-6.23 override), ρ_co = 187/49 = 3.8163 (computed from the data, UNVERIFIED in game,
-OQ-409; TV-04-31). Phantasma child bombs are `multiplying` at ratio 1 (the documented exception to D5a).
+table row; row 202 records it: data "Cluster Bomb Contact" 49 Impact, parent "Charged Shot" 187 Impact, ρ_co = 187/49 =
+3.8163. A reading confirms the base of 187: 61 → 462 (`PB22` Primaries r45, February 2022; 61 × 2.65 + 187 × 1.6 = 460.9;
+TV-04-31). Phantasma child bombs are `multiplying` at ratio 1 (rows 63, 64).
+
+The parent is the nearest ancestor that is not an AoE attack (§2.5). The data module links each of these contact hits to
+the explosion between them and the projectile (AUD-RG-03), so a ratio computed from the bare link would be wrong: 839/49
+instead of 187/49 on the Kuva Bramma. A child projectile without a row or record takes ρ_co = 1 (W6), with the parent's
+base as the alternative.
 
 ### 2.9 Hitscan AoE (hitscan explosions)
 
-Ambassador alt-fire, Braton-family and Burston-family Incarnon radial attacks, Ferrox, Tenet Ferrox, Opticor,
-Opticor Vandal, Trumna, Zylok Incarnon radial, Mausolon main and alt: `adding` with `co_ref = parent`; the radial
-instance receives CO **only on the directly hit target** (`direct_target_only`; every one of these rows carries the
-page note "Radial hit only receives CO bonus on target directly hit"), scaled from the hitscan damage, and the radial
-attack is not multiplied by multishot (`06` owns the instance count). Every other target in the radius gets `none`
-(multi-target mode only). Beam AoE (Glaxion Vandal, row 45) is different: the page lists "Beam AoE" among the forms
-that apply CO with no direct-target clause and row 45 has no such note, so every target in a beam AoE gets the CO term
-(D4a; it matters only in multi-target mode, and the data has no separate beam-AoE attack). Primary Compression on these attacks is **additive with the base
-bucket** (§3.1, `W:Primary_Compression` table "Adds"), so it does not touch the CO term either way.
+Ambassador alt-fire, Ferrox, Tenet Ferrox, Opticor, Opticor Vandal, Trumna, Mausolon main and alt: `adding` with
+`co_ref = parent`, scaled from the hitscan damage. The Incarnon radials of the Braton, Burston and Zylok families (rows
+11, 14, 148): `adding` with `co_ref = self`, ρ_co = 1, scaled from the radial's own damage without the Incarnon flat. On
+Braton and Burston the two bases are equal in every variant (Braton Prime 70 and 70, Burston Prime 13 and 13). They differ
+only on the Zylok pair, where the sources contradict each other: the row's bonus of 700 is the blast's own base, while the
+WFCD list says that the blast "scales off 500 damage", the direct hit's (`WF` *How to test for CO values* r48 to r51;
+`RA38` r213: 400 for the plain Zylok). The row stays, `conflict`, flagged; the alternative is the parent's base, ratio
+0.667 (Zylok) and 0.714 (Zylok Prime) (AC-65; OQ-445, IGT-58).
+
+On all of these the radial instance receives CO **only on the directly hit target** (`direct_target_only`; every row
+carries the page note "Radial hit only receives CO bonus on target directly hit"), and the radial attack is not multiplied
+by multishot (`06` owns the instance count). Every other target in the radius gets `none` (multi-target mode only). Beam
+AoE (Glaxion Vandal, row 45) is different: the page lists "Beam AoE" among the forms that apply CO with no direct-target
+clause and row 45 has no such note, so every target in a beam AoE gets the CO term (W3; it matters only in multi-target
+mode, and the data has no separate beam-AoE attack). Where Primary Compression is additive on these attacks (§3.1), it
+joins the base bucket and does not touch the CO term.
 
 ### 2.10 Attacks where CO does nothing
 
 `none` rows: Coda Bassocyst alt-fire, Evensong charged radial, Proboscis Cernos radial and tendrils, Tenet Tetra
-alt-fire AoE, Vadarya Prime lightning strikes, Zhuge Prime embedded explosion, Akarius Prime detonation, Azima turret
-bullets, Balefire Charger uncharged and charged, Castanas and Sancti Castanas detonations, Kompressa Prime radial,
-Sonicor impact and wave, Stug blob impact and Incarnon form, Scyotid alt-fire grab; Latron Incarnon's AoE ("in any
-way"); Ferrox embedded alt-fire (prose); Exodia Contagion embed DoT and explosion; Cryotra cloud; Arbucep 228-damage
-AoE. Plus the defaults D2 and D3. With T-04 on, `none` stays `none` (overview T-04).
+alt-fire AoE, Zhuge Prime embedded explosion, Akarius Prime detonation, Azima turret bullets, Balefire Charger uncharged
+and charged, Castanas and Sancti Castanas detonations, Kompressa Prime radial, Sonicor impact and wave, Stug blob impact
+and Incarnon form, Scyotid alt-fire grab, and the lightning strikes of Vadarya Prime; Latron Incarnon's AoE ("in any
+way"); Ferrox embedded alt-fire (prose); Exodia Contagion embed DoT and explosion; Cryotra cloud; Arbucep 228-damage AoE.
+
+Also `none` by a weapon page or a sheet (AC-68, AC-69, AC-191; levels and sources in the hand records of `10` §3.4):
+Grimoire "Active Attack" and its radials, Artemis Bow "Concentrated Arrow …", Vitrica Prime "Glass Explosion", Mutalist
+Quanta "Infested Orb", Simulor and Synoid Simulor "Orb Launch" (0 contact damage), the listed "Spear Throw" hit of Ferrox
+and Tenet Ferrox, and two flagged conflicts: Vondar "Alternate Fire" and Scyotid's listed 40-damage hit (alternative
+`adding` 1.0 on both). Everything that rules W2 and R0 cover is `none` as well (§2.5).
+
+**Vadarya Prime (row 82; AC-62).** The row is about the lightning only: the page calls it "Primary Fire Lightning
+Strikes", and the weapon page says under its lightning bullets "Damage is not affected by Galvanized Aptitude"
+(`W:Vadarya_Prime` §Characteristics, revision 2827759). The data has no such attack; the row belongs to the hand-authored
+child "Lightning Strike", which `06` defines (AC-84). The weapon's only data attack, "Normal Attack" (hitscan, 400), is
+`adding` with ρ_co = 1, level `listed` (the checklist of the CO page: "Additive"; TV-04-51; IGT-04 is a check only).
 
 ### 2.11 Archguns
 
@@ -444,10 +537,10 @@ E-4.6  Stance hit j of input `in` (a consequence of 07 E-7.20 / E-7.20b with E-4
   S_j (light-type strikes) and H_j (heavy strikes) are ST-1 base factors, never G members (07 E-7.20, E-7.20b;
   overview 2.4 `mult_other`, as adopted 2026-11-24): B'_j = S_j·B' (heavies: H_j·(B' − X) + X), B_ref,j = S_j·B_ref
   (heavies: H_j·B_ref); E-4.3 is evaluated with B' := B'_j and B_ref := B_ref,j, and the adding CO term carries r_in:
-  adding      : Y_j = B'_j·max(0, 1 + A)·G_F + r_in·κ·B_co,j·C     B_co,j = ρ_co·B_ref,j (fixed rows: B_co^abs)
-                (X = 0, light strike, not a `co_ref = fixed` row:
-                 Y_j = B'·S_j·max(0, 1 + A)·G_F + r_in·κ·S_j·ρ_co·B_ref·C)
-  multiplying : Y_j = B'_j·max(0, 1 + A)·(1 + ρ_co·C)·G_F                 (no r_in)
+  adding      : Y_j = B'_j·max(0, 1 + A)·G_F·O + r_in·B_co,j·C     B_co,j = ρ_co·B_ref,j (fixed rows: B_co^abs)
+                (X = 0, light strike, O = 1, not a `co_ref = fixed` row:
+                 Y_j = B'·S_j·max(0, 1 + A)·G_F + r_in·S_j·ρ_co·B_ref·C)
+  multiplying : Y_j = B'_j·max(0, 1 + A)·(O + ρ_co·C)·G_F                 (no r_in)
   none        : Y_j = B'_j·max(0, 1 + A)·G_F
   then        : Y_j ← max(0, Y_j)                                         (as E-4.3)
   r_in of a wave that a catalogue row covers (rows 188-189, Exalted Blade family): 1 (07 E-7.21, OQ-444)
@@ -473,7 +566,7 @@ E-4.6  Stance hit j of input `in` (a consequence of 07 E-7.20 / E-7.20b with E-4
   UNVERIFIED, OQ-444 and `07` OQ-741; TV-04-46). Row 189 (`Heavy Waves`) is `multiplying`, which takes no r_in.
 - The heavy-attack multiplier H_j is a base factor (E-4.6); the combo multiplier M(c) (M_h on heavies), Slam Damage
   (M_slam) and the ability combo M_ab are `G` members (`07`); for attacks with `co_omit = {combo}` M(c) moves into
-  G_F.
+  O (E-4.3).
 - CO applies to the thrown glaive (U28.0.6) but not to its radial explosion (`F:melee` §10); gunblade pellets are
   sequential (§2.3).
 - Melee projectiles: §3.4.
@@ -496,7 +589,7 @@ E-4.7  Seed of a DoT created by an instance of attack a (input to E-13, owner 03
   (multi-target only).
 - An extra hit's DoT uses the extra hit as seed (E-14), which already contains the parent's CO term.
 - Lingering damage that the data stores as its own attack is an attack, not a `co_dot_mode` of its parent: Tysis
-  "Corrosive DoT" (`ShotType = DoT`, child of "Normal Attack") is `none` by D5b, which is the same result as row
+  "Corrosive DoT" (`ShotType = DoT`, child of "Normal Attack") is `none` by R0 (§2.5), which is the same result as row
   145's `no_dot_co`; Pox "Poison Cloud" (`ShotType = AoE`, child of "Spore Impact") is row 130, `adding` with
   `co_ref = parent` (ρ_co 2.5) and `per_tick`: each cloud tick on the embedded target is an instance evaluated with
   E-4.3 and the C of the target state at that tick. `co_dot_mode` applies only to status DoTs (E-13) seeded by an
@@ -507,7 +600,7 @@ E-4.7  Seed of a DoT created by an instance of attack a (input to E-13, owner 03
 Source of rows 1-201: `W:Condition_Overload_(Mechanic)` §Attack Catalog (cached 2026-11-23, page last edited
 2026-11-23; community-tested, spreadsheet references on the page). Rows were extracted mechanically from the cached
 wikitext and checked by hand; in review a script compared all 201 rows against the cached table again (behaviour,
-values, flags). Row 202 comes from the page's prose (§Application Behaviors, behaviour #2) and the §2.5 rule D5a.
+values, flags). Row 202 comes from the page's prose (§Application Behaviors, behaviour #2).
 Columns:
 
 - `#` stable row id (catalogue row, not a weapon id); `Class`; `Weapon(s)` and `Attack` exactly as the wiki names
@@ -524,25 +617,34 @@ Columns:
   (rows 27, 28): the row applies to child instances spawned by the parent attack X only; the Mutalist Cernos data has
   one "Toxin Cloud" attack, which is `multiplying` at ratio 1 when spawned by the uncharged shot and `adding` at ratio
   41 when spawned by the charged shot. `–` with flag `no_data_attack`: the data has no such attack (Glaxion Vandal
-  beam AoE, Zenith disk bonk, Azima turret bullets, Scyotid grab, Destreza spectral rapiers, Noctua Wordwarden,
-  Exalted Blade family waves, Exodia Contagion); the row is kept for an attack another document defines (`07` for
-  waves, Exodia Contagion and stance-mapped projectiles, which carry the wiki attack name as their id: the wave ids
-  `Light Waves` and `Heavy Waves` of `07` E-7.43) and is otherwise not modelled.
+  beam AoE, Zenith disk bonk, Azima turret bullets, Scyotid grab, Vadarya Prime lightning, Destreza spectral rapiers,
+  Noctua Wordwarden, Exalted Blade family waves, Exodia Contagion); the row is kept for an attack another document
+  defines (`06` for the child "Lightning Strike" of row 82; `07` for waves, Exodia Contagion and stance-mapped
+  projectiles, which carry the wiki attack name as their id: the wave ids `Light Waves` and `Heavy Waves` of `07`
+  E-7.43) and is otherwise not modelled.
 - Family rows: `A/B/Prime/Vandal/Mk1/Prisma`: the tokens `Mk1`, `Prime`, `Vandal`, `Prisma` expand to `Mk1-A`,
   `A Prime`, `A Vandal`, `Prisma A`; any other token is a full weapon name.
 - `Behaviour`: `adding`, `multiplying`, `none`.
 - `B listed`, `B_co wiki`: the page's unmodded damage and "CO damage bonus at +100 %" (HP). Incarnon rows show both
-  values with and without the flat ("100 or 124").
+  values with and without the flat ("100 or 124"), or only the value with the flat: rows 11 (Braton Prime, 74 = 70 + 4),
+  14 (Burston Prime, 55 = 13 + 42) and 148. The build compares `B listed` of an Incarnon row with the data attack's total
+  base, with and without the flat of its Evolution II perk, and reports a row that fits neither. Row 148 fits neither and
+  is reviewed: its 776 is the Prime's 700 plus the 76 of the plain Zylok, while the Prime's own flat is 30
+  (`W:Zylok_Incarnon_Genesis`, revision 2814468).
 - `ρ_co` = `B_co wiki / B listed` (first value for Incarnon rows; archgun rows give only the ratio). For Incarnon
-  rows ρ_co = 1 relative to B_ref (the flat is excluded by E-4.3). For `fixed` rows the engine ignores ρ_co.
+  rows ρ_co = 1 relative to B_ref (the flat is excluded by E-4.3), whatever percentage the page prints. For `fixed` rows the
+  engine ignores ρ_co.
   ρ_co is a ratio and is applied to the data attack's own B_ref. Where the page's `B listed` differs from the data
   attack's total base (pellet or arrow count: Drakgoon ×10, Cernos Prime ×3, Bubonico and Bronco Prime Incarnon ×7;
   heavy-attack multiplier: Stropha 2800 vs 700, Argo & Vel 600 vs 200; data revisions: Braton family, Tenet Agendus
   2880), the ratio is kept unchanged (Decision: the page measured the displayed damage, whose extra factor the engine
   carries in `G` or in the pellet count, so the ratio transfers); the data-build report lists every such row.
 - `co_ref`, `B_co^abs`, `Flags`: §2.6; flags: `direct_target_only` (radial; CO only on the directly hit target),
-  `flat_excluded` / `flat_included` (documentation of E-4.3), `no_combo` (`co_omit = {combo}`),
-  `ms_proj_factor=0.65` (κ_ms), `no_dot_co` / `no_embedded_dot_co` (`co_dot_mode = exclude`), `dot_recalc_per_tick`
+  `flat_excluded` / `flat_included` (documentation of E-4.3), `co_omit=…` (the multipliers that the CO part of this
+  attack does not take, E-4.3, joined by `+`: `combo`, `stance`, `body_part`; allowed on `adding` and on `multiplying`
+  rows), `no_combo` (short for `co_omit=combo`), `extra_pellet_stats=donor` (the pellets that multishot adds use another
+  weapon's record, field BP-19; the record is in `10` §2.2), `no_dot_co` / `no_embedded_dot_co`
+  (`co_dot_mode = exclude`), `dot_recalc_per_tick`
   (`per_tick`), `wdmg_mode=…` (`mproj_mode`), `off_with=…` (CO is 0 while that augment is equipped),
   `swift_conclusion_in_C` (documentation: the page's note that Swift Conclusion's +200 % is additive with the CO
   term; the term itself comes from §2.1 and §5.12 for both Kunai variants, rows 123 and 124),
@@ -550,19 +652,43 @@ Columns:
   `child_aoe=none` / `aoe_child=none` (the radial child is `none`),
   `mag_mult_in_G` (Tenet Plinx alt-fire magazine multiplier is a G member and multiplies CO), `no_data_attack`,
   `prose_row` (not in the page's table), `note_*` (no engine effect), `ui_5x_UNVERIFIED`, `table_pct_257_vs_267`
-  (OQ-411).
+  (OQ-411), and the two evidence flags below.
+- Evidence flags. `level=<level>` gives the level of `10` §3.2 of a row that differs from the default. Where `10` §3.4
+  lists another value, it follows in parentheses: `level=conflict(alt=none)`. The value of `alt=` is a behaviour, a ratio,
+  or `parent` (the parent's base, ratio computed per variant); a `known_bug` row has `intended=` in the same place.
+  `tested=<yyyy-mm>` is the date of the test behind a value that comes from a reading.
+- A row without `level=` is `measured`: the page publishes its numbers. `10` §3.1 lists the exceptions among today's rows.
+  The arch-gun rows have a percentage but no numbers: `verdict` where the WFCD list has a first-hand row, else `listed`.
+  Row 74 is `stated` for Steflos Prime. Row 202 is a `reading` of 2022-02; its flag `co_tested=false` is the old form,
+  which `level=reading, tested=2022-02` replaces. Rows 188 and 189 are `verdict` for Exalted Blade and Exalted Prime
+  Blade. Rows 68 and 69 (Scourge throws) are wrong: the page copied them from a list, and readings say `adding`; the
+  resolver must not read them before they are corrected (AC-69).
 
-**Resolution rule (data pipeline).** Every row MUST resolve: each expanded variant name must be a data weapon and
-each `Data attack` name must be one of its `AttackName`s, unless the row carries `no_data_attack`. An unresolved row
-fails the data build; it never falls back to a §2.5 default. Two rows that resolve to the same data attack must agree
-on behaviour and ρ_co (rows 165 and 166 do) or carry `parent_variant`. A golden test asserts that all 202 rows
-resolve against the pinned data snapshot and that no data attack is matched by two disagreeing rows. Data attacks
-that no row names receive the §2.5 defaults, with `co_tested = false`.
+**Resolution rule (data pipeline).** The CO data of an attack come from three inputs: this table, the import of the page's
+own table (`10` §3.6) and the hand records (`10` §3.5). They rank as in `10` §3.1:
+
+1. This table is the reviewed one, but a newer page row wins over it: when the page's current row differs from the row
+   here, the build uses the page's value and lists the difference in the data report, so that this table can follow.
+   Exceptions are the rows that correct the page's mapping (82) or a printed total (11, 14, 148); they stay until a
+   curator has looked.
+2. A reading or a first-hand verdict for the attack beats a row that was copied or has no numbers. Only a newer page row
+   whose edit says that it was tested replaces such a result.
+3. Every row MUST resolve: each expanded variant name must be a data weapon and each `Data attack` name must be one of
+   its `AttackName`s, unless the row carries `no_data_attack`. An unresolved row fails the data build; it never falls
+   back to a rule of §2.5.
+4. Two rows that resolve to the same data attack must agree on behaviour and ρ_co (rows 165 and 166 do) or carry
+   `parent_variant`.
+5. A `none` row may not resolve to a weapon's only firing attack unless a curator has reviewed it; otherwise the build
+   fails (row 82 once did this to Vadarya Prime; AC-62).
+6. Data attacks that no row and no hand record names follow the rules of §2.5, with the level those give.
+
+A golden test asserts that all 202 rows resolve against the pinned data snapshot and that no data attack is matched by
+two disagreeing rows.
 
 Vulcax (row 197): the page measures normal attack plus AoE together (500 + 100 → 1000); the engine puts the whole CO
 base on the hitscan normal attack (ρ_co = 2.0 of 500) and `none` on the AoE child, which reproduces the measured total
 on the target (Decision). Arbucep (row 170): the six projectiles of the burst are the data attacks "1st Attack" …
-"6th Attack"; their children "Nth Attack Radial Attack" (the 228-damage AoE) are `none` by D3. Stinger (row 196) is
+"6th Attack"; their children "Nth Attack Radial Attack" (the 228-damage AoE) are `none` by W2. Stinger (row 196) is
 `adding` at ratio 1 with its embedded DoT excluded (`co_dot_mode = exclude`).
 
 Exalted Blade family (rows 188-189; Decision, UNVERIFIED, OQ-444): the page's exalted table (cached lines 760-762, added
@@ -589,10 +715,10 @@ D6 instead (alternative, TV-04-46). The waves have no data attack: `07` synthesi
 | 8 | Primary | Tenet Arca Plasmor | Normal Attack | = | multiplying | 760 | 760 | 1 | self | – | – |
 | 9 | Primary | Basmu | Main-fire | Auto | multiplying | 39 | 39 | 1 | self | – | – |
 | 10 | Primary | Battacor | Main-fire | Normal Attack | multiplying | 66 | 66 | 1 | self | – | – |
-| 11 | Primary | Braton/Mk1/Prime/Vandal | Incarnon Form Radial Attack | Incarnon Form AoE (parent Incarnon Form) | adding | 74 | 70 | 0.9459 | parent | – | direct_target_only |
+| 11 | Primary | Braton/Mk1/Prime/Vandal | Incarnon Form AoE | Incarnon Form AoE (parent Incarnon Form) | adding | 74 | 70 | 1 | self | – | direct_target_only, flat_excluded |
 | 12 | Primary | Bubonico | Main-fire | Auto | multiplying | 287 | 287 | 1 | self | – | – |
 | 13 | Primary | Bubonico | Alt-fire | Burst | multiplying | 9 | 9 | 1 | self | – | – |
-| 14 | Primary | Burston/Burston Prime | Incarnon Form Radial Attack | = | adding | 55 | 13 | 0.2364 | parent | – | direct_target_only |
+| 14 | Primary | Burston/Burston Prime | Incarnon Form Radial Attack | = | adding | 55 | 13 | 1 | self | – | direct_target_only, flat_excluded |
 | 15 | Primary | Buzlok | Normal Attack | = | multiplying | 60 | 60 | 1 | self | – | – |
 | 16 | Primary | Buzlok | Alt-fire | Beacon | multiplying | 3 | 3 | 1 | self | – | – |
 | 17 | Primary | Catchmoon (Primary) (Tremor) | Normal Attack | Catchmoon (Primary): Normal Attack | multiplying | 216 | 216 | 1 | self | – | – |
@@ -660,7 +786,7 @@ D6 instead (alternative, TV-04-46). The waves have no data attack: `07` synthesi
 | 79 | Primary | Torid | Toxin AoE Cloud | Poison Cloud | multiplying | 40 | 40 | 1 | self | – | – |
 | 80 | Primary | Trumna | Main-fire Hitscan Radial Attack | Auto AoE (parent Auto) | adding | 50 | 82 | 1.64 | parent | – | direct_target_only |
 | 81 | Primary | Trumna | Alt-fire | Grenade Impact | multiplying | 100 | 100 | 1 | self | – | – |
-| 82 | Primary | Vadarya Prime | Primary Fire Lightning Strikes | Normal Attack | none | 400 | 0 | 0 | self | – | – |
+| 82 | Primary | Vadarya Prime | Primary Fire Lightning Strikes | – (`06` child `Lightning Strike`) | none | 400 | 0 | 0 | self | – | no_data_attack |
 | 83 | Primary | Zarr | Cannon Child Bomb | Cannon Mode Cluster Bomb Contact | adding | 15 | 25 | 1.6667 | parent | – | – |
 | 84 | Primary | Kuva Zarr | Cannon Child Bomb | Cannon Mode Cluster Bomb Contact | adding | 15 | 50 | 3.3333 | parent | – | – |
 | 85 | Primary | Zenith | Alt-fire Disk Bonk | – | multiplying | 10 | 10 | 1 | self | – | no_data_attack |
@@ -692,7 +818,7 @@ D6 instead (alternative, TV-04-46). The waves have no data attack: `07` synthesi
 | 111 | Secondary | Cyanex | Burst Mode | = | multiplying | 72 | 72 | 1 | self | – | – |
 | 112 | Secondary | Despair | Incarnon Mode | Incarnon Form | adding | 60 or 120 (with Evolution II Perk 2) | 60 | 1 | self | – | flat_excluded |
 | 113 | Secondary | Mara Detron | Normal Attack | = | adding | 40 | 40 | 1 | self | – | – |
-| 114 | Secondary | Tenet Detron | Normal Attack | = | adding | 26 | 26 | 1 | self | – | ms_proj_factor=0.65 |
+| 114 | Secondary | Tenet Detron | Normal Attack | = | adding | 26 | 26 | 1 | self | – | extra_pellet_stats=donor |
 | 115 | Secondary | Tenet Detron | Burst Shot | = | adding | 26 | 26 | 1 | self | – | – |
 | 116 | Secondary | Dual Toxocyst | Incarnon Mode | Incarnon Form | adding | 75 or 135 (with Evolution II Perk 1) | 75 | 1 | self | – | flat_excluded |
 | 117 | Secondary | Epitaph | Charged Shot | = | multiplying | 300 | 300 | 1 | self | – | – |
@@ -726,7 +852,7 @@ D6 instead (alternative, TV-04-46). The waves have no data attack: `07` synthesi
 | 145 | Secondary | Tysis | Normal Attack | = | adding | 49 | 49 | 1 | self | – | no_dot_co |
 | 146 | Secondary | Vasto Prime | Incarnon Mode | Incarnon Form | adding | 420 or 564 (with Evolution II Perk 2) | 420 | 1 | self | – | flat_excluded |
 | 147 | Secondary | Zakti/Zakti Prime | Normal Attack | Zakti: Dart Impact; Zakti Prime: = | multiplying | 30 | 30 | 1 | self | – | – |
-| 148 | Secondary | Zylok/Zylok Prime | Incarnon Form Radial Attack | = | adding | 776 | 700 | 0.9021 | parent | – | direct_target_only |
+| 148 | Secondary | Zylok/Zylok Prime | Incarnon Form Radial Attack | = | adding | 776 | 700 | 1 | self | – | direct_target_only, flat_excluded, level=conflict(alt=parent) |
 | 149 | Secondary | Zylok Prime | Incarnon Mode | Incarnon Form | adding | 500 or 530 (with Evolution II) | 500 | 1 | self | – | flat_excluded |
 | 150 | Secondary | Zymos | Homing Spore Contact | = | multiplying | 23 | 23 | 1 | self | – | – |
 | 151 | Melee | Argo & Vel | Thrown Glaive | Heavy Attack Glaive | adding | 600 | 200 | 0.3333 | self | – | no_combo |
@@ -743,8 +869,8 @@ D6 instead (alternative, TV-04-46). The waves have no data attack: `07` synthesi
 | 162 | Melee | Stropha | Heavy Attack Projectile | Ranged Attack | adding | 2800 | 700 | 0.25 | self | – | – |
 | 163 | Melee | Syam | Heavy Attack Wave 1 | First Shockwave | multiplying | 500 | 500 | 1 | self | – | – |
 | 164 | Melee | Syam | Heavy Attack Wave 2 | Second Shockwave | multiplying | 1500 | 1500 | 1 | self | – | – |
-| 165 | Melee | Tenet Agendus | Heavy Attack Wave 1 | Energy Disk (rows 165, 166 agree) | multiplying | 2800 | 560 | 0.2 | self | – | – |
-| 166 | Melee | Tenet Agendus | Heavy Attack Wave 2 | Energy Disk (rows 165, 166 agree) | multiplying | 3600 | 720 | 0.2 | self | – | – |
+| 165 | Melee | Tenet Agendus | Heavy Attack Wave 1 | Energy Disk (rows 165, 166 agree) | multiplying | 2800 | 560 | 0.2 | self | – | no_combo |
+| 166 | Melee | Tenet Agendus | Heavy Attack Wave 2 | Energy Disk (rows 165, 166 agree) | multiplying | 3600 | 720 | 0.2 | self | – | no_combo |
 | 167 | Melee | Tenet Grigori | Energy Disk | = | multiplying | 4080 | 4080 | 1 | self | – | wdmg_mode=universal_only |
 | 168 | Melee | Verdilac | Energy Wave | = | multiplying | 213 | 213 | 1 | self | – | – |
 | 169 | Melee | Zenistar | Heavy Disc | Disc Impact | adding | 75 | 780 | 10.4 | self | – | – |
@@ -2115,13 +2241,13 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-02 | Adding CO omits A and every G_F member; beam ramp-up is **not** omitted (G). | CO Mechanic §Math |
 | EC-04-03 | Incarnon flat X is excluded from the CO base on adding attacks (Atomos, Bronco Prime, Cestra both attacks, Despair, Dual Toxocyst, Furis, Lato Vandal, Lex Prime, Vasto Prime, Zylok Prime, Braton line) and included on multiplying Incarnon attacks (Kunai, Mk1-Kunai). | catalogue; `W:Braton_Incarnon_Genesis` §Known Bugs |
 | EC-04-04 | Bows and charge weapons use a reference value: uncharged (ρ_co 0.5 bows and Kuva Drakgoon, Evensong 0.65, Ballistica 0.25, Ballistica Prime 0.5, Rakta Ballistica 0.25), partially charged (Lanka 0.381, Miter 0.4), or unlabelled (Drakgoon 0.5714); Corvas (atmosphere) respects charge. Partial and quick shots are separate data attacks. | catalogue; §2.7 |
-| EC-04-05 | Child projectiles use the parent's damage: Kulstar 2.6667, Sporelacer (secondary) bomblet 6.3333, Zarr 1.6667, Kuva Zarr 3.3333, Mutalist Cernos charged cloud 41.0 (uncharged arrow 205), Kuva Bramma cluster contact 3.8163 (row 202, rule D5a); Phantasma child bombs are the exception (`multiplying`). | catalogue; CO Mechanic §Application Behaviors |
+| EC-04-05 | Child projectiles with a row or record use the damage of the parent projectile: Kulstar 2.6667, Sporelacer (secondary) bomblet 6.3333, Zarr 1.6667, Kuva Zarr 3.3333, Mutalist Cernos charged cloud 41.0 (uncharged arrow 205), Kuva Bramma cluster contact 3.8163 (row 202, a reading of February 2022); Phantasma child bombs are the exception (`multiplying`). One without a row takes ratio 1.0 (W6), alternative the parent's base. | §2.8; catalogue; CO Mechanic §Application Behaviors |
 | EC-04-06 | Hitscan AoE: CO only on the directly hit target, scaled from the hitscan damage, the radial attack not multiplied by multishot. Beam AoE (Glaxion Vandal) gives CO to every target in the AoE. | catalogue; `F:weapon` §10; §2.9 |
-| EC-04-07 | CO does nothing on: Balefire Charger, Stug (incl. Incarnon), Ferrox embedded alt-fire, Azima turret, Sonicor, Scyotid grab, Coda Bassocyst alt, Proboscis Cernos radial and tendrils, Evensong charged radial, Tenet Tetra alt AoE, Vadarya Prime strikes, Zhuge Prime embedded explosion, Akarius Prime detonation, Castanas and Sancti Castanas detonations, Kompressa Prime radial, Latron Incarnon AoE. | §2.10 |
+| EC-04-07 | CO does nothing on: Balefire Charger, Stug (incl. Incarnon), Ferrox embedded alt-fire, Azima turret, Sonicor, Scyotid grab, Coda Bassocyst alt, Proboscis Cernos radial and tendrils, Evensong charged radial, Tenet Tetra alt AoE, Vadarya Prime lightning strikes (not its main shot, which adds at 1.0), Zhuge Prime embedded explosion, Akarius Prime detonation, Castanas and Sancti Castanas detonations, Kompressa Prime radial, Latron Incarnon AoE. | §2.10 |
 | EC-04-08 | Archguns get CO only from Secondary Shiver and Shattering Frost (as of U43). | CO Mechanic §Archguns |
 | EC-04-09 | Noctua (200, 2500, Wordwarden 200) and Artemis Bow (75 per arrow) CO bases ignore Ability Strength; Artemis Bow gets no CO while Concentrated Arrow is equipped (and got none at all before U36). | catalogue; CO patch history |
 | EC-04-10 | Tenet Grigori energy disk: melee base sources (Pressure Point, Arcane Fury) do not apply; universal weapon damage does and is multiplied by CO (multiplying). | catalogue |
-| EC-04-11 | Tenet Detron normal attack: CO only 65 % effective on multishot-created projectiles (κ_ms; overview E-11 κ, adopted from OQ-428). | catalogue; TV-04-35 |
+| EC-04-11 | Tenet Detron "Normal Attack": pellets that multishot adds beyond the innate ten are plain Detron pellets (40 damage, 4 % crit at 1.5×, 9 % status) with a CO base of 26; the page's "65 % effective" is 26/40, not a weaker CO term. "Burst Shot" is normal. | §2.4; row 114; `10` BP-18, BP-19; TV-04-35 |
 | EC-04-12 | A status counts only for later instances; pellets of one shot and gunblade pellets are sequential for n; sibling pellets do not share debuffs. | §2.3; CD-04 |
 | EC-04-13 | Secondary Shiver counts Cold **stacks** (0.45 each, 4.50 at 10), additive with Galvanized Shot; earlier pellets' Cold procs count (OQ-433); Shattering Frost (`W:Decree`: "affected by Cold Status", "same behavior as Secondary Shiver") vs the CO page's "vs Frozen": reading UNVERIFIED. | `W:Secondary_Shiver`; `W:Decree`; OQ-402 |
 | EC-04-14 | Stance CO effectiveness per input from 0.25 (Fracturing Wind block) to 2.33 (Mountain's Edge heavy); Exalted Blade 1.22-1.30 on every input; gunblade stances 1.00. | CO Mechanic §Stances; E-4.6 |
@@ -2134,12 +2260,12 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-21 | Tenet Plinx alt-fire impact scales with magazine size (G) and the CO term with it. | catalogue |
 | EC-04-22 | Argo & Vel thrown glaive (0.333), Arum Spinosa (0.2 / 0.1) and Quassus Prime (0.4 / 0.2) heavy daggers: CO part also ignores the combo multiplier (`co_omit = {combo}`). | catalogue |
 | EC-04-23 | Odd melee ratios: Destreza spectral rapiers 2.0, Innodem aerial Incarnon projectile 2.0, Zenistar heavy disc 10.4, Edun and Stropha heavy projectiles 0.25. | catalogue |
-| EC-04-24 | Tenet Agendus heavy waves (data "Energy Disk") are **multiplying at ratio 0.2**: `(1 + ρ_co·C)` (overview E-11, adopted from OQ-428). | catalogue; E-4.3; TV-04-34 |
+| EC-04-24 | Tenet Agendus heavy disks (data "Energy Disk") are **multiplying at ratio 0.2 without the combo multiplier**: `(O + ρ_co·C)` with O = M(c) (`co_omit = {combo}`). The stance is not omitted: 0.2 already takes the heavy factor 5 out. | §2.4; rows 165, 166; TV-04-34, TV-04-49 |
 | EC-04-25 | Vulcax: measured 500 + 100 → 1000; ρ_co 2.0 on the hitscan attack, AoE child `none` (Decision). | §2.14; OQ-425 |
 | EC-04-26 | Progenitor bonus is in the CO base (hitscan and melee fixed U31.1.7, projectiles U31.2 / U31.5; never broken on multiplying attacks). | CO patch history |
 | EC-04-27 | Before U31.1 many projectiles used a CO base of 10; before U31.1.6 multishot multiplied CO per pellet: pre-U31.1 data is invalid. | CO patch history |
-| EC-04-28 | Maximum distinct statuses 16 (Galvanized pages, no Tau) vs 17 (CO pages); Lifted and Knockdown exclusive; Microwave counts. | `03`; OQ-408 |
-| EC-04-29 | Untested attacks (all Kuva primaries, most Tenet and Coda weapons, several melee) default to adding 1.0 (D6); non-radial child projectiles of a projectile parent default to the parent's base (D5a, Kuva Bramma row 202). | §2.5; OQ-409 |
+| EC-04-28 | 21 status types count for n, at most 20 at once, because Lifted and Knockdown exclude each other. Bind, Marrow, Rend, Tau, Void and Microwave count; "Glue" (Scyto Raknoid only) is ignored. | `03` E-3.12; `00` §2.2; OQ-408 |
+| EC-04-29 | The evidence for an attack's CO behaviour is of different kinds: `reading` (a tester's numbers in a sheet, with date), `verdict` (first-hand, no number), `listed` (a tick or word of the CO page's checklist), `wiki_assumed` (the page's rule for unlisted attacks, or an entry marked "Likely"), `second_hand` (only hearsay about the attack itself). None of them is `measured`. `second_hand` is the only flagged one: the Incarnon forms of Gorgon, Gorgon Wraith, Prisma Gorgon, Vectis and Vectis Prime stay `adding`, alternative `multiplying` (`WF` r73, r92). | §2.5; `10` §3.2, §3.4; OQ-409 |
 | EC-04-30 | CO does not apply to slams, heavy slams, glaive heavy-attack explosions; it applies to the thrown glaive (U28.0.6). | `W:Condition_Overload`; `F:melee` §10 |
 | EC-04-31 | Melee projectiles: two buckets (A_m, A_w); Vex Armor, Deathbringer, Octavia Amp, Rift Torrent, Lethal Levitation count in both; Eclipse and Garuda passive apply twice; Void Strike once; single-bucket and universal-only exceptions. | §3.4 |
 | EC-04-32 | Primary Compression is G_F on projectile AoE but additive with the base bucket on hitscan-AoE attacks (Ambassador, Battacor alt-fire, Braton and Burston Incarnon, Ferrox, Tenet Ferrox, Mausolon, Opticor, Opticor Vandal, Trumna, Trumna Prime); per-attack effectiveness (Mausolon 4.44 when aiming during alt-fire). | `W:Primary_Compression` |
@@ -2210,6 +2336,8 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-97 | Secondary Enervate: the wiki's AFCC table is the mean of per-cycle averages; the long-run mean per hit is slightly higher below CC 2.0 (1.531938 vs 1.5245 at CC 1.0). | E-4.21 |
 | EC-04-98 | Xata's Whisper on a Blast detonation is scaled by the weapon's whole elemental bonus (Electricity included in the page example). | E-4.13a |
 | EC-04-99 | Arbucep's six burst projectiles are `multiplying`; only the 228-damage AoE gets no CO. Stinger is `adding` with its embedded DoT excluded. | rows 170, 196 |
+| EC-04-100 | The parent of a cluster bomblet's contact hit is the projectile, not the explosion the data module links it to: `co_ref = parent` reads the nearest ancestor that is not an AoE attack (Kuva Bramma 187, not 839). | §2.5, §2.8; AUD-RG-03 |
+| EC-04-101 | A `none` row may not resolve to a weapon's only firing attack without review: row 82 (lightning) once took CO away from Vadarya Prime's main shot. | §2.10; §2.14 resolution rule 5; TV-04-51 |
 
 ---
 
@@ -2229,7 +2357,7 @@ and the other `multiple` keys are D-403.
 | D-037 | Toxic Lash DoT duration (03, 04) | fixed 7.5 s (JS L5555-5561) | `floor(6·(1 + SD))` ticks, Saryn passive +0.25 SD on every status of Saryn's weapons | E-4.14, §5.11 | — |
 | D-041 | Mecha Empowered and Eclipse on DoT (03, 04) | Mecha unconditional, squared on elemental DoT; Eclipse once on elemental DoT, not Slash (JS L9157, L9253, L10444) | Mecha twice on every DoT vs marked targets; Eclipse once via the seed (`W:Mecha_Empowered`, `W:Damage_over_Time`) | §3.2; E-4.7 | — |
 | D-056 | CO status count (04) | number of damage types of the attack, +1 external Viral (JS L12015-12020) | distinct statuses on the target, any source, excluding the instance's own | E-4.1, E-4.2 | User (T-05) |
-| D-057 | CO adding vs multiplying (04) | global option or `isCoMult` (JS L9235, L9393) | per-attack catalogue | §2.14, E-4.3 | User (T-04) |
+| D-057 | CO adding vs multiplying (04) | global option or `isCoMult` (JS L9235, L9393) | a property of each attack: `adding`, `multiplying` or `none`, with a ratio (`W:Condition_Overload_(Mechanic)` §Application Behaviors, §Attack Catalog) | per attack, from the wiki, dated sheet results and the wiki's default rule: §2.5, §2.14, E-4.3 | User (BP-01) |
 | D-058 | Adding-CO omissions (04) | CO term multiplied by Eclipse, `multiple` and other map multipliers (JS L9389-9401, L9492-9498) | G_F omitted from the CO term | E-4.3, §3.1 | Compat |
 | D-059 | CO on AoE and Incarnon flat (04) | off on every AoE and slam; the flat path applies additive CO even with conditions off, on AoE and slams, and drops Sharpshot (JS L9402-9414) | hitscan AoE gives CO to the direct target; flat excluded from B_co on adding attacks only | §2.5, §2.9, E-4.3 | — |
 | D-060 | Secondary Shiver (04) | +4.5 whenever conditions are on (JS L9365) | +0.45 per Cold stack | E-4.1 (n_COL from the state) | Compat (n_COL = 10 whenever conditions are on; adopted from OQ-434) |
@@ -2276,9 +2404,9 @@ and the other `multiple` keys are D-403.
 | OQ-405 | Adding CO on two-bucket melee projectiles: is the CO term multiplied by (1 + A_w)? Bucket of Provoked, Absorb, Metamorphosis, Shooting Gallery on melee projectiles | yes; W | glaive throw with CO, Arachne on/off, 2 statuses |
 | OQ-406 | (Closed 2026-11-24: register D-067 amended.) Spiteful Defilement bucket: `sum_cd_rel` or `sum_cd_abs` (`W:Phenmor`: "a +1x flat bonus to critical damage, calculated after percentage modifiers, similarly to Tenacious Bond")? | `sum_cd_abs` (D-067, `02` §4.3, §5.12) | Phenmor crit numbers with Vital Sense on/off against a target with 0 statuses |
 | OQ-407 | Stealth on rank-40 weapons (`1 + 0.15·rank`, `W:Finisher`, Kuva Shildeg example) vs overview `1 + 0.2·min(rank, 30)`; finisher crit term (`1 + SDB + CDM` vs `1 + SDB + k(CDM − 1)`); the "half elemental and physical" rule; scope of the valence ×0.5 bug | overview formula (proposal: rank-40 form); Stealth page crit form; halve E_t and P_t; ×0.5 for valence weapons | stealth hits with a rank-20 Kuva melee; stealth finisher crit numbers; finisher numbers with one elemental mod |
-| OQ-408 | Maximum distinct statuses for CO: 16 or 17? | per `03` | target carrying 17 types incl. Tau and Microwave, CO hit numbers |
-| OQ-409 | Behaviour of untested attacks (Kuva primaries, most Tenet and Coda weapons, several melee); the D5a default for child projectiles (Kuva Bramma cluster contact ratio 187/49) | D6 adding 1.0; D5a parent ratio; `co_tested = false` | catalogue updates; per-attack tests with Galvanized Aptitude and 2 external statuses; Kuva Bramma cluster-contact numbers |
-| OQ-410 | Partial and quick shots (separate data attacks, `06` OQ-607): does their CO base follow the uncharged reference like the charged shot, or their own damage (D6)? | own row or D6 (ratio 1 of their own damage) | Lanka "Partially Charged Shot" and Paris "Uncharged Shot" with Galvanized Aptitude and 2 external statuses |
+| OQ-408 | (Closed: AC-03.) Maximum distinct statuses for CO | 20: 21 status types, Knockdown and Lifted exclude each other (`W:Condition_Overload_(Mechanic)` §What Counts As A Status Effect; `03` E-3.12) | – |
+| OQ-409 | (Closed: AC-60, AC-114.) Behaviour of attacks without a catalogue entry | W6: `adding` 1.0, `wiki_assumed`, by the CO page's own rule for unlisted attacks; results from sheets and the checklist come before it (§2.5). Kuva Bramma's cluster contact is a reading (row 202) | none for the rule. Flagged attacks: `10` §3.4 |
+| OQ-410 | (Closed.) Partial and quick shots (separate data attacks, `06` OQ-607): CO base | their own damage, ratio 1.0, unless a row says otherwise: Lanka "Partially Charged Shot" 200 → 850 = 200 × 4.25 (`PB22` Primaries r55, `PB23` Primaries r69) | – |
 | OQ-411 | Kulstar cluster ratio: 200/75 (2.667) or the printed 257 %? | 2.667 | Kulstar cluster numbers with Galvanized Shot |
 | OQ-412 | (1) Extra hits: Sonar applied again (`W:Sonar`) or forced 1× (`W:Extra_Hit`)? (2) (closed: overview E-14 amended) "one extra hit per pellet of a parent direct **or radial** instance on the target" (`W:Toxic_Lash` §Tips: slam radial damage, explode-on-death mods, Concealed Explosives, Nightwatch Napalm, "especially useful for … Ogris"; `W:Extra_Hit` §Interactions); D-412. (3) One extra hit per merged beam tick? | (1) forced 1× except Xata; (2) direct and radial instances (E-14 as amended); (3) one per merged tick | Toxic Lash numbers on an Ogris explosion and a slam; Toxic Lash on a Sonar spot; beam with multishot |
 | OQ-413 | Does the DoT "+1" accumulator apply to extra-hit procs (Toxic Lash tick 39 vs 39.5)? | no | low-damage Toxic Lash tick |
@@ -2296,8 +2424,8 @@ and the other `multiple` keys are D-403.
 | OQ-425 | Vulcax split of the CO base between attack and AoE; Mausolon alt-fire "5× UI" note | ρ_co 2.0 on the hitscan attack; ratio 0.33 | per-instance damage numbers |
 | OQ-426 | Primary Compression: per-attack effectiveness data, modded radius used, "Doesn't Work" rows | page table imported; modded radius | arsenal radius vs damage numbers with Primed Firestorm |
 | OQ-427 | Accuracy of E-4.9, and the stack-timer kind of Conjunction Voltage, Primary Crux, Melee Exposure and Split Flights (`shared_lose_all`, UNVERIFIED) | as §4.2 | MC vs EV comparison (`08`); arcane timer observations |
-| OQ-428 | (Closed: overview E-11 adopted both, 2026-11-24.) (a) `multiplying: Y = B'(1 + A)(1 + ρ_co·C)G_F` for multiplying rows with ρ_co ≠ 1 (Tenet Agendus waves 0.2); (b) `adding: … + κ·B_co·C` with κ = co_ms_factor on multishot-created pellets (Tenet Detron 0.65). In-game numbers would still confirm the catalogue values | adopted (E-4.3; TV-04-34, TV-04-35) | Tenet Agendus heavy wave numbers with CO on 1 and 2 statuses; Tenet Detron pellet numbers |
-| OQ-429 | Default for uncatalogued hitscan explosions: adding with the parent hitscan base | yes | any uncatalogued hitscan-explosion weapon with Galvanized Aptitude |
+| OQ-428 | (Closed.) (a) ρ_co ≠ 1 on `multiplying` rows (Tenet Agendus 0.2): adopted, with the combo multiplier omitted from the CO part (AC-67). (b) A weaker CO term on pellets created by multishot (Tenet Detron): withdrawn; those pellets have another base damage (AC-64) | E-4.3; TV-04-34, TV-04-35, TV-04-49 | IGT-42 and IGT-57, checks only |
+| OQ-429 | (Closed: AC-60.) Default for hitscan explosions without a row | `adding` on the directly hit target (W3, `stated`); ratio 1.0 by the page's rule for unlisted attacks (W6, `wiki_assumed`), alternative the parent's hitscan base, which every listed one follows except the Incarnon radials (§2.9) | – |
 | OQ-430 | Sonar on DoT: `W:Damage_over_Time` line 171 ("only increase damage of the initial hit, not the resulting proc damage") vs `W:Sonar` line 25 ("DoTs … will have their damage calculated on the resulting damage if proc'd from a hit that hits a Sonar weakspot"); `F:buffs` §1.16 sides with `W:Sonar`. Owner of the rule: `03` / overview E-13 | (Closed 2026-11-24: overview D-095 adopts `W:Sonar` L25-26; Part_dot = Part, DoTs inherit Sonar spots; Detect Vulnerability by analogy, `03` OQ-312.) | Slash tick from a hit on a Sonar spot vs on the same part without Sonar |
 | OQ-431 | (Closed: adopted in overview 6.2.) Add class (u) "user-enabled buff" to overview 6.2: ability buffs, vulnerabilities, squadmates' auras, focus, companion and squad buffs enabled in the scenario apply in every T-02 mode with their user inputs (§4.1) | adopted | matches overview T-13 … T-19 and the inspiration (JS L9104-9109, L8668-8744) |
 | OQ-432 | Timing-stat effects with random triggers under `simulated`: constant user uptime (`06` §5.9, default 1) or the E-4.9 steady state iterated to a fixed point with the fire rate (at most 20 iterations, relative tolerance 1e-6)? | user uptime, aligned with `06` (`06` OQ-621 owns the conflict with overview 6.2) | manager decision; `08` MC-vs-EV comparison of Arcane Velocity on a pistol |
@@ -2313,6 +2441,7 @@ and the other `multiple` keys are D-403.
 | OQ-442 | Dread Incarnon form (row 36, `multiplying`) below 50 % health: does Hitman's Opportunity multiply `B_ref` (perk note "ignores the base damage increase from the same perk", read as covering both forms), is the flat excluded from the whole CO factor, or does the general multiplying rule (flat included, from the Kunai GunCO measurement) apply? | `cond_flat_excluded`: only Hitman's Opportunity multiplies `B_ref` (E-4.3; TV-04-44) | Dread Incarnon form hits on a target below and above 50 % health, with and without Galvanized Aptitude and 2 external statuses |
 | OQ-443 | Forms the sources leave open for the entries added in review (§5.3, §5.6): Hata-Satya bucket and cap; Necrophagic Vigor duration; Dreadful Killshot steps and which health; Pain Points stack timer; Flux Overdrive waveform; Sentient Surge maximum tendrils; random-status distribution of Amanata Pressure and Higasa Serration; Final Tap and Triple Tap hit unit; Styanax rounding; Mesa additivity; Banshee Puncture uptime | as stated in each row (UNVERIFIED) | page updates; arsenal and in-mission readouts |
 | OQ-444 | Exalted Blade family waves (rows 188-189, `07` OQ-741): (a) the page measured "Light Waves" (adding, 2.0) and "Heavy Waves" (multiplying) on Exalted Umbra Blade only; do they hold for Exalted Blade and Exalted Prime Blade, whose data is identical, or do those take the page's default (D6)? (b) Does the stance r_in (Exalted Blade 1.22-1.30) also multiply the CO term of a light wave that has its own row? | (a) all three (rows list them; Decision, UNVERIFIED); (b) no, r_in = 1 on a row-covered wave (`07` E-7.21) | Neutral input 1 wave (300 %) with Condition Overload and 2 external statuses, Str 1, no other mods, point blank, on Exalted Blade and on Exalted Umbra Blade: 3,150 (rows, r_in 1), 3,822 (r_in·ρ_co), 2,286 (D6 with r_in 1.28) (TV-04-46, `07` TV-07-22) |
+| OQ-445 | Zylok and Zylok Prime "Incarnon Form Radial Attack" (row 148): does CO scale from the blast's own base (600, 700) or from the direct hit's (400, 500)? The page's row says own base but mixes the two variants in its listed damage; the WFCD list and `RA38` say the direct hit's | own base, ρ_co = 1, `conflict`, flagged; alternative ratio 0.667 (Zylok) and 0.714 (Zylok Prime) | IGT-58: Zylok Prime blast on the directly hit enemy, Galvanized Shot at 3 stacks, 2 statuses, flat subtracted: 2,380 (own) or 1,900 (direct hit) |
 
 ---
 
@@ -2481,8 +2610,9 @@ C = 2.4: adding with B_co^abs = 200: **980.0** (a Strength-scaled base `0.8 × 5
 **TV-04-30: `co_omit = {combo}` (row 151).** Argo & Vel "Heavy Attack Glaive": B' = 200, ρ_co = 1/3, A = 1.2,
 A_w = 0, M(c) = 12, C = 1.6: `200 × 2.2 × 12 + (200/3) × 1.6` = **5386.666667** (with M(c) in G instead: 6560.0).
 
-**TV-04-31: child projectile default D5a (row 202).** Kuva Bramma "Cluster Bomb Contact": B_ref = 49, ρ_co = 187/49
-= 3.816327, A = 1.65, C = 1.6: `49 × 2.65 + 187 × 1.6` = **429.05** (D6 would give 208.25).
+**TV-04-31: child projectile on the parent's base (row 202).** Kuva Bramma "Cluster Bomb Contact": B_ref = 49, ρ_co =
+187/49 = 3.816327, A = 1.65, C = 1.6: `49 × 2.65 + 187 × 1.6` = **429.05**. Wrong parents: ratio 1.0 (W6 without the row)
+208.25; the explosion the data links to (839) 1472.25.
 
 **TV-04-32: `co_dot_mode` (E-4.7).** Tysis normal attack: B' = 49, A = 2.2, C = 1.6: hit Y = **235.2**; status-DoT
 seed (exclude, F = 0, G = 1) = **156.8**. Pox "Poison Cloud" tick (row 130, `per_tick`): B' = 20, B_co = 2.5 × 20 =
@@ -2491,12 +2621,15 @@ seed (exclude, F = 0, G = 1) = **156.8**. Pox "Poison Cloud" tick (row 130, `per
 **TV-04-33: adding CO on a `two_bucket` attack (E-4.5).** B' = B_co = 200, A_m = 1.2, A_w = 1.5, G_F = 1, C = 1.6:
 `(200 × 2.2 + 200 × 1.6) × 2.5` = **1900.0**.
 
-**TV-04-34: multiplying row with ρ_co = 0.2 (OQ-428).** Tenet Agendus "Energy Disk": B' = 2880, A = 1.2, C = 1.6.
-Engine (E-11, `(1 + ρ_co·C)`): **8363.52**; the superseded form `(1 + C)`: 16473.6.
+**TV-04-34: multiplying row with ρ_co = 0.2 at combo 1x (E-4.3).** Tenet Agendus "Energy Disk": B' = 2880, A = 1.2 (only
+bonuses that reach the disk, §3.4), C = 1.6, O = M(c) = 1: `2880 × 2.2 × (1 + 0.2 × 1.6)` = **8363.52**; with ρ_co = 1:
+16473.6. At higher combo: TV-04-49.
 
-**TV-04-35: κ_ms (OQ-428).** Tenet Detron normal attack, 2 pellets, B' = B_ref = 26, A = 1.2, C = 1.6. Engine
-(E-11, κ = 0.65 on pellet 1): 98.8 + 84.24 = **183.04**; the superseded form (full term on every pellet): 98.8 per
-pellet, shot 197.6.
+**TV-04-35: extra pellets of Tenet Detron (row 114, `10` BP-18, BP-19).** Normal attack, Galvanized Shot at 3 stacks, 2
+statuses (C = 2.4), no progenitor, Y per pellet. Without damage mods: innate pellet `26 + 26 × 2.4` = **88.4**, extra
+pellet `40 + 26 × 2.4` = **102.4**. With ΣMS = 1.2 the shot has 22 pellets, 10 innate and 12 extra: **2112.8**. With A =
+2.2 as well: **145.6** and **190.4**, shot **3740.8**. The withdrawn form (65 % of the CO term on every pellet after the
+first) gave 66.56 per such pellet without damage mods.
 
 **TV-04-36: Kunai Incarnon, multiplying with flat and Swift Conclusion (rows 123, §2.1).** B_ref = 40, X = 70
 (B' = 110), Hornet Strike A = 2.2, Galvanized Shot 3 stacks with n = 3 (3.6), Swift Conclusion 2.00: target below
@@ -2566,6 +2699,17 @@ Pressure Point A = 1.20, Seismic Wave M_slam = 3.00, non-crit, Part = 1: 5 charg
 `200 × (1 + 1.20 + 12.50) × 3` = **8820.0**; m_e = 2 (`simulated` user value) `200 × (1 + 1.20 + 5.00) × 3` =
 **4320.0**; `none` `200 × 2.20 × 3` = **1320.0**. Wrong bucket for comparison (charges as Slam Damage, `W:Melee`
 L183 rules it out): `200 × 2.20 × (1 + 2.00 + 12.50)` = 6820.0.
+
+**TV-04-49: `co_omit = {combo}` on a multiplying row (rows 165, 166, E-4.3).** Tenet Agendus "Energy Disk" at 12x combo:
+B' = 2880, A = 0, C = 1.6, ρ_co = 0.2, O = M(c) = 12: `2880 × (12 + 0.2 × 1.6)` = **35481.6** (= 2880 × 12 + 576 × 1.6).
+With the combo multiplier on the CO part as well: 45619.2.
+
+**TV-04-50: Incarnon radial on its own base (row 14, §2.9).** Burston Prime "Incarnon Form Radial Attack" on the directly
+hit target: B_ref = 13, X = 42 (B' = 55), C = 1.6, G_F = 1. A = 0: `55 + 13 × 1.6` = **75.8**; A = 1.65: **166.55**. With
+the page's 13/55 taken as ρ_co the flat would be excluded twice: 59.9 and 150.7.
+
+**TV-04-51: Vadarya Prime main shot (§2.10).** "Normal Attack": B' = B_ref = 400, A = 1.65, C = 1.6, `adding`, ρ_co = 1:
+**1700.0**. The child "Lightning Strike" (row 82, `none`) with the same buckets: **1060.0**.
 
 ---
 

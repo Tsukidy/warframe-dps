@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util';
 import lzma from 'lzma';
 import { parseTarGzip } from 'nanotar';
 import { EnvHttpProxyAgent, fetch } from 'undici';
+import { cellsHash } from './watch/xlsx.mjs';
 
 const EXIT = { ok: 0, mismatch: 1, usage: 2, conflict: 3, download: 4 };
 const SOURCES = ['modules', 'wiki', 'wfcd', 'public-export', 'sheets'];
@@ -199,18 +200,28 @@ async function wfcdMembers({ tarball, integrity }) {
 
 // ---------------------------------------------------------------- sources without versions
 
+function hashOfCells(bytes, url) {
+  try {
+    return cellsHash(bytes);
+  } catch (error) {
+    throw new Stop(EXIT.download, `${url}: ${error.message}`);
+  }
+}
+
 /** Fetches the files of a source into target; a file that is there is kept unless replace is set. */
 async function fetchUnversioned(source, target, replace) {
   const files = [];
   const get = async (relative, url, isValid) => {
     const file = path.join(target, relative);
     let bytes = replace ? null : await readIfThere(file);
+    let cells = {};
     if (!bytes) {
       bytes = await download(url);
       if (!isValid(bytes)) throw new Stop(EXIT.download, `${url}: the answer is not the expected kind of file`);
+      if (replace && source === 'sheets') cells = { cells: hashOfCells(bytes, url) }; // for watch/watch.mjs
       await place(file, bytes);
     }
-    files.push({ source, path: relative, ...describe(bytes), url, fetched: today() });
+    files.push({ source, path: relative, ...describe(bytes), ...cells, url, fetched: today() });
     return bytes;
   };
 

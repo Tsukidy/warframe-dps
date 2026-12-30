@@ -1,0 +1,117 @@
+{
+ "pages": [
+  {
+   "title": "Module:Things/data",
+   "revisions": [
+    {
+     "revid": 50,
+     "timestamp": "2026-12-20T00:00:00Z",
+     "comment": "",
+     "size": 100
+    }
+   ]
+  },
+  {
+   "title": "Module:Stances",
+   "revisions": [
+    {
+     "revid": 51,
+     "timestamp": "2026-12-20T00:00:00Z",
+     "comment": "",
+     "size": 100
+    }
+   ]
+  },
+  {
+   "title": "Module:Stances/data",
+   "revisions": [
+    {
+     "revid": 52,
+     "timestamp": "2026-12-20T00:00:00Z",
+     "comment": "",
+     "size": 100
+    }
+   ]
+  },
+  {
+   "title": "Module:Weapons/data",
+   "revisions": [
+    {
+     "revid": 53,
+     "timestamp": "2026-12-20T00:00:00Z",
+     "comment": "",
+     "size": 100
+    }
+   ]
+  },
+  {
+   "title": "Module:Weapons/data/primary",
+   "revisions": [
+    {
+     "revid": 54,
+     "timestamp": "2026-12-20T00:00:00Z",
+     "comment": "",
+     "size": 100
+    }
+   ]
+  },
+  {
+   "title": "Module:Weapons/data/melee",
+   "revisions": [
+    {
+     "revid": 55,
+     "timestamp": "2026-12-20T00:00:00Z",
+     "comment": "",
+     "size": 100
+    }
+   ]
+  },
+  {
+   "title": "Alpha Page",
+   "revisions": [
+    {
+     "revid": 10,
+     "timestamp": "2026-12-20T00:00:00Z",
+     "comment": "",
+     "size": 100
+    }
+   ]
+  },
+  {
+   "title": "Beta/Sub",
+   "revisions": [
+    {
+     "revid": 20,
+     "timestamp": "2026-12-20T00:00:00Z",
+     "comment": "",
+     "size": 100
+    }
+   ]
+  },
+  {
+   "title": "Gone Page",
+   "revisions": [
+    {
+     "revid": 30,
+     "timestamp": "2026-12-20T00:00:00Z",
+     "comment": "",
+     "size": 100
+    }
+   ]
+  }
+ ],
+ "versions": [
+  "local Versions = {",
+  "\t{\n\t\tName = \"TBA\",\n\t\tDate = \"0000-00-00\",\n\t\tForumLink = \"https://example.org/A\",\n\t\tTimestamp = 9999999999\n\t},",
+  "\t{\n\t\tName = \"Hotfix 45.0.5\",\n\t\tDate = \"2026-12-17\",\n\t\tForumLink = \"https://example.org/5\",\n\t\tTimestamp = 100\n\t},",
+  "\t{\n\t\tName = \"Hotfix 45.0.5.1\",\n\t\tDate = \"2026-12-18\",\n\t\tForumLink = \"https://example.org/1\",\n\t\tTimestamp = 200\n\t},",
+  "}"
+ ],
+ "distTags": {
+  "latest": "1.0.0"
+ },
+ "exportIndex": [
+  "ExportUpgrades_en.json!00_a",
+  "ExportWeapons_en.json!00_a"
+ ]
+}

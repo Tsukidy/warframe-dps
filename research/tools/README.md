@@ -43,7 +43,7 @@ After exit code 3, delete the named file and run again, or keep your copy under 
 | `cache/wiki-modules/raw/Module_<name>.lua` | the wiki's Lua data modules listed in `sources.json` | revision id |
 | `cache/wfcd/` | npm package `@wfcd/items` (repository `WFCD/warframe-items`); the data is in `data/json/` | version and integrity hash |
 | `cache/public-export/` | DE's Public Export: the index, and the files it lists in `manifests/` | nothing: date and hash only |
-| `cache/sheets/xlsx/<id>.xlsx` | the five community spreadsheets of `research/findings/round2-2026-12-sheet-notes.md` §2 | nothing: date and hash only |
+| `cache/sheets/xlsx/<id>.xlsx` | the five community spreadsheets of `research/findings/round2-2026-12-sheet-notes.md` §2 | nothing: date, file hash and a hash of the cell values |
 
 - **File names of wiki pages.** Space is `_`, `/` is `__`, `'` is `%27`, `&` is `%26`. In module names `/` is `_`.
 - **Older revisions.** `<Page>@<revision>.wiki` and `Module_<name>@<revision>.lua` are older revisions that a finding cites.
@@ -58,7 +58,9 @@ For the Public Export and the spreadsheets, a missing file, a difference from th
 stays 0. A copy that is already there is kept.
 
 - **Spreadsheets always warn after a fresh download.** Google orders the contents of the file differently in every export, so two
-  downloads of an unchanged sheet have different hashes. Compare the cells to see whether a sheet changed.
+  downloads of an unchanged sheet have different hashes. The field
+  `cells` in the manifest is a hash of the cell values; `--update` writes it, and [`watch/watch.mjs`](watch/README.md) compares it to tell
+  whether a sheet changed.
 - **Public Export.** The index comes from `content.warframe.com`, as in `docs/data/pipeline.md` §3.2, not from `origin.warframe.com`. When DE publishes
   a new export, files already in the target stay as they are; delete `cache/public-export/` to get a complete new set.
 

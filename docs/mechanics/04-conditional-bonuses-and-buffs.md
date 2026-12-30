@@ -853,9 +853,11 @@ E-4.24  Primary Compression at rank r, while aiming (W:Primary_Compression §Eff
   bonus "applies to both the radial and the direct hit that generated the radial". A fire mode without an explosion
   child, such as Stahlta's automatic fire, gets nothing (CS-T09).
 - **Radius read** (BP-04): the attack's own modded radius, except where the page names another one: Quanta 0.5 m (the
-  cube, not the 6 m shot), Simulor 5.0 m whatever the orb count, Vectis Incarnon the embed radius, Sporothrix without
-  the +4 m of Volatile Variant, Mausolon primary fire while aiming during the alt-fire 8.0 m (TV-04-55). The records are in
-  `10` §3.4.
+  cube, not the 6 m shot), Simulor 5.0 m whatever the orb count, Vectis Incarnon the embed radius of 0.1 m, Mausolon primary
+  fire while aiming during the alt-fire 8.0 m. These are **base** radii: radius mods scale them like any other (the page's
+  Primed Firestorm column is 1.44 times the base column: Quanta 0.72 m, +57.6 %; Simulor 7.2 m, +576 %; Vectis Incarnon
+  0.144 m, +11.52 %). Sporothrix reads its own modded radius without the +4 m of Volatile Variant. TV-04-55; the records
+  are in `10` §3.4.
 - **CO.** On an `adding` attack the bonus does not reach the CO part, in either mode: as a member of G_F it is omitted,
   as a member of A it never multiplies it (CO Mechanic §Math; TV-04-15). On a `multiplying` attack such as Stahlta's
   charged shot both multiply.
@@ -941,7 +943,7 @@ The form of an attack is the behaviour field BP-09 `damage_buckets` of `10` §2.
 | `damage_buckets` | Factor (replaces the `max(0, 1 + A)` factor of E-4.3; `01` E-1.11) | Attacks |
 |---|---|---|
 | `standard` | `max(0, 1 + A)`; universal weapon-damage sources join A only where they apply (Arachne, Vigorous Swap and Holster Amp do not apply to normal melee) | every gun attack without a record, normal melee hits, slams, and melee projectiles without a statement (M4) |
-| `two_bucket` | `max(0, 1 + A_m)·max(0, 1 + A_w)`, and `G_F` contains Eclipse² and Garuda² | glaive throws and glaive explosions, Exodia Contagion projectile, Wolf Sledge throw |
+| `two_bucket` | `max(0, 1 + A_m)·max(0, 1 + A_w)`, and `G_F` contains Eclipse² and Garuda² | glaive throws and glaive explosions, Exodia Contagion projectile, Wolf Sledge throw (there the squares are inferred, below) |
 | `single_bucket` | `max(0, 1 + A_m + A_w)` (Arachne additive) | Exodia Epidemic only |
 | `universal_only` | `max(0, 1 + A_w)`: Pressure Point, Arcane Fury, an Incarnon form's +100 % melee damage and the other members of A_m do nothing | Tenet Grigori and Tenet Agendus "Energy Disk"; the spectral projectiles and their explosions of Ack & Brunt, Ceramic Dagger, Hate and Okina; Tatsu and Tatsu Prime "Soul Swarm Projectile"; Caustacyst and Coda Caustacyst "Corrosive Wave" |
 | `melee_only` | `max(0, 1 + A_m)`: no universal weapon damage | Caustacyst and Coda Caustacyst "Corrosive Pool" (its status chance is not affected by mods either) |
@@ -970,7 +972,9 @@ Records of M1 and what they rest on:
   "Corrosive Wave" (`W:Caustacyst` §Notes rev 2823733, `W:Coda_Caustacyst` rev 2834954).
 - **`melee_only`, `stated`:** "Corrosive Pool", by the same two pages.
 - **`two_bucket`, `verdict`:** Wolf Sledge "Throw", "Weapon Damage is multiplicative to Melee Damage and CO" (WF r442);
-  its bounce and recall explosions follow the throw, as on glaives (UNVERIFIED). Exodia Contagion, `stated`
+  its bounce and recall explosions follow the throw, as on glaives (UNVERIFIED). `W:Arcane_Arachne` rev 2830457 lists Wolf
+  Sledge under "Additively"; the verdict wins (ruling R-G). That Eclipse and Garuda passive apply twice on it is inferred from
+  the two buckets (UNVERIFIED, OQ-405): the pages say so only for Exodia Contagion and glaive explosions. Exodia Contagion, `stated`
   (`W:Exodia_Contagion` §Interactions).
 - **`single_bucket`, `guess`:** Exodia Epidemic. The page says only that the explosion "scales additively with Universal
   Damage Bonuses" (`W:Exodia_Epidemic` rev 2723781), not whether Pressure Point applies; alternative `universal_only`.
@@ -1246,11 +1250,21 @@ E-4.10  Strength-scaled buff value
 them, polled at the moment of casting", but "weapon buffs like Wrathful Advance or Shock Trooper are dynamically updated".
 Its list "is not comprehensive".
 
-| `str_read` | Buffs | Level |
-|---|---|---|
-| `snapshot` | the base damage of exalted weapons; Cathode Grace; Silken Stride; Penance (a recast keeps the value of the first cast); Vex Armor (a recast takes the new Strength only for the part, Scorn or Fury, that is below its limit); Peacemaker (the innate damage bonus only); Noctua; Elusive Retribution; Razorwing Blitz; Blazing Glory | `stated` |
-| `dynamic` | Wrathful Advance, Shock Trooper | `stated` |
-| `unknown` | every other buff | `guess`: no page speaks of it, so it keeps one build Strength; the user can switch it to `snapshot` |
+| `str_read` | Buffs | Level | Source |
+|---|---|---|---|
+| `snapshot` | the base damage of exalted weapons ("most", says the page) | `stated` | `W:Snapshotting` |
+| `snapshot` | Noctua; Elusive Retribution; Mass Vitrify (its vulnerability, §5.7) | `stated` | `W:Snapshotting` |
+| `snapshot` | Peacemaker (the innate damage bonus only) | `stated` | `W:Snapshotting`; `W:Peacemaker` rev 2821492 |
+| `snapshot` | Vex Armor (a recast takes the new Strength only for the part, Scorn or Fury, that is below its limit) | `stated` | `W:Snapshotting`; `W:Vex_Armor` rev 2839272 |
+| `snapshot` | Cathode Grace | `stated` | `W:Cathode_Grace` rev 2816078 ("snapshotted on cast") |
+| `snapshot` | Silken Stride | `stated` | `W:Silken_Stride` rev 2834384 ("Damage bonus is calculated on ability cast") |
+| `snapshot` | Penance | `stated` | `W:Penance` rev 2837532 ("Recasting will always use the strength value of the initial cast") |
+| `snapshot` | Razorwing Blitz (read when Razorwing is cast, not when a later cast triggers the buff) | `stated` | `W:Razorwing_Blitz` rev 2821572 |
+| `snapshot` | Blazing Glory (read when Glory on High is cast; its Rapid Glory reads when Glory on High ends) | `stated` | `W:Blazing_Glory` rev 2837404 |
+| `snapshot` | Haste Mote (read when the reservoir is placed) | `stated` | `W:Reservoirs` rev 2821603 ("will remain at that Ability Strength percentage indefinitely") |
+| `snapshot` | Empowered Quiver | `stated` | `W:Empowered_Quiver` rev 2837996 ("Bonus values are snapshot at cast time") |
+| `dynamic` | Wrathful Advance, Shock Trooper | `stated` | `W:Snapshotting` |
+| `unknown` | every other buff | `guess` | no page found that speaks of it (wiki search for "snapshot", 2026-12-30), so it keeps one build Strength; the user can switch it to `snapshot` (OQ-450) |
 
 - **Next-cast sources** (scope `next_cast` in §5.14: Molt Vigor, Power Ramp, Camisado, Energy Conversion, Power Drain,
   Empower, Velox Conclusion, Protea's 4th cast) are used up by one cast. They count only in the Str_cast of a `snapshot` entry and only when
@@ -2388,7 +2402,7 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-28 | Maximum distinct statuses 16 (Galvanized pages, no Tau) vs 17 (CO pages); Lifted and Knockdown exclusive; Microwave counts. | `03`; OQ-408 |
 | EC-04-29 | Untested attacks (all Kuva primaries, most Tenet and Coda weapons, several melee) default to adding 1.0 (D6); non-radial child projectiles of a projectile parent default to the parent's base (D5a, Kuva Bramma row 202). | §2.5; OQ-409 |
 | EC-04-30 | CO does not apply to slams, heavy slams, glaive heavy-attack explosions; it applies to the thrown glaive (U28.0.6). | `W:Condition_Overload`; `F:melee` §10 |
-| EC-04-31 | Melee projectiles: `two_bucket` attacks (glaives, Exodia Contagion, Wolf Sledge) have A_m and A_w; Vex Armor, Deathbringer, Octavia Amp, Rift Torrent, Lethal Levitation count in both; Eclipse and Garuda passive apply twice there and once on every other form; Void Strike once. Exodia Epidemic is the only `single_bucket` attack (`guess`). | §3.4 |
+| EC-04-31 | Melee projectiles: `two_bucket` attacks (glaives, Exodia Contagion, Wolf Sledge) have A_m and A_w; Vex Armor, Deathbringer, Octavia Amp, Rift Torrent, Lethal Levitation count in both; Eclipse and Garuda passive apply twice there (on Wolf Sledge inferred, UNVERIFIED) and once on every other form; Void Strike once. Exodia Epidemic is the only `single_bucket` attack (`guess`). | §3.4 |
 | EC-04-32 | Primary Compression is a G_F factor on the explosions of projectiles and part of A on those of hitscan attacks; the mode is read per attack from the page's table, else from the parent. It pays for the radius it reads (R_read), which can differ from the attack's own (Quanta, Simulor, Vectis Incarnon, Sporothrix, Mausolon). The direct hit takes radius and mode of its explosion. Trumna, Shedu and the Bubonico alt-fires get no damage (known bug) but keep the ammo efficiency; beams get neither. | §3.1, E-4.24; `W:Primary_Compression` |
 | EC-04-33 | Longbow Sharpshot on an adding bow does not multiply the CO term: `[(1 + Serration)(1 + 3)] + CO`. | `W:Longbow_Sharpshot` |
 | EC-04-34 | Eclipse is additive-equivalent only against adding CO; Parasitic Link damage is G_F and its Strength bonus is the only multiplicative Strength source. | `W:Eclipse`; `W:Parasitic_Link` |
@@ -2526,7 +2540,7 @@ Tap and the other independent multipliers are D-403.
 | OQ-402 | Shattering Frost: one fixed term while any Cold stack is present (`W:Decree` "affected by Cold Status"), only vs Frozen (CO Mechanic line 39 "+80% vs Frozen"), or per Cold stack (`W:Decree` "same behavior as Secondary Shiver")? Values per level | any Cold stack, fixed term; 0.80 / 1.60 / 2.40 (`W:Decree`) | Koumei archgun hits on targets with 1, 5 and 10 (Frozen) Cold stacks |
 | OQ-403 | Are G_F members (Eclipse, falloff …) also left out of the CO part of the DoT seed on adding attacks? | yes (seed uses Y) | Slash tick of an adding hitscan with Galvanized Aptitude and Eclipse vs the two predictions |
 | OQ-404 | Are Vauban passive and Navigator omitted from the adding CO term like Overdriver? | no (G) | adding attack with CO and 2 statuses on an incapacitated target, Vauban passive on/off |
-| OQ-405 | (1) Adding CO on `two_bucket` melee projectiles: is the CO term multiplied by (1 + A_w)? (2) Bucket of Provoked, Absorb, Metamorphosis, Shooting Gallery on melee projectiles. (3) Melee projectiles that no page describes, Destreza's rapiers and Exodia Epidemic | (1) yes: a verdict for Wolf Sledge (WF r442), assumed for glaives; (2) W; (3) `standard`, flagged, alternatives `universal_only` (other projectiles) and `melee_only` (rapiers, WF r378 second-hand); Exodia Epidemic `single_bucket`, alternative `universal_only` | glaive throw with CO, Arachne on/off, 2 statuses; each projectile with Pressure Point alone and with Arachne alone |
+| OQ-405 | (1) Adding CO on `two_bucket` melee projectiles: is the CO term multiplied by (1 + A_w)? (2) Bucket of Provoked, Absorb, Metamorphosis, Shooting Gallery on melee projectiles. (3) Melee projectiles that no page describes, Destreza's rapiers and Exodia Epidemic. (4) Do Eclipse and Garuda passive apply twice on Wolf Sledge's throw? | (1) yes: a verdict for Wolf Sledge (WF r442), assumed for glaives; (2) W; (3) `standard`, flagged, alternatives `universal_only` (other projectiles) and `melee_only` (rapiers, WF r378 second-hand); Exodia Epidemic `single_bucket`, alternative `universal_only`; (4) yes, inferred from the two buckets, alternative once | glaive throw with CO, Arachne on/off, 2 statuses; each projectile with Pressure Point alone and with Arachne alone; Wolf Sledge throw with and without native Eclipse at Strength 1 (×9 or ×3) |
 | OQ-406 | (Closed 2026-11-24: register D-067 amended.) Spiteful Defilement bucket: `sum_cd_rel` or `sum_cd_abs` (`W:Phenmor`: "a +1x flat bonus to critical damage, calculated after percentage modifiers, similarly to Tenacious Bond")? | `sum_cd_abs` (D-067, `02` §4.3, §5.12) | Phenmor crit numbers with Vital Sense on/off against a target with 0 statuses |
 | OQ-407 | (Stealth on rank-40 weapons is closed 2026-12-30: `1 + 0.15·rank`, `W:Finisher` §Stealth Attack, E-4.16.) Open: finisher crit term (`1 + SDB + CDM` vs `1 + SDB + k(CDM − 1)`); the "half elemental and physical" rule; whether valence weapons still deal half finisher damage | Stealth page crit form; halve E_t and P_t; M_valence = 1, because the page dropped the bug on 2026-12-29 ("seems to have been fixed"), alternative 0.5 | stealth finisher crit numbers; finisher numbers with one elemental mod; front finisher with a Kuva or Tenet melee weapon against an unarmored target |
 | OQ-408 | Maximum distinct statuses for CO: 16 or 17? | per `03` | target carrying 17 types incl. Tau and Microwave, CO hit numbers |
@@ -2566,7 +2580,7 @@ Tap and the other independent multipliers are D-403.
 | OQ-442 | Dread Incarnon form (row 36, `multiplying`) below 50 % health: does Hitman's Opportunity multiply `B_ref` (perk note "ignores the base damage increase from the same perk", read as covering both forms), is the flat excluded from the whole CO factor, or does the general multiplying rule (flat included, from the Kunai GunCO measurement) apply? | `cond_flat_excluded`: only Hitman's Opportunity multiplies `B_ref` (E-4.3; TV-04-44) | Dread Incarnon form hits on a target below and above 50 % health, with and without Galvanized Aptitude and 2 external statuses |
 | OQ-443 | Forms the sources leave open for the entries added in review (§5.3, §5.6): Hata-Satya bucket and cap; Necrophagic Vigor duration; Dreadful Killshot steps and which health; Pain Points stack timer; Flux Overdrive waveform; Sentient Surge maximum tendrils; random-status distribution of Amanata Pressure and Higasa Serration; Final Tap and Triple Tap hit unit; Styanax rounding; Mesa additivity; Banshee Puncture uptime | as stated in each row (UNVERIFIED) | page updates; arsenal and in-mission readouts |
 | OQ-444 | Exalted Blade family waves (rows 188-189, `07` OQ-741): (a) the page measured "Light Waves" (adding, 2.0) and "Heavy Waves" (multiplying) on Exalted Umbra Blade only; do they hold for Exalted Blade and Exalted Prime Blade, whose data is identical, or do those take the page's default (D6)? (b) Does the stance r_in (Exalted Blade 1.22-1.30) also multiply the CO term of a light wave that has its own row? | (a) all three (rows list them; Decision, UNVERIFIED); (b) no, r_in = 1 on a row-covered wave (`07` E-7.21) | Neutral input 1 wave (300 %) with Condition Overload and 2 external statuses, Str 1, no other mods, point blank, on Exalted Blade and on Exalted Umbra Blade: 3,150 (rows, r_in 1), 3,822 (r_in·ρ_co), 2,286 (D6 with r_in 1.28) (TV-04-46, `07` TV-07-22) |
-| OQ-450 | When do buffs that `W:Snapshotting` does not list read Ability Strength? The page calls its list "not comprehensive" | `str_read = unknown`: one build Strength for the window, `guess` (§4.4) | cast each buff during Energy Conversion or Growing Power and read the arsenal or HUD value after the bonus has ended |
+| OQ-450 | When do the buffs that no page describes (`str_read = unknown`, §4.4) read Ability Strength? Neither `W:Snapshotting`, whose list is "not comprehensive", nor their own page says it | `str_read = unknown`: one build Strength for the window, `guess` (§4.4) | cast each buff during Energy Conversion or Growing Power and read the arsenal or HUD value after the bonus has ended |
 | OQ-451 | Gladiator set: does the bonus count the full combo multiplier (table of 2026-12-23) or one tier less (table until rev 2723069)? | full, `0.10·N·M(c)` (E-4.19) | IGT-83; at 1× combo one Gladiator mod shows whether the bonus is +10 % or 0 |
 
 ---
@@ -2831,7 +2845,8 @@ L183 rules it out): `200 × 2.20 × (1 + 2.00 + 12.50)` = 6820.0.
 (a) Coda Sporothrix with Volatile Variant: own modded radius 2.0 + 4.0 = 6.0 m, R_read = 2.0 m, `multiplicative`,
 A = 1.65: b_pc = **1.60**, `100 × 2.65 × 2.6` = **689.0** (with the own radius 1,537.0). (b) Mausolon primary explosion
 while aiming during the alt-fire: own 1.8 m, R_read = 8.0 m, `additive`, A = 0: b_pc = **6.40**, `100 × (1 + 6.4)` =
-**740.0** (with the own radius 244.0). (c) Quanta alt-fire: R_read = 0.5 m, factor **1.40**.
+**740.0** (with the own radius 244.0). (c) Quanta alt-fire: base radius read 0.5 m, factor **1.40**;
+with Primed Firestorm (+44 %) R_read = 0.72 m, factor **1.576**; Simulor with Primed Firestorm: R_read = 7.2 m, factor **6.76**.
 
 **TV-04-56: Furious Javelin (§3.1; `W:Furious_Javelin` example).** Weapon 100, Pressure Point A = 1.2, Str 1.3, N = 5:
 G_F = `1 + 0.15 × 1.3 × 5` = 1.975, Y = `100 × 2.2 × 1.975` = **434.5**. With adding Condition Overload and 2 statuses

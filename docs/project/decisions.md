@@ -102,7 +102,7 @@ in force since 2026-12-29; the owner can change it later.
 
 One unregistered wiki account changed 29 pages in about an hour in the night of 28 to 29 December 2026, many of them on exactly our open points, and edited the data modules on 26 and 27 December. The account's name and the
 questions that rest on its edits are in `research/findings/round3-open-questions-00-03.md` §1. If the editor works from this project's own notes, these edits are our reasoning and no independent evidence. The owner has
-answered on 2026-12-30: "No i don't know wiki editors personally." So the editor is a stranger and the edits are independent.
+answered on 2026-12-30: "No i don't know wiki editors personally." So the editor is a stranger and the edits are independent. He added: "Probably because the game just had a major update and has had major changes happen". Update 45 shipped on 2026-12-09, so a burst of edits on the points it changed is ordinary wiki upkeep, not a reason to distrust the editor. The check below stays only because pages edited in a hurry after an update are the ones most likely to be corrected again soon.
 
 What follows:
 

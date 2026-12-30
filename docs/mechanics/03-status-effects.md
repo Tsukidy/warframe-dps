@@ -84,7 +84,7 @@ OQ-734); `02` E-2.13 and E-2.13a read it.
 | proc list of each damage instance (types in roll order, forced procs, Hunter Munitions and Internal Bleeding Slash) | `02` | §6, §7 |
 | merged beam count b of a beam tick (CD-10) | `02` | seed |
 | SD sources (`sum_status_dur`, per-type `status_dur_type[s]`), status-damage sources (`sum_status_dmg`, `status_dmg_type[s]`), elemental sources with their `dot_scaling` flag, status-damage vulnerabilities (Burning Hate, Pageflight, custom `vuln_status_damage`), tick-time conditions (Mecha Empowered mark, Vauban incapacitation, Dual Coda Torxica spores), headshot bonuses ΣHS (`02`), `M_OG` (Secondary Fortifier) | `04` (catalogue and conditions), this document (buckets) | E-3.1, E-3.4, §9.4 |
-| enemy status immunities, per-enemy status cap and per-type overrides, flags `vip`, `no_freeze`, `cc_immune` (crowd-control and ragdoll immunity), scaled pools OG and SH | `05` | §6, §8.10, §13 |
+| enemy status immunities, per-enemy status cap and per-type overrides, flags `no_freeze`, `cc_immune` (crowd-control and ragdoll immunity), scaled pools OG and SH | `05` | §6, §8.10, §13 |
 | shot and hit schedule, instant-burst grouping, melee combo multiplier M(c) at each hit (before the hit's own consumption), the `dot_detonate` trait of an attack (Harmony heavy attacks) | `06`, `07` | §7, §8.9, §9.7 |
 | proc-name normalisation of weapon and stance data, the special rule `microwave` | `02` §4.7 | §4.2, §8.7 |
 | T-05 (count mode), T-43 (external statuses), T-26 (`heatInherit`, `heatInheritFaction`), entries `extra_hit_order`, `tick_count`, `dot_groups` and `health_rounding` of T-44 | `00` §6 | §6.3, §7.1, §7.3, §9.5, §10.3, §14 |
@@ -107,11 +107,14 @@ DoT detonation instances (§9.7).
 |---|---|---|---|
 | `dot_seed` | S_p | HP | seed of proc p (S_p of E-13; crit factor c_k, Part_dot and status damage included), snapshotted at proc creation |
 | `dot_mult` | R_p | factor | per-proc tick multiplier (E-3.4); holds neither K_s nor status damage, crit or body part. Until the Update 45 round this symbol was X_p and held K_s and status damage |
-| `dot_part` | Part_dot | factor | body-part factor inherited by procs, `Part` (Sonar and Detect Vulnerability spots included, D-095) |
+| `dot_part` | Part_dot | factor | body-part factor inherited by procs: `Part` with the factor of a Sonar spot, without that of a Detect Vulnerability spot (D-095, §9.1) |
 | `dot_extra[s]` | M_dot,s | factor | multipliers applied to status instances of s only: `V_sd,p · M_tick(τ)` (§9.4) |
 | `dot_vuln_sd` | V_sd,p | factor | status-damage vulnerability of the target when proc p is created, snapshotted (§9.4) |
-| `dot_tick_mult` | M_tick(τ) | factor | target-condition second dips read when a status instance lands (Mecha Empowered, Vauban passive, Dual Coda Torxica spores), and the tick's own headshot bonus HS_p (§9.4) |
+| `dot_tick_mult` | M_tick(τ) | factor | target-condition second dips read when a status instance lands (Mecha Empowered, Vauban passive, Dual Coda Torxica spores), and the factors of the tick itself: HS_p, SP_p and BS_p (§9.4) |
 | `dot_headshot` | HS_p | factor | headshot bonuses that an Electricity or Gas tick takes a second time: `1 + ΣHS` after a headshot, else 1 (§9.3) |
+| `dot_sonar` | SP_p | factor | Sonar factor that an Electricity or Gas tick takes a second time, else 1 (§9.3) |
+| `dot_bodyshot` | BS_p | factor | second bodyshot penalty of Meticulous Aim on the procs of its weapon, else 1 (§9.4) |
+| `status_dur_flat` | d_flat | s | seconds that an attack adds to the base duration of its statuses before SD: 9 on the explosion of Bubonico and Coda Bubonico, else 0 (§5; hand-authored, `02` §4.10) |
 | `dot_og_mult` | M_OG,p | factor | the source attack's `M_OG`, applied by `05` when a status instance of p lands on overguard (§9.4) |
 | `dot_tick_time` | τ_m | s | landing time of tick m of an instance, `t_p + (δ_s + m)` (E-3.6) |
 | `dot_remaining` | N_rem | count | ticks or pulses of an instance not yet landed at a DoT detonation (§9.7) |
@@ -158,7 +161,8 @@ DoT detonation instances (§9.7).
 ### 4.1 Summary table (normative; the engine transcribes this)
 
 SD = the effective status duration SD_p = `sum_status_dur` + `status_dur_type[s]` of the proc's source (§5).
-"Indep." = every stack has its own timer. N_s uses ε (§5).
+"Indep." = every stack has its own timer. N_s uses ε (§5). The table holds the general case; two sources differ by their own
+pages: the explosion of Bubonico and Coda Bubonico (+9 s, §5) and the Void status of Point Attraction (§8.8).
 
 | s | Proc | D0 (s) | SD scales | Base cap | Stacking and replacement | First tick δ (s) | Interval | Ticks N | K_s | E^dot_s | Tick type | Debuff function (consumer) | Counts in n |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -274,11 +278,14 @@ source attack at creation (CD-05); a later change of SD does not change live sta
 
 ```text
 E-3.1  Modded duration and tick count (CD-06); SD below means SD_p = SD + SD_s of the proc's source
-  D_s   = D0_s · (1 + SD_p)                     no rounding but the 1 µs grid (§7); every s with "SD scales = yes"
-  N_s   = floor(6·(1 + SD_p) + ε)               s ∈ {SLA, TOX}, and a Heat proc alone in its episode; ε = 1e-9
-  N_s   = ceil(6·(1 + SD_p) − ε)                s ∈ {ELE, GAS} and the Magnetic break proc (§13)
+  D_s   = (D0_s + d_flat) · (1 + SD_p)          no rounding but the 1 µs grid (§7); every s with "SD scales = yes"
+  N_s   = floor((6 + d_flat)·(1 + SD_p) + ε)    s ∈ {SLA, TOX}, and a Heat proc alone in its episode; ε = 1e-9
+  N_s   = ceil((6 + d_flat)·(1 + SD_p) − ε)     s ∈ {ELE, GAS} and the Magnetic break proc (§13; d_flat = 0 there)
                                                 (flagged; the alternative is floor: entry tick_count of T-44, §7.3)
-  D_BLA = 1.5·(1 + SD_p)        D_frz = 3·(1 + SD_p)        h_up = 0.5·(1 + SD*)          h_dn = 1.5·(1 + SD*)
+          d_flat = status_dur_flat of the source attack: 9 on the explosion of Bubonico and Coda Bubonico, else 0. Every
+          other formula of this document that writes 6·(1 + SD_p) or 1.5·(1 + SD_p) is the case d_flat = 0
+  D_VOI = 0.5·(r + 1) at mod rank r             Void from Point Attraction: a fixed duration, no SD (§8.8)
+  D_BLA = (1.5 + d_flat)·(1 + SD_p)     D_frz = 3·(1 + SD_p)     h_up = 0.5·(1 + SD*)     h_dn = 1.5·(1 + SD*)
   D_s   = D0_s                                  s ∈ {KND, LIF}; MIC: ∞;  D_LIF per §8.9
 ```
 
@@ -302,10 +309,17 @@ E-3.1  Modded duration and tick count (CD-06); SD below means SD_p = SD + SD_s o
   line 343; §13).
 - SD does not extend crowd control: Impact stagger, Heat panic, Electricity stun, Lifted (`W:Lasting_Sting` §Notes,
   `W:Lifted`); those have no damage effect. More elemental damage does not lengthen procs (`W:Status_Effect` line 231).
-- Whether SD scales Void and Tau is undocumented; both are treated like the other debuffs (UNVERIFIED, OQ-311).
+- Whether SD scales Void and Tau is undocumented; both are treated like the other debuffs (UNVERIFIED, OQ-311). One source
+  is an exception by its own page: the Void status of Point Attraction has a fixed duration (§8.8).
 - Weapon-specific base durations: Heat procs created by Nightwatch Napalm ticks have D0 = 3 s (`W:Nightwatch_Napalm`
-  §Notes); every other weapon proc uses table 4.1. Bubonico's alternate-fire explosion is listed as "+9 s pre-mods"
-  status duration (`W:Status_Effect` line 695) with no data field: not modelled (EC-03-56).
+  §Notes); every other weapon proc uses table 4.1.
+- **Bubonico and Coda Bubonico**, explosion of the alternate fire ("Radial Attack", Viral 143, not the direct hit of
+  the burst): "Explosion has an innate +9s status duration bonus", "applied before other percentage sources of status
+  duration" (`W:Bubonico` §Notes, rev 2830444; `W:Coda_Bubonico` §Characteristics and §Notes, rev 2822434;
+  `W:Status_Effect` §Sources of Status Duration, rev 2839202: "+9s pre-mods"). So d_flat = 9: Viral lasts 15 s, a
+  Slash, Heat or Toxin proc has 15 ticks, 28 at +90 %. The field is hand-authored, because no module has it (`02`
+  §4.10). The pages do not name Blast's fuse or Frozen: the fuse takes the 9 s like every duration of table 4.1,
+  Frozen and the Heat strip steps do not (Decision, UNVERIFIED). EC-03-56, TV-03-51.
 
 ### 5.1 Negative and very low status duration
 
@@ -318,11 +332,16 @@ SD_p ≤ −1 (D_s ≤ 0 for every s whose duration scales with SD): the proc is
                    counts in n) for D_s seconds but deals no tick. Electricity and Gas keep their immediate tick.
 ```
 
-Source: `W:Status_Effect` §Negative Status Duration (lines 356-420): "all proc effects which have a duration or deal
-damage over time [are] nullified ... Blast: effect expiry damage to target"; `W:Damage/Blast_Damage` line 64 ("will
-always deal damage even if total Status Duration is below 0%"). The wiki marks the table outdated (2016 forum post).
-The table also says Electricity's Tesla Chain "occurs normally" at negative duration; this spec nullifies it like every
-other DoT (Decision; UNVERIFIED, OQ-307). Heat panic and other crowd control have no damage effect.
+Source: `W:Status_Effect` §Negative Status Duration, last present in rev 2827350 of 2026-12-06: "all proc effects
+which have a duration or deal damage over time [are] nullified ... Blast: effect expiry damage to target";
+`W:Damage/Blast_Damage` line 64 ("will always deal damage even if total Status Duration is below 0%"). **The section
+is no longer on the page.** Rev 2827407 of 2026-12-06 removed it with the comment "with the changes to riven
+disposition, it is now no longer possible to get below -99% Status Duration"; it rested on a forum post of 2016 and
+was marked as in need of confirmation. The rule for SD_p ≤ −1 therefore rests on an old revision and, by that comment,
+on a case that no build reaches today. It stays for typed values (T-26); the Blast half still stands on the Blast page
+(§Notes, rev 2827636). The table also says Electricity's Tesla Chain "occurs normally" at negative duration; this spec
+nullifies it like every other DoT (Decision; UNVERIFIED, OQ-307). Heat panic and other crowd control have no damage
+effect.
 
 ---
 
@@ -335,7 +354,6 @@ E-3.2  Cap of status s for a proc of attack a on target e at the moment of appli
   cap0 = min(cap_base[s], ecap_s)                  cap_base from table 4.1; ecap_s from 05 data:
                                                    per-type override, else per-enemy global cap, else ∞
   if og_present(e) and s = COL:               cap0 = min(cap0, 4)
-  if og_present(e) and vip(e) and s = PUN:    cap0 = min(cap0, 3)
   if s = PUN and a has the Evensong trait:     cap0 = 5 if (ecap_PUN < 5 or og_present(e)) else 7
   cap_s = cap0 + β_PUN   if s = PUN and a does not have the Evensong trait:  β_PUN = 1 while the weapon that applies the
                                                    proc carries Piercing Caliber, Breach Loader, Bore or Auger Strike,
@@ -350,7 +368,7 @@ og_present(e), per view or pass (overview §4.1):
 
 The per-view rule is overview §4.1 (adopted from OQ-321, `05` OQ-529, `08` OQ-804): the status state is the same in
 every view except `og_present`, so on an enemy with overguard the `overguard` view and the other three views run two
-status timelines that differ only in the overguard-dependent caps (Cold 4, hence no Frozen; VIP Puncture 3) and in
+status timelines that differ only in the overguard-dependent caps (Cold 4, hence no Frozen) and in
 the overguard ragdoll immunity of E-3.13; the EV evaluator evaluates each view with its own `og_present`. The game rule
 is sourced ("Bosses, as well as enemies with active Overguard, can receive a maximum of 4 Cold stacks",
 `W:Damage/Cold_Damage` line 27, U36); the split by view is a modelling Decision (UNVERIFIED, OQ-321; TV-03-28).
@@ -360,16 +378,16 @@ Sources and enemy data that `05` supplies (CD-07, D-053):
 
 | Rule | Source |
 |---|---|
-| Status-capped enemies: global cap 4 for every status, DoT instances included. Members with a source: Kuva Liches (U27.3 note on `W:Bosses` line 925, "No Status Effect will exceed a maximum of 4 stacks", stated for Kuva Liches only), Acolytes (`W:Acolytes` line 17), Archon Boreal in Archon Hunts (`W:Archon_Boreal` line 43, "takes up to a maximum of 4 Status Effects of any type"; stated for Boreal only, applied to all three Archons by `05`). Sisters of Parvos and Technocyte Coda: no cached page states a global cap (`W:Damage/Radiation_Damage` line 27 caps only Radiation for Sisters); membership UNVERIFIED (OQ-320) | as listed; application to DoTs UNVERIFIED (OQ-008) |
+| Status-capped enemies: global cap 4 for every status, DoT instances included. Members with a source: Kuva Liches (U27.3 note on `W:Bosses` line 925, "No Status Effect will exceed a maximum of 4 stacks", stated for Kuva Liches only), Acolytes (`W:Acolytes` line 17), Archon Boreal in Archon Hunts (`W:Archon_Boreal` line 43, "takes up to a maximum of 4 Status Effects of any type"; stated for Boreal only, applied to all three Archons by `05`). Sisters of Parvos and Technocyte Coda: "they can only receive up to 4 stacks of any status effect with the exception of Impact which can stack up to 6 times" (OQ-320, closed). In general: "Some bosses, such as Acolytes, limit every status effect to 4 stacks" (DoTs included, OQ-008, closed) | as listed; `W:Sisters_of_Parvos/Gameplay` §Combat (rev 2803878), `W:Technocyte_Coda/Gameplay` §Combat (rev 2792410), `W:Status_Effect` §General (rev 2839202) |
 | Other bosses (`05` flag `boss`, not in a status-capped group): Cold 4 (so no Frozen) and Blast 4 (detonation at the 4th stack) only; every other status, Heat's pool and DoT instances keep their normal caps | `W:Damage/Cold_Damage` lines 27, 364; `W:Damage/Calculation` lines 643-645 ("bosses cap at 4"); `05` §4.4, CD-07 (UNVERIFIED, `05` OQ-531) |
 | Acolytes: Impact cap 3 | `W:Acolytes` line 17 |
 | Kuva Liches: Impact override 6 (U27.3), so `min(5, 6) = 5` since U33.6 cut Impact to 5 | `W:Bosses` line 925; `W:Damage/Impact_Damage` |
 | Radiation cap 4 on Kuva Liches, Acolytes, enemy Necramechs, Sisters of Parvos, Hounds | `W:Damage/Radiation_Damage` line 27 |
 | Overguard present: Cold cap 4 (so no Frozen) | `W:Damage/Cold_Damage` line 27 (U36) |
-| VIP with overguard: Puncture cap 3 | U36 fix "instead of the intended 3" (`F:status` §4.2) |
+| Puncture on a VIP (`05` flag `vip`) and on any enemy with overguard: no special cap, 5 (6 with one of the four mods below). For a VIP **with** overguard this is flagged (UNVERIFIED, OQ-314, IGT-208): the Update 36 note speaks of "the intended 3" there, but the current page gives 5 and its editor took the limit of 3 off again after testing an enemy with overguard and a VIP, not both at once. The newer statement wins (overview §1.4, reading rule (c)) | `W:Damage/Puncture_Damage` §General and edit comment (rev 2839201), §Patch History (Update 36) |
 | Evensong: 7 Puncture stacks per hit, beyond the normal 5; enemies "usually capped at 4 stacks of a status, such as Acolytes and enemies with Overguard" receive 5. Piercing Caliber adds nothing to the 7 of its explosion, nor to the 5. Whether its direct hit reaches 8 with the mod is not stated: no (UNVERIFIED, OQ-338) | `W:Evensong` §Characteristics, §Notes (rev 2835001) |
 | Piercing Caliber (rifle), Breach Loader (shotgun), Bore (pistol) and Auger Strike (melee): Puncture cap +1 for the procs of the weapon that carries the mod, so 6 on a normal enemy (`punc_cc` +0.30). The patch note prints "Impact" for the +180 % of these four mods, the module and the mod cards say Puncture. On an enemy limited to 4 stacks the cap is 5 (UNVERIFIED, IGT-31): one page says in general that "Bonuses to max stacks raise this limit too", with Corrosive as its example; the sentence is from the burst of edits of 28 and 29 December 2026 and no page gives the Puncture case for a weapon other than Evensong. A cap bonus for Marrow is planned, but not live ("this will require a code change"): not applied | `W:Damage/Puncture_Damage` §General (rev 2839201), `W:Piercing_Caliber` (rev 2828859), `Module:Mods/data`; `W:Status_Effect` §General (rev 2839202); `W:Update_45:_Tau` §IPS Mod Rework |
-| Emerald Archon Shard: Corrosive cap +2 (Tauforged +3) per shard, additive over shards, also raises the cap of 4 of status-capped enemies ("Increase is applied to Status Capped enemies"); only Corrosion applied by the holder's weapons and abilities exceeds the base cap | `W:Archon_Shard` lines 351-354; `W:Emerald_Archon_Shard` lines 40-43 (multi-shard total UNVERIFIED, OQ-317) |
+| Emerald Archon Shard: Corrosive cap +2 (Tauforged +3) per shard, additive over shards, also raises the cap of 4 of status-capped enemies ("Increase is applied to Status Capped enemies"); only Corrosion applied by the holder's weapons and abilities exceeds the base cap | `W:Archon_Shard` lines 351-354; `W:Emerald_Archon_Shard` lines 40-43 ; two Tauforged shards raise a boss from 4 to 10 (`W:Primary_Debilitate` §Notes, rev 2832163; OQ-317, closed) |
 | Enemies immune to a status (Demolishers: Viral; Manics: Radiation; Alkonost and the "Full Immunity" list: all) | `05` §4.4 data (`ProcResists`), `W:Damage/Viral_Damage` list, `F:enemy` §9.2 |
 | Enemy Necramechs: not immune; Radiation cap 4. `W:Necramech` line 102 ("Necramechs are immune to Knockdown, Stagger, and Status Effects") describes player Necramechs and contradicts the Radiation page's cap for enemy Necramechs | `05` §4.4 Decision (UNVERIFIED, `05` OQ-520); this document no longer lists them as immune |
 
@@ -569,8 +587,8 @@ inside P2, P4b and P4c, are Decisions (UNVERIFIED, OQ-334, OQ-308).
 
 ```text
 E-3.6  Tick schedule of a proc p of s applied at t_p (time of its shot); fixed when p is created
-  SLA, TOX:     τ_m = t_p + (1 + m),  m = 0 .. N_s − 1,  N_s = floor(6·(1 + SD_p) + ε)        (P2)
-  ELE, GAS:     τ_0 = t_p in P4c of p's shot;  τ_m = t_p + m, m = 1 .. N_s − 1   (P2);  N_s = ceil(6·(1 + SD_p) − ε)
+  SLA, TOX:     τ_m = t_p + (1 + m),  m = 0 .. N_s − 1        (P2);  N_s of E-3.1 (floor)
+  ELE, GAS:     τ_0 = t_p in P4c of p's shot;  τ_m = t_p + m, m = 1 .. N_s − 1   (P2);  N_s of E-3.1 (ceil)
   HEA:          pulses of the episode (E-3.7), not per proc
   BLA:          one hit at t_p + D_BLA (P2), unless detonated earlier (§11)
   Magnetic break: as ELE, from the break time t_b (§13)
@@ -745,11 +763,14 @@ counts as an individual status"). How the game applies it per hit is not documen
 
 ### 8.8 Void
 
-A 2.5 m projectile-attracting field for 3 s, centred on the body part hit (U29.5). No damage effect in a
-single-target model; counts in n. There is one instance ("Max Stacks" 1, 3 s; `W:Status_Effect` §General, rev 2839202).
-That a new proc restarts its timer and that D scales with SD is stated nowhere (Decisions, UNVERIFIED, OQ-311). Void's
-×1.5 against overguard is a damage-type rule (`05`). The independent `PT_VOID` status (Sentient adaptation reset,
-`W:Status_Effect` §Independent from Damage, rev 2839202) is not a Void proc and does not count.
+A 2.5 m projectile-attracting field for 3 s, centred on the body part hit (U29.5). No damage effect in a single-target
+model; counts in n. There is one instance ("Max Stacks" 1, 3 s; `W:Status_Effect` §General, rev 2839202). That a new
+proc restarts its timer and that D scales with SD is stated nowhere (Decisions, UNVERIFIED, OQ-311). Void's ×1.5
+against overguard is a damage-type rule (`05`). **Point Attraction** (shotgun mod, on weak-point hits) applies this
+status for 0.5 / 1 / 1.5 / 2 s at rank 0 to 3 instead of 3 s, "Not affected by Status Duration mods such as Lingering
+Torment or Hunter Track" (`W:Point_Attraction` §Stats, §Notes, rev 2838230; EC-03-85). The sentence is about this mod
+only. The independent `PT_VOID` status (Sentient adaptation reset, `W:Status_Effect` §Independent from Damage, rev
+2839202) is not a Void proc and does not count.
 
 ### 8.9 Knockdown and Lifted
 
@@ -835,11 +856,14 @@ E-3.4  Proc snapshot (restates E-13)
   F_tick,p   = F_i, except HEA (§10.3)
   E^dot_s    = §9.3; HEA: the episode's inherited value (§10.3); SLA, BLA: 0
   c_k,i      = 1 + k·(h·CDM − 1)  or  1 + SDB + k·(h·CDM − 1) for a stealth hit (E-12, T-08), as rolled by instance i
-  Part_dot,i = Part_i                                       (E-7 / 02 E-2.10, M_son included: Sonar spots are
-                                                             inherited, D-095; Detect Vulnerability by analogy, OQ-312)
+  Part_dot,i = Part_i / s_dv,i                              (E-7 / 02 E-2.10; s_dv,i = the factor of a Detect
+                                                             Vulnerability spot in Part_i, 1 without one. A Sonar spot is
+                                                             inherited, D-095; Detect Vulnerability is not: flagged,
+                                                             OQ-312, alternative Part_dot = Part)
   b_i        = merged beam count of a beam tick (CD-10), else 1
   V_sd,p     = status-damage vulnerability of the target when p is created (§9.4), snapshotted
-  HS_p       = headshot bonuses that a tick of p takes a second time (ELE, GAS only; §9.3); part of M_tick, 1 otherwise
+  HS_p, SP_p = headshot bonuses and Sonar factor that a tick of p takes a second time (ELE, GAS only; §9.3), 1 otherwise
+  BS_p       = second bodyshot penalty of Meticulous Aim (§9.4), 1 otherwise;    all three are parts of M_tick
   M_OG,p     = M_OG of attack a (Secondary Fortifier); stored with p, applied only on overguard (§9.4)
   SD_p       = SD + SD_s of the source (E-3.1)
 At tick time τ the group value (E-3.5) is multiplied by M_tick(τ) (§9.4); the overview's M_dot,s = V_sd,p · M_tick(τ).
@@ -860,9 +884,15 @@ a headshot example with the "+1"; UNVERIFIED, OQ-301), and V_sd,p outside it (UN
 Sonar inheritance: `W:Sonar`, introduction (rev 2822948; "DoTs ... will have their damage calculated on the resulting
 damage if proc'd from a hit that hits a Sonar weakspot"), which overview D-095 prefers over the pre-rework statement of
 `W:Damage_over_Time` §DoT Damage Scaling (rev 2839193) and `W:Damage/Slash_Damage` §Increasing Slash Proc Damage (rev
-2838019); Detect Vulnerability spots were made "Weak Points instead of weak spots so it matches Banshee's updated Sonar"
-(`W:Detect_Vulnerability` §Patch History, rev 2824190), which supports the analogy without stating DoT behaviour
-(UNVERIFIED, OQ-312).
+2838019).
+
+**Detect Vulnerability does not reach a DoT.** Both pages name the precept beside Sonar: "the damage bonuses from
+Sonar and Detect Vulnerability do not" apply to a DoT, and such spots "only increase the initial hit, not the DoT" (a
+test of 2019). For Sonar a newer page overrules them; for the precept no page says that it enters a DoT, so ruling R-F
+leaves no other default. The evidence is weak all the same: the sentence of the DoT page was only shortened on
+2026-12-05, half of it is refuted for Sonar, and Update 44 converted the precept "so it matches Banshee's updated
+Sonar" (`W:Detect_Vulnerability` §Patch History, rev 2824190), which speaks for the opposite. Hence the flag and the
+alternative (OQ-312, IGT-200 (a)). Before 2026-12-30 this document had the alternative as default. TV-03-50.
 
 ### 9.2 Inheritance list
 
@@ -872,15 +902,17 @@ damage if proc'd from a hit that hits a Sonar weakspot"), which overview D-095 p
 | CO term | per `co_dot_mode` (E-4.7: seed by default; Tysis and Stinger exclude; Pox recalculates per tick) | `F:addmul` §1.12 |
 | G_F damage buffs: Eclipse, Garuda's passive, Furious Javelin (`1 + 0.15·Str·N`, N = enemies hit, a user count; melee only, 16 s), ... | yes, once (in Y) | `W:Damage_over_Time` §DoT Damage Scaling (rev 2839193: "unique ability buffs like Furious Javelin and Eclipse"); `W:Furious_Javelin` §Notes (rev 2821626); D-041 |
 | Duality (Equinox) and Hall of Mirrors (Mirage) | no: they change the damage of a specter and of clones, not of the player's weapon, so they are no G_F members | overview §2.4 `mult_final_omitted`; `04` §3.1 |
-| G_F members range falloff Φ(d) and bow charge scaling | yes, once (in Y), by the same rule | no source mentions status damage (`W:Damage_Falloff` is silent); Decision, UNVERIFIED (OQ-330) |
+| G_F members range falloff Φ(d) and bow charge scaling | yes, once (in Y), by the same rule | stated for an ability's explosion only (`W:Larva_Burst` §Notes, rev 2821674: falloff reduces the hit "and thus the DoT damage from the resulting Toxin procs"); `W:Damage_Falloff` is silent on status damage; for weapons a Decision, UNVERIFIED (OQ-330, IGT-204) |
 | stance hit multiplier S_j and heavy-attack multiplier H_j (ST-1 base factors, not G; overview §2.4, `07` E-7.20, E-7.20b) | yes, once (in Y) | overview §2.4 `mult_other`; `F:addmul` §2 |
 | G members (melee combo M(c), sniper combo, Primed/Charged Chamber, Synth Charge, beam ramp, Navigator, Melee Careen ...) | yes, once (G) | DoT page line 179 (combo counters); `W:Primed_Chamber` ("applies to ... status damage"); `F:addmul` §2 |
 | G members that test a target condition (Mecha Empowered mark, Vauban incapacitation, Dual Coda Torxica spores) | first dip once in G as the inducing hit saw it; second dip M_tick at each tick (§9.4) | `W:Mecha_Empowered` §Notes (rev 2813287); `W:Vauban/Abilities/Passive` (rev 2761830); `W:Dual_Coda_Torxica` §Notes (rev 2810304) |
 | faction F | twice (seed and tick) | §9.1 |
 | crit tier as rolled, incl. Cold and Puncture effects on that roll, head crit, stealth term | yes (c_k, in the seed) | Damage/Calculation lines 617, 632-635; DoT page line 177; OQ-017 |
-| body part, weak-point and headshot bonuses | yes (Part_dot = Part, in the seed); the headshot bonuses ΣHS a second time on Electricity and Gas ticks (HS_p, §9.3) | `W:Damage_over_Time` §DoT Damage Scaling (rev 2839193); seed placement OQ-301; `W:Primary_Deadhead` §Tips (rev 2812724) |
+| body part, weak-point and headshot bonuses | yes (Part_dot, in the seed); the headshot bonuses ΣHS a second time on Electricity and Gas ticks (HS_p, §9.3) | `W:Damage_over_Time` §DoT Damage Scaling (rev 2839193); seed placement OQ-301; `W:Primary_Deadhead` §Tips (rev 2812724) |
 | overguard multiplier M_OG (Secondary Fortifier) | yes, on overguard only (M_OG,p) | §9.4 |
-| Sonar, Detect Vulnerability spots | yes (M_son is part of Part) | `W:Sonar` lines 25-26 (D-095; the DoT page line 171 and `W:Damage/Slash_Damage` line 60 say no, pre-rework text); Detect Vulnerability by analogy, UNVERIFIED (OQ-312) |
+| Sonar spots | yes, in the seed; a second time on Electricity and Gas ticks (SP_p, §9.3) | `W:Sonar`, introduction (rev 2822948; D-095; the DoT page and `W:Damage/Slash_Damage` §Increasing Slash Proc Damage say no, pre-rework text) |
+| Detect Vulnerability spots | no (flagged) | `W:Damage_over_Time` §DoT Damage Scaling (rev 2839193); `W:Damage/Slash_Damage` §Increasing Slash Proc Damage (rev 2838019); §9.1, OQ-312 |
+| bodyshot penalty of Meticulous Aim (ΣBP) | yes, in the seed; a second time on the tick (BS_p, §9.4) | `W:Meticulous_Aim` §Notes (rev 2803276) |
 | merged beam count | yes (b): DoT scales twice with beam multishot | `W:Multishot` §Continuous Weapons; CD-10 |
 | per-type composition, quantization, physical and elemental mods | no (except E^dot of the proc's own element) | DoT page lines 172-176; Slash page ("Buzz Kill have no effect") |
 | stance physical bonus S^phys | no (not in Y) | E-2; `F:melee` §2.1 |
@@ -915,8 +947,9 @@ corresponding element", listed under Bugs, so a later fix would flip it). This s
 `dot_elem`); each source's `dot_scaling` flag is the rule applied to that source and is data: `04` sets it for the
 sources it catalogues (default true except buffing fields), and `01` sets it for the others (weapon-mod and riven
 element stats, spliced and secondary-element mods, Sentient Incision, Reactive Storm, `heatAdd`; `01` §4.10.5 and
-Table 4.10-B). A flag that disagrees with this section is a data bug. Membership of the Violet shard Electricity,
-spliced Gas and Conductive Sphere's field element is UNVERIFIED (OQ-316).
+Table 4.10-B). A flag that disagrees with this section is a data bug. Membership of the Violet shard Electricity
+is UNVERIFIED (OQ-316); spliced Gas counts (`W:Damage_over_Time` §DoT Damage Scaling, rev 2839193) and Conductive Sphere's
+field element does not (`W:Conductive_Sphere` §Notes, rev 2826531, "bug").
 
 **Arcane Thermodynamic.** Its Heat bonus (+0.24 per stack, up to 10 stacks, so +2.40) counts in E^dot_HEA: it "increases
 the Heat status effect damage", "proportional to the Heat damage bonus, giving it a maximum of +240%"
@@ -940,9 +973,27 @@ HS_p = 1 + ΣHS_i     s ∈ {ELE, GAS} and the inducing instance i was a direct 
 ΣHS is the bucket of `02` E-2.10; it stands once in Part_dot and so in the seed, and once more in HS_p. The part's own
 multiplier, the weak-point bonuses ΣWP and the head-crit factor count once, in the seed only, because the tick's own
 multiplier is 1×. HS_p is a factor of M_tick (§9.4), outside the "+1". Readings of ours (UNVERIFIED): that the tick
-lands on the part that the hit struck, and that the unique headshot factor M_hsu (Cernos Prime) is not repeated. A Sonar
-spot is counted once (OQ-312). The Magnetic break proc has no body part and takes no HS_p. The alternative, headshot
+lands on the part that the hit struck, and that the unique headshot factor M_hsu (Cernos Prime) is not repeated. The
+Magnetic break proc has no body part and takes no HS_p. The alternative, headshot
 bonuses counted once, is contradicted by the page's number and is not offered (overview OQ-025, closed). TV-03-44.
+
+**Sonar on Electricity and Gas ticks: the spot counts twice.** "AoE DoTs (Electricity, Gas, and the 10-stack /
+on-death portion of Blast) are able to double-dip the Sonar effect, as their base damage will be increased by the
+resulting proc, and then further increased by hitting a body part affected by Sonar" (`W:Sonar`, introduction, rev
+2822948). The page does not limit this to other enemies, and the tick on the host hits a body part by itself, as for
+headshots. Rule:
+
+```text
+SP_p = Π_σ s_son,σ^(ν_σ·spot_σ,i)     s ∈ {ELE, GAS}, over the Sonar spots of the inducing instance i (02 E-2.10):
+                                      the Sonar part of its M_son, all nodes included; for the proc of an extra hit, i is
+                                      the parent
+     = 1                              otherwise
+```
+
+SP_p stands beside HS_p in M_tick. At rank 3, 100 % Strength and one node it multiplies those ticks by 5, with more
+nodes or Strength by more. That the tick lands on the marked part is assumed, as above (UNVERIFIED, IGT-200 (b)). A
+Detect Vulnerability spot gives no such factor: no page says so. The radial part of Blast never touches the host.
+TV-03-49.
 
 ### 9.4 Status damage, status-damage vulnerability and M_dot
 
@@ -969,7 +1020,8 @@ bonuses counted once, is contradicted by the page's number and is not offered (o
   M_tick(τ) = (1 + 1.5·n_aura)  if Mecha Empowered is active and the target is marked at τ, else 1
             × 1.25              if Vauban's passive is active and the target is incapacitated at τ, else 1
             × 1.5               if p comes from Dual Coda Torxica and the target carries its spore debuff at τ, else 1
-            × HS_p              (§9.3; 1 except for Electricity and Gas ticks after a headshot)
+            × HS_p · SP_p       (§9.3; 1 except for Electricity and Gas ticks after a headshot or a hit on a Sonar spot)
+            × BS_p              (1 except for the procs of a weapon with Meticulous Aim)
   ```
 
   Dual Coda Torxica: enemies hit by its spores take "50% Damage Vulnerability" for 20 s, which "only applies to damage
@@ -979,8 +1031,23 @@ bonuses counted once, is contradicted by the page's number and is not offered (o
   with factor 1.5 and not a vulnerability V, and a tick of that weapon's own procs carries 1.5² = 2.25 (TV-03-48; the
   condition is `04`'s, class (c)).
 
-  The two factors that depend on the proc (Torxica, HS_p) are taken per proc, M_tick,p(τ). They are the same for all
-  procs of a group in the usual case, because a group has one source; E-3.5 says what to do when they differ.
+  Meticulous Aim (Vulkar, Vulkar Wraith): "The -45% bodyshot damage is always applied twice to Slash, Heat, Toxin, and
+  Blast, but will not apply to Electricity or Gas if they are from a headshot" (`W:Meticulous_Aim` §Notes, rev
+  2803276). The first time is in Part, and so in the seed, of every hit that is no headshot (`02` E-2.10). The second
+  time is
+
+  ```text
+  BS_p = 1 − ΣBP     s ∈ {SLA, HEA, TOX, BLA}, whatever part the hit struck;
+                     s ∈ {ELE, GAS} when the inducing instance was no headshot (hs_i = 0)
+       = 1           otherwise
+  ```
+
+  So after a bodyshot every proc carries 0.55² = 0.3025. After a headshot the seed has no penalty, and a Slash, Heat,
+  Toxin or Blast proc is read as taking 0.55 once (UNVERIFIED; "always applied twice", taken literally, would be
+  0.3025 there too). TV-03-52, EC-03-86.
+
+  The factors that depend on the proc (Torxica, HS_p, SP_p, BS_p) are taken per proc, M_tick,p(τ). They are the same
+  for all procs of a group in the usual case, because a group has one source; E-3.5 says what to do when they differ.
 
   The first dip of each condition is part of G of the inducing hit and so is in the seed (§9.2). Model: each "damage
   calculation" tests the condition once, the hit that creates the proc (seed) and each tick (M_tick). It reproduces
@@ -1000,7 +1067,7 @@ bonuses counted once, is contradicted by the page's number and is not offered (o
   hit of p lands on overguard; in a Heat group whose procs have different M_OG, each proc's own value enters the mean of
   E-3.5. Source: `W:Secondary_Fortifier` §Notes (rev 2825208; "DoTs will also steal Overguard"; "Extra damage to
   Overguard is not inheritable and is dynamically applied", read as: applied at damage time, never passed on by Heat
-  inherit). That status instances get M_OG at all is a Decision (UNVERIFIED, OQ-327); overview E-13 now applies
+  inherit). So status instances get M_OG (OQ-327, closed); overview E-13 applies
   M_OG,p on overguard to every type, Slash ticks included ("OG: × Mag · V_OG · M_OG,p · R_OG").
 - The Magnetic break proc takes neither V_sd nor M_tick (Decision, UNVERIFIED, OQ-308); it never lands on overguard.
 
@@ -1134,12 +1201,14 @@ hit's own faction, and the R_p of E-3.4 with E^dot_s = `elem_dot_sum[s]`. Its ti
 and no floor of 1 (E-3.5). Faction thus enters three times.
 
 Primary Debilitate's proc comes from a 0-damage extra hit (`04` §6.5), so `S = XH` would be 0, and no page gives its
-seed; its faction count is three, as overview D-073 now states (`W:Primary_Debilitate` §Notes line 31: "Faction Damage
-Bonuses ... multiply the Damage over Time effect of Heat, Electricity, and Toxin status three separate times";
-`W:Extra_Hit` lines 138-139). Decision (UNVERIFIED, OQ-313): the proc is seeded like an ordinary proc of its type from
-the inducing instance i with one more faction factor, `S_p = S_i·(1 + F_i)` with S_i the E-3.4 seed of i (c_k,i,
-Part_dot,i and the status damage of its own type s included), R_p per E-3.4 for s, and no "+1". No game source gives
-this seed: only the inspiration has the same structure (`JS L11432-11459`), which proves nothing. TV-03-40.
+seed; its faction count is three, as overview D-073 states (`W:Primary_Debilitate` §Notes, rev 2832163: "Faction
+Damage Bonuses ... multiply the Damage over Time effect of Slash, Heat, Electricity, and Toxin status three separate
+times"; `W:Extra_Hit` §Weapon Effects, rev 2819537, still without Slash). The Slash comes from Rend: Bind and Rend
+trigger the arcane as the six combined elements do, Marrow does not (`02` E-2.17b). Decision (UNVERIFIED, OQ-313): the
+proc is seeded like an ordinary proc of its type from the inducing instance i with one more faction factor, `S_p =
+S_i·(1 + F_i)` with S_i the E-3.4 seed of i (c_k,i, Part_dot,i and the status damage of its own type s included), R_p
+per E-3.4 for s, and no "+1". No game source gives this seed: only the inspiration has the same structure (`JS
+L11432-11459`), which proves nothing. TV-03-40.
 
 ---
 
@@ -1170,7 +1239,8 @@ Heat procs like any other: they join or ignite the episode, with the seed `S = X
 tick-level factors follow the inherit rule of §10.3, which overrides E-14's own tick-level elemental factor `(1 +
 E^dot_all,HEA)` and its tick-level faction factor `(1 + F)` with the episode's first source's values; when such a proc
 is the first source (p₁), its own E-14 values are the inherited ones. "ALL sources of Heat status can benefit from Heat
-inherit" (`W:Damage/Heat_Damage` §Heat Inherit, rev 2839195). Which rule wins is a Decision (UNVERIFIED, OQ-332). The
+inherit, even sources like Warframe abilities or Companion precepts" (`W:Damage/Heat_Damage` §Heat Inherit, rev 2839195;
+OQ-332, closed). The
 extra-hit proc's "+1" follows the group rule of E-3.5 (the pool has one accumulator, from its oldest proc, and none
 while that proc is an extra-hit proc).
 
@@ -1178,7 +1248,8 @@ while that proc is an extra-hit proc).
 
 The pool holds at most cap_HEA procs (4 on status-capped enemies, ∞ otherwise); the oldest leaves the pool when a new
 proc would exceed it, and its contribution stops from the next pulse. The episode's t_exp still follows the join rule.
-UNVERIFIED (CD-07 extended to Heat's pool; OQ-008, OQ-304).
+Source: "limit every status effect to 4 stacks" (`W:Status_Effect` §General, rev 2839202; OQ-008 and OQ-304, closed).
+That the oldest proc is the one that leaves follows CD-07.
 
 ### 10.3 Heat inherit
 
@@ -1258,7 +1329,8 @@ Heat, Cold, Valence Formation or Thermal Transfer scaling; crit, weak points and
 `W:Damage/Calculation` §Damage Over Time (rev 2839192): bosses cap at 4; a stack "stores the inducing hit's damage H
 (already including Status Damage bonuses)"; "A stack expiring on its own deals max(1, 0.3 × H)"; the radial deals
 "3 × (Σ H_i) to other enemies within 5 m (ignoring the primary target)"; there is no "+1". The page's "inducing hit's
-damage H" is read as the Blast page's modded-base product (UNVERIFIED, OQ-306).
+damage H" is the Blast page's modded-base product: its worked example takes a gun with +210 % elements and detonates for
+"0.3 × 100 × (1 + 0.55)^2" (`W:Damage/Blast_Damage` §Notes; OQ-306, closed).
 
 **Host damage at detonation (D-306, settled).** The host takes `max(1, 0.3·H)` per cleared stack. Both pages say so:
 "When triggered at the stack cap on a living target, each cleared stack also deals its individual expiry damage
@@ -1283,16 +1355,16 @@ The cloud's radius (3 m, +0.3 m per stack, "6 m at 10 stacks"; the literal arith
 its damage to other enemies, and its persistence after the host dies are multi-target behaviour (not evaluated). The
 cloud has its own 1× headshot multiplier: after a headshot, the host's tick uses the inherited Part_dot in the seed and
 takes the headshot bonuses a second time, `HS_p = 1 + ΣHS` (§9.3): +30 % from Primary Deadhead gives 1.3² = 1.69. A
-Sonar spot counts once (OQ-312, still open). Sources: `W:Damage/Gas_Damage` §General (rev 2827726; U27.3 for
+Sonar spot counts twice as well (SP_p, §9.3). Sources: `W:Damage/Gas_Damage` §General (rev 2827726; U27.3 for
 persistence), `W:Primary_Deadhead` §Tips (rev 2812724).
 
 **Electricity.** Each proc is an instance with its own timer and N_ELE ticks at t_p + 0 .. N − 1; unlimited (4 on
 status-capped enemies); ticks share a pulse (§9.5); E^dot_ELE includes Electricity mods combined into a secondary
 element; the 3 m chain to other enemies is multi-target only; the 3 s stun is crowd control (not SD-scaled; bosses
-immune); the chain's own headshot is handled as for Gas: headshot bonuses count twice (HS_p, §9.3). Tick 0 lands in P4c
-and therefore sees a Viral proc of the same shot (`W:Damage/Viral_Damage` §General, rev 2821923). Both statuses have N =
-ceil(6·(1 + SD_p) − ε) ticks (E-3.1). Sources: `W:Damage/Electricity_Damage` §General (rev 2832151);
-`W:Primary_Deadhead` §Tips (rev 2812724).
+immune); the chain's own headshot is handled as for Gas: headshot bonuses and a Sonar spot count twice (HS_p, SP_p,
+§9.3). Tick 0 lands in P4c and therefore sees a Viral proc of the same shot (`W:Damage/Viral_Damage` §General, rev
+2821923). Both statuses have N = ceil(6·(1 + SD_p) − ε) ticks (E-3.1). Sources: `W:Damage/Electricity_Damage` §General
+(rev 2832151); `W:Primary_Deadhead` §Tips (rev 2812724).
 
 ---
 
@@ -1419,7 +1491,7 @@ document.
 | EC-03-13 | Cold's crit-damage bonus is absolute, before tiers, not on AoE; +1.0 while Frozen; capped at 4 stacks (+0.25) on bosses and overguarded enemies (overguard: per view, §6.1) | Cold page lines 18-27 | §8.6, §6.1 |
 | EC-03-14 | Frozen: 3 s × (1 + SD); no further Cold stacks or refresh (Primary Frostbite cannot extend it); 3 stacks remain after thaw; no shield recharge | Cold page lines 23-25 | §8.6 |
 | EC-03-15 | Demolishers do not freeze at 10 Cold stacks (90 % slow) | `F:enemy` §9.2 (Demolisher page) | §8.6 (`no_freeze`, `05`; value UNVERIFIED) |
-| EC-03-16 | Puncture's crit chance is flat, after mods, not on AoE or abilities; VIPs with overguard cap at 3 stacks | Puncture page; U36 | §8.3, §6.1 |
+| EC-03-16 | Puncture's crit chance is flat, after mods, not on AoE or abilities; no special cap for VIPs, with or without overguard (UNVERIFIED with overguard) | `W:Damage/Puncture_Damage` §General (rev 2839201) | §8.3, §6.1 |
 | EC-03-17 | Evensong applies 7 Puncture stacks per hit (beyond 5, +35 % crit chance); 5 on enemies capped at 4 and on overguarded enemies; Piercing Caliber adds nothing to either number on its explosion | `W:Evensong` §Characteristics, §Notes (rev 2835001) | §6.1; D-305 |
 | EC-03-18 | Magnetic multiplies damage to overguard as well as shields; Viral to health only (armored health included; on overguard it was a bug fixed in U31.6) | Magnetic, Viral, Overguard pages | §8.1 |
 | EC-03-19 | Viral and Magnetic multipliers return to 1 when the last stack expires | Viral page | §8.1 (D-029) |
@@ -1432,7 +1504,7 @@ document.
 | EC-03-26 | SD adds DoT ticks: Slash, Toxin and Heat rounded down (Lasting Sting rank 9 = rank 10), Electricity and Gas rounded up (UNVERIFIED) | `W:Lasting_Sting` §Notes (rev 2621086); `W:Damage_over_Time` §Calculating Damage Over Time (rev 2839193) | E-3.1, §7.3 |
 | EC-03-27 | SD extends debuffs, Frozen and the Cold stacks after it, the Blast fuse, the Heat strip ramp and ramp-down, the Magnetic break DoT; not crowd control (stagger, panic, stun, Lifted) | `W:Status_Effect` lines 292-354; Lasting Sting; Lifted | §5 |
 | EC-03-28 | More elemental damage does not lengthen procs | `W:Status_Effect` line 231 | §5 |
-| EC-03-29 | Sonar spots boost the DoT of a proc from a hit on the spot (U44 rework; the DoT and Slash pages keep the older "initial hit only" text); Detect Vulnerability by analogy; the AoE parts of Electricity, Gas and Blast double-dip Sonar on other enemies (multi-target, not evaluated) | `W:Sonar` lines 25-26 (D-095); DoT page line 171; Slash page line 60; `W:Detect_Vulnerability` lines 50-52 | §9.1, §9.2; OQ-312 |
+| EC-03-29 | Sonar spots boost the DoT of a proc from a hit on the spot (U44 rework; the DoT and Slash pages keep the older "initial hit only" text); Electricity and Gas ticks take the spot a second time. A Detect Vulnerability spot does not reach the DoT (flagged) | `W:Sonar`, introduction (rev 2822948; D-095); `W:Damage_over_Time` §DoT Damage Scaling (rev 2839193); `W:Damage/Slash_Damage` §Increasing Slash Proc Damage (rev 2838019) | §9.1, §9.2, §9.3 (SP_p); OQ-312; TV-03-49, TV-03-50 |
 | EC-03-30 | Body-part and headshot multipliers of the inducing hit carry into the DoT; Electricity and Gas ticks land headshots of their own at 1×, so headshot bonuses count twice on them | `W:Damage_over_Time` §DoT Damage Scaling (rev 2839193); `W:Damage/Electricity_Damage` §General (rev 2832151); `W:Primary_Deadhead` §Tips (rev 2812724) | §9.1, §9.3 (HS_p), §12 |
 | EC-03-31 | Beams: merged multishot beams sum damage and status chance on one tick, so DoT scales twice with multishot; forced procs once per tick | `W:Multishot` §Continuous Weapons | §9.1 (b); merging `02` |
 | EC-03-32 | Stealth damage bonus, melee combo and sniper combo multipliers carry into the DoT | DoT page lines 177-180 | §9.2 |
@@ -1443,7 +1515,7 @@ document.
 | EC-03-37 | Two innate primaries on Kuva/Tenet/Coda weapons combine by HCET, which changes which procs exist | `F:status` §7 item 25 | out: `01` |
 | EC-03-38 | A ragdolled target turns an Impact roll into no proc (no renormalisation); immunity renormalises | Impact page; `W:Status_Effect` §Status Immunity Interactions | out: `02`; immunity at application §6.2 |
 | EC-03-39 | Enemy-inflicted Bleed is 10 %, not 35 % | Slash page §Enemy Behavior | not applicable (do not reuse the constant) |
-| EC-03-40 | Status-capped enemies: at most 4 stacks of any status (Acolytes 3 Impact; Liches Impact 6 in U27.3, now 5); the cap includes DoT instances | Bosses U27.3; Acolytes; CD-07 | §6.1; OQ-008 |
+| EC-03-40 | Status-capped enemies: at most 4 stacks of any status (Acolytes 3 Impact; Liches Impact 6 in U27.3, now 5); the cap includes DoT instances; Sisters of Parvos and Technocyte Coda belong to them | Bosses U27.3; Acolytes; `W:Status_Effect` §General (rev 2839202); `W:Sisters_of_Parvos/Gameplay` §Combat (rev 2803878); CD-07 | §6.1; OQ-008 |
 | EC-03-41 | Radiation capped at 4 on Liches, Acolytes, enemy Necramechs, Sisters, Hounds; overguarded enemies receive it but ignore it; Manics immune | Radiation page line 27 | §6.1, §8.5; Necramech immunity conflict `05` OQ-520 |
 | EC-03-42 | Corrosive: Emerald shard +2/+3 max stacks per shard, also on status-capped enemies, only for the holder's own Corrosion; 14 stacks strip all armor; Hydroid's passive first stack 50 % | Corrosive page; Archon_Shard lines 351-354; Emerald shard lines 40-43 | §6.1, §8.2; OQ-317; Hydroid `05` E-5.12 |
 | EC-03-43 | Gas cloud radius grows with stacks; host death keeps the cloud ticking on others | Gas page | §12 (multi-target) |
@@ -1459,8 +1531,8 @@ document.
 | EC-03-53 | Void: 3 s field, one instance; the separate `PT_VOID` status does not count | `W:Status_Effect` §General, §Independent from Damage (rev 2839202) | §8.8 |
 | EC-03-54 | Magnetic break: 3 % of max shield or overguard per stack (30 % at 10) over 6 s; base-damage mods no effect; Electricity mods combined or not apply | Magnetic page | §13 |
 | EC-03-55 | Nightwatch Napalm Heat procs last only 3 s base (68 % fixed chance per blaze tick); the blaze is not a status DoT | `W:Nightwatch_Napalm` §Notes | §5 (D0 override); blaze `06` (D-074) |
-| EC-03-56 | Bubonico alternate-fire explosion "+9 s pre-mods" status duration | `W:Status_Effect` line 695 | not modelled (no data; OQ-318) |
-| EC-03-57 | Primary Debilitate's extra procs are separate instances: faction three times on their Heat, Electricity, Toxin DoTs | `W:Primary_Debilitate` §Notes line 31 | §9.8; D-073 (three times); seed OQ-313 |
+| EC-03-56 | The explosion of Bubonico's and Coda Bubonico's alternate fire adds 9 s to the base duration of its statuses, before SD | `W:Bubonico` §Notes (rev 2830444); `W:Coda_Bubonico` §Notes (rev 2822434) | E-3.1 (d_flat); TV-03-51 |
+| EC-03-57 | Primary Debilitate's extra procs are separate instances: faction three times on their Slash (from Rend), Heat, Electricity and Toxin DoTs | `W:Primary_Debilitate` §Notes (rev 2832163) | §9.8; D-073 (three times); seed OQ-313 |
 | EC-03-58 | Hunter Munitions and Internal Bleeding Slash procs are normal Slash procs: stacks, n, and E-13 with the hit's crit and headshot | `W:Hunter_Munitions` §Notes | §9; rolls `02`; D-070 |
 | EC-03-59 | Melee Afflictions adds stacks of every existing status with averaged proc damage | `W:Melee_Afflictions` §Damage Calculation | out: `04` (trigger and averaged seed); new stacks follow §6 |
 | EC-03-60 | Secondary Cryogenic adds Cold stacks (SD of the secondary applies); Archon Vitality and Continuity add Heat or Corrosive procs from abilities | arcane and mod pages | out: `04`, `02`; stacks follow §6 |
@@ -1486,6 +1558,8 @@ document.
 | EC-03-82 | Sangodae's extra hit lands after its parent's procs, so it sees the parent's Viral; every other extra hit does not (UNVERIFIED) | `W:Narin/Abilities/Passive` (rev 2821345) | §7.1 P4a; T-44 `extra_hit_order` |
 | EC-03-83 | Dual Coda Torxica's spores: ×1.5 on this weapon's damage and a second ×1.5 on its status damage | `W:Dual_Coda_Torxica` §Notes (rev 2810304) | §9.4 (M_tick) |
 | EC-03-84 | Heat armor strip: while the target burns the armor falls in 2 s, after Heat ends it returns in 6 s, not in 2 s | `W:Damage/Heat_Damage` §Armor Stripping (rev 2839195) | §10.4 (D-307) |
+| EC-03-85 | The Void status of Point Attraction lasts 0.5 / 1 / 1.5 / 2 s by rank, whatever the status duration; it counts in n for that time | `W:Point_Attraction` §Stats, §Notes (rev 2838230) | E-3.1, §8.8 |
+| EC-03-86 | Meticulous Aim lowers the procs of its weapon twice: 0.55² after a bodyshot; after a headshot once on Slash, Heat, Toxin and Blast (UNVERIFIED) and not at all on Electricity and Gas | `W:Meticulous_Aim` §Notes (rev 2803276) | §9.4 (BS_p); TV-03-52 |
 
 ---
 
@@ -1518,9 +1592,9 @@ a setting of overview §6 that changes the behaviour, "—" means that none does
 | D-054 | Magnetic break proc | not modelled | forced Electricity proc on SH/OG break, 3 % of the maximum per stack over 6 s, and nothing else (§13; `W:Damage/Magnetic_Damage` §General, rev 2839198) | E-3.10 in layered passes; no extra immediate packet (IGT-39) | — |
 | D-069 | Per-status status damage | Emerald Toxin etc. added to the product `zb`, outside its other factors (`JS L11003`, `L11084`) | additive with Elementalist in one bucket | `(1 + A_sd + A_sd,s)` in the seed (E-3.4) | — |
 | D-070 | Hunter Munitions proc | DoT credited, never in the timeline (`JS L10761-10766`) | a Slash status | counts for stacks and n | — |
-| D-073 | Primary Debilitate faction | faction a third time on its procs (`JS L11459`) | three times (`W:Primary_Debilitate` §Notes line 31; `W:Extra_Hit` lines 138-139) | three times, as overview D-073 now states; seed `S_i·(1 + F_i)`, no "+1" (§9.8; seed UNVERIFIED, OQ-313) | — |
+| D-073 | Primary Debilitate faction | faction a third time on its procs (`JS L11459`) | three times, on Slash, Heat, Electricity and Toxin (`W:Primary_Debilitate` §Notes, rev 2832163; `W:Extra_Hit` §Weapon Effects, rev 2819537, without Slash) | three times, as overview D-073 now states; seed `S_i·(1 + F_i)`, no "+1" (§9.8; seed UNVERIFIED, OQ-313) | — |
 | D-074 | Nightwatch Napalm | DoT base 75 overwritten by 150, progenitor scaling, credited at hit, halves armor (`JS L10409-10441`) | blaze 150 Heat per tick, 6 ticks from 0 s, no crit; its Heat procs last 3 s base (`W:Nightwatch_Napalm`) | Heat procs D0 = 3 s (EC-03-55); blaze per `06` | — |
-| D-095 | Sonar on DoT | no Sonar input (no Sonar code in the bundle) | Sonar spots carry into the DoT since the U44 rework (`W:Sonar` lines 25-26, revision 2813083); the DoT and Slash pages keep the older "initial hit only" text | `Part_dot = Part` (E-3.4); Detect Vulnerability by analogy, UNVERIFIED (OQ-312) | — |
+| D-095 | Sonar and Detect Vulnerability on DoT | no Sonar input (no Sonar code in the bundle) | Sonar spots carry into the DoT since the U44 rework (`W:Sonar` lines 25-26, revision 2813083); the DoT and Slash pages keep the older "initial hit only" text | `Part_dot` = Part without the factor of a Detect Vulnerability spot (E-3.4); the Sonar factor a second time on Electricity and Gas ticks (SP_p, §9.3). Flagged (OQ-312) | — |
 | D-301 | Gas elemental bonus | Leaded Gas stored as `addGas 3` plus `status_damage_gas 3`, added to the status-damage sum: tick × `(1 + A_sd + 3)` (`JS L1824-1830`, `L10462`) | Gas Damage Bonus is its own factor: `0.5 × MB × (1 + 3) × (1 + F) × (1 + A_sd)` (`W:Damage/Gas_Damage` example 2) | E^dot_GAS (§9.3) | — |
 | D-302 | Microwave duration | 1 s (`JS L5578`) | infinite (`W:Microwave`) | ∞ (§8.7) | — |
 | D-303 | Finisher mods on Slash ticks | attacks flagged `enableFinisherModsWithSlash` multiply Slash ticks by `1 + finisherDmg` (`JS L10471-10473`) | finisher mods do not affect Cinematic Slash ticks (`W:Damage/Slash_Damage`) | never | — |
@@ -1541,48 +1615,49 @@ OQ-006 (Heat faction on later procs: §10.3), OQ-007 (Blast elemental scaling: n
 §6), OQ-017 (Cold and Puncture into DoT: yes, through c_k), OQ-023 (what "source" means in a tick group, and the place
 of V_sd: §9.5), OQ-028 (sibling pellets and debuffs: no, §7.1), OQ-031 (Puncture cap of 5 on 4-capped enemies: §6.1).
 Closed there: OQ-025 (headshot bonuses count twice on Electricity and Gas: §9.3). The rows below that cite a patch
-number or an old revision were read again against Hotfix 45.0.5.1; Update 45 changes none of the open points.
+number or an old revision were read again against Hotfix 45.0.5.1; Update 45 changes none of the open points. OQ-006,
+OQ-007, OQ-008 and OQ-017 are closed there since 2026-12-30, each with the answer given here.
 
 | ID | Question | Current decision | Evidence that would settle it |
 |---|---|---|---|
-| OQ-301 | (Settled: crit multiplier, status damage, the floor of 1 and one "+1" per group; `W:Damage/Calculation` §Damage Over Time, rev 2839192.) Remaining: (1) is the body-part factor also inside the seed (by analogy with crit; no page has a headshot example with the "+1")? (2) when the members of a group differ in R_p, which multiplier does the accumulator take? Groups are formed per source, so this concerns only conditions that change between the shots of one source, and V_sd in the Heat pool | (1) yes; (2) the oldest proc's, each seed its own (E-3.5) | (1) a low-damage Slash proc from a non-crit headshot (seed 40, Part 3): 42.35 per tick (Part in the seed) vs 43.05 (outside); (2) two Heat procs in one pool, the second applied after a Burning Hate hit, read the merged number |
-| OQ-302 | Heat pulse grid: anchored to the first ignition, or restarted by refreshes? Does a joining proc contribute to a pulse less than 1 s after it? | grid anchored at ignition; joins from the next pulse | Heat proc at t = 0 and a second at t = 0.5 with distinct seeds; read the damage numbers' times and values |
-| OQ-303 | Heat strip: does re-ignition during the ramp-down continue from the current step? Which SD sets the step interval when sources differ? | continue from the current step; SD of the longest-duration proc | armor readout (enemy info) of a level-locked Simulacrum target, re-igniting 3 s after a Heat episode ends; mixed-SD sources |
-| OQ-304 | Does the 4-stack cap of status-capped enemies limit Heat's pool? | yes, oldest leaves | Heat tick values on an Acolyte after 1 to 8 Heat procs within 6 s |
-| OQ-305 | Frozen (E-3.11). (Settled by `W:Status_Effect` §General, rev 2839202: a Frozen enemy has 10 stacks, and the 3 stacks after the thaw have "a full 6 second duration".) Remaining: what `cold_cd` applies at 10 stacks on enemies that cannot freeze? | 0.50 | crit numbers on a Demolisher with 10 Cold stacks |
-| OQ-306 | Blast. ((1) host damage at detonation, (3) one instance per stack and (4) the floor of 1, also at detonation, are settled: §11, D-306.) Remaining: (2) is H the modded-base product of the Blast page or the whole hit damage? | (2) modded-base product | Blast proc numbers from a weapon with large elemental mods (H differs strongly) |
-| OQ-307 | Electricity and Gas tick count at fractional SD (`ceil(6(1+SD))` or `floor(6(1+SD))`, §7.3) and at negative SD (2016 table: Tesla Chain still occurs) | ceil (ruling R-H (a), flagged; floor is the alternative of T-44 `tick_count`); nullified at SD ≤ −1 | IGT-34: count Electricity and Gas ticks with +45 % SD (9 or 8), Slash for control (8); and with a −100 % SD riven |
-| OQ-308 | Magnetic break proc: equal split into ticks? total factor `N/6` or exactly `1 + SD`? crit? "+1"? V_sd and M_tick? which stack's source? n before or after the breaking hit's own Magnetic proc? When a P2 tick, a Heat pulse or a Blast hit breaks the layer, when is the proc applied and when does its first tick land? Can a break proc's ticks trigger a second break proc (OG break, then shield break)? | equal split; N/6; no crit; no +1; neither; newest stack's source; before; right after the breaking group, first tick at once; yes | break a 1000-shield Corpus unit with 10 Magnetic stacks and known Electricity and status-damage mods; read the six tick numbers; break a shield with a Slash tick and read the first Electricity number's time; break an Eximus's overguard with a break proc pending against a shielded target |
-| OQ-309 | Knockdown duration; Lifted `M(c)` (`W:Lifted` line 6) or `1 + M(c)` (`W:Melee` line 690 and the 4× / 5 s caption at line 684); M(c) taken before or after the hit's combo consumption; do DoT ticks and Blast hits end Lifted ("any non-melee attack" does); do Knockdown and Lifted count for CO on overguarded enemies? | 3 s; M(c) before consumption; no; yes | CO damage numbers immediately and 2, 3, 4 s after a forced Knockdown or Lifted; Lifted duration after a heavy slam at a known combo tier; a Slash tick on a Lifted target; the same on an Eximus with overguard |
-| OQ-310 | Does Stun count for CO (Status_Effect page) or not (CO Mechanic page)? Do weapon and stance data use "Stagger" for Impact procs? Evidence for: `W:Damage/Impact_Damage` line 22 ("The status effect of Impact damage is Stagger") and the status-duration table row "Stagger, 6 seconds" (`W:Status_Effect` line 303). Evidence against: weapon data name Impact procs "Impact" (about 350 entries) against 7 "Stagger", and one attack lists `{ "Impact", "Stagger" }` together; stance data use "Knockback" (239) for Impact and "Stagger" (48) separately | no; no ("Stagger" is CC only) | CO damage numbers after a forced Stun; Impact-icon presence and a CO count after a weapon attack whose data lists only "Stagger" (Strun Wraith or Vectis Prime normal attack, Opticor Vandal alt-fire; `Weapons_data_primary.lua` lines 11866, 13962, 8546) and after a "Stagger" stance hit |
-| OQ-311 | Void: SD scaling, and whether a new proc restarts the timer (settled: one instance, `W:Status_Effect` §General, rev 2839202). Tau: SD scaling, and whether a Tau weapon's own stacks raise its own status chance. For self-application: "The victim receives 10% increased Status Chance per stack" (`W:Status_Effect` §General, rev 2839202) and the in-game text "all subsequent attacks" (`W:Damage/Tau_Damage`, opening quote, rev 2838910); against: "from all other status sources" (`W:Damage/Tau_Damage` §Status Effects, rev 2838910) | Void SD scales, a new proc restarts the timer; Tau SD scales and self-applies (`tau_self` = `on`, BP-26) | IGT-06: procs per hit of a weapon with only a Tau source and 100 % status chance, over ten hits; status-icon timers with a Lasting Sting family mod |
-| OQ-312 | (Sonar settled 2026-11-24: overview D-095 adopts `W:Sonar` (introduction, rev 2822948), DoTs inherit Sonar spots.) Remaining: do Detect Vulnerability spots carry into the DoT too (by analogy: its spots became weak points "so it matches Banshee's updated Sonar", `W:Detect_Vulnerability` §Patch History, rev 2824190)? Does the host's own Electricity or Gas tick take a second Sonar dip (`W:Sonar`, introduction, describes the double dip for AoE DoTs on hit body parts)? | yes; no (the host tick takes ΣHS a second time, §9.3, but not Sonar) | Slash tick numbers from a hit on a Helios-marked weak point vs the same part unmarked; Electricity tick numbers on the host after a hit on a Sonar spot |
-| OQ-313 | (Faction count settled 2026-11-24: overview D-073 says three times.) Remaining: what seeds a Primary Debilitate proc, whose extra hit deals 0 damage? | `S_p = S_i·(1 + F_i)` from the inducing instance, R_p of its own type, no "+1" (§9.8) | Toxin tick of a Debilitate-added proc vs an ordinary Toxin proc of the same hit, with and without Primed Bane (ratio `(1 + F)` expected; TV-03-40) |
-| OQ-314 | Puncture cap on non-VIP overguarded enemies (Evensong page implies 4); of a VIP with overguard when the weapon has a cap mod; Kuva Lich Impact cap after U33.6 | 5, 6 with a cap mod; 3 + 1 = 4; 5 | Puncture stack count on an Eximus with overguard after many procs; Impact stacks on a Lich |
-| OQ-315 | (Settled 2026-11-24: overview §6.3 added `heatInheritFaction`, F_inh, default 0.) T-26 `heatInherit`: should it carry the external source's faction bonus? | F_tick,p = F_inh with T-26 set (§10.3) | none needed (UI semantics); the game rule is sourced (`W:Damage/Heat_Damage` §Heat Inherit, rev 2839195) |
-| OQ-316 | Which non-mod elemental sources scale their element's DoT: Violet shard Electricity, riven or spliced Gas, custom `heatAdd`, Fireball Frenzy, Conductive Sphere field Electricity? | all yes except buffing-field elements | Electricity tick with and without a Violet shard; Gas tick with a spliced-Gas riven |
-| OQ-317 | Do several Emerald shards add their Corrosive cap bonuses (14-stack text) and do they raise a status-capped enemy's cap of 4 to 6 or 7 per shard? | additive; yes | count Corrosive stacks with two Emerald shards; on an Archon |
-| OQ-318 | Bubonico alternate-fire "+9 s pre-mods" status duration: what is it added to? | not modelled | Bubonico alt-fire proc durations in game |
-| OQ-319 | Vauban passive and Mecha Empowered on status damage: does each damage calculation (the proc-creating hit and each tick) test the condition, so that a proc applied while incapacitated keeps the seed's ×1.25 after incapacitation ends (this model), or is the whole bonus lost then (the alternative reading of `W:Vauban/Abilities/Passive` line 17)? Same for the Mecha mark. `04` owns the "marked" and "incapacitated" predicates and is notified here (`F:buffs` §1.19 dropped the "lost" sentence) | per-calculation: seed dip from the hit, tick dip M_tick at each tick | Slash ticks on a Vauban-stunned enemy before, during and after the stun, for procs applied before and during it (ratios 1, 1.25, 1.5625); the same with a Mecha mark that expires |
-| OQ-320 | Do Sisters of Parvos and Technocyte Coda have a global cap of 4 for every status (no cached page says so; the U27.3 note covers Kuva Liches only)? | yes (as `05` data) | Slash and Viral stack counts on a Sister and on a Technocyte Coda after many procs |
-| OQ-321 | (Modelling settled 2026-11-24: overview §4.1 adopted the per-view split.) Overguard-dependent caps (Cold 4, no Frozen, VIP Puncture 3) and the overguard ragdoll immunity in the non-depleting views and EV | `overguard` view `og_present = true` (spawn state), `health`, `armor`, `shield` views `false`, each view its own timeline in MC and EV; live OG in the layered pass (E-3.2) | the game rule itself is sourced (Cold 4 while overguard is present, `W:Damage/Cold_Damage` line 27, U36); `05` OQ-529's test (Cold stack count on an Eximus before and after its overguard breaks) confirms the layered rule |
-| OQ-322 | (Symbol settled 2026-11-24: overview §2.4 and E-15 now write `heat_strip(k_h)`.) Heat strip after the episode: the strip persists through the 6 s ramp-down with no Heat live (`W:Damage/Heat_Damage` line 98); `05` E-5.10 is 0 only for Heat-immune targets or k_h = 0, as §8 requires | no presence gate (§8, E-3.8) | armor readout of a Simulacrum target during the 6 s after a Heat proc ends |
-| OQ-323 | (Settled 2026-11-24: overview §2.4, §3.1a and CD-06 carry `status_dur_type[s]`.) Per-type status duration: Ash's passive (+50 % Slash duration, additive with SD) needs a per-type bucket, with `D_s = D0_s·(1 + SD + SD_s)` and `N_s = floor(6(1 + SD + SD_s) + ε)` | SD_s defined here (§5) | Slash tick count with Ash at SD 0 (9 expected) |
-| OQ-324 | Status-damage vulnerability V_sd: are Burning Hate, Pageflight and the custom `vuln_status_damage` one additive group (Burning Hate and Pageflight are, per `W:Burning_Hate` §Notes, rev 2774281; the custom stat is a user input and joins them by definition)? Does V_sd apply to the Magnetic break proc? Overview §6.3 and `04` §10 put the custom stat in V_sd. | one additive group, snapshotted at creation; not on the break proc | Slash tick with Burning Hate and Pageflight together vs each alone |
-| OQ-325 | Harmony DoT detonation (E-3.14): one damage instance per tick group or one per status or one in total? "+1" once per remaining tick or once per instance? Remaining Heat pulses valued with the current pool? Do the heavy's own ELE and GAS tick 0 land before the detonation? Are Magnetic-break instances detonated? | per group; per remaining pulse; current pool; yes; yes | Harmony heavy on a target with one Slash and one Heat proc at known values: count and read the detonation numbers |
-| OQ-326 | Ragdoll state (§8.10): duration, and whether it removes Impact stacks or Knockdown (ownership settled 2026-11-24: overview §7.1 and §7.2 make `03` the owner, `07` OQ-734) | 3 s; no | time from a Ragdoll stance hit to the end of the ragdoll; Impact procs on the target during that time |
-| OQ-327 | Does M_OG (Secondary Fortifier) multiply DoT ticks and Blast hits that land on overguard? (Overview E-13 now applies M_OG,p on every type, Slash included, as `05` E-5.17 does; only the game question remains.) | yes, the proc's own M_OG,p, not inherited by Heat procs | Slash tick numbers on an Eximus's overguard with and without Secondary Fortifier on the secondary that applied the proc |
-| OQ-328 | Tick groups. (Settled: Electricity and Gas tick on a shared pulse, Slash and Toxin in 10 timing slots, each group per source; `W:Damage/Calculation` §Damage Over Time, rev 2839192.) Remaining: does joining a pulse or a slot move a proc's tick times? What is a "source" (overview OQ-023)? Does a Magnetic-break instance share the group of the weapon's own Electricity procs? | times stay those of E-3.6, the group's value is split over them (E-3.15); the source attack; no | IGT-35: the Slash procs of one shot, one number or several; two Electricity procs of one weapon 0.5 s apart: one number per second or two (IGT-38); a break proc on a target with live Electricity procs |
-| OQ-329 | Do procs discarded for immunity or nullified by SD ≤ −1 fire on-proc triggers (status-triggered arcanes and mods)? | no (not delivered, §6.4) | Primary Blight stacks from Toxin procs with a −100 % SD riven |
-| OQ-330 | Do range falloff Φ(d) and bow charge scaling (G_F members) carry into DoT seeds? | yes, through Y | Slash tick from a shot inside vs beyond the falloff range; from a partially charged bow shot |
-| OQ-331 | Does Gas replacement at the cap cancel the replaced cloud's pending ticks? Does a cap that drops (overguard returning), or a proc of an attack with a lower cap (§6.2), remove existing stacks? | yes; no, it replaces one | Gas tick numbers after an 11th proc within 6 s (TV-03-22: 62 vs 66 ticks) |
-| OQ-332 | Heat procs from extra hits (E-14): does Heat inherit override E-14's tick-level elemental and faction factors when the proc joins an episode? | yes (inherit wins) | Demonium Heat ticks on a target first ignited by a weapon with Heat mods vs a fresh target |
-| OQ-333 | (Settled 2026-11-24: overview D-037 and T-16 adopted it.) Saryn's passive applies to every status of Saryn's weapons, not only to Toxic Lash procs | +0.25 SD on every proc of the build when Saryn is the frame; T-16 implies it (§5) | none needed (sourced by `W:Saryn/Abilities/Passive` line 1) |
-| OQ-334 | Event order of derived instances: radial child instances of the same shot after all its pellets, as instances of S (n_j, no sibling debuffs)? | yes | shotgun with an explosive child attack on a fresh target: CO numbers of the explosion vs the pellets |
-| OQ-335 | (Settled 2026-11-24: the overview adopted (1) to (5), and §3.8 step 6 now prints 343.787408, the k = 1 tick with c_k in the seed.) Overview edits proposed by this document: (1) `punc_cc(n)` range n ≤ 7 (Evensong), not n ≤ 5; (2) the Toggle column of D-028; (3) E-13's M_dot split into V_sd (snapshotted) and M_tick (tick time), and its Slash OG path (OQ-327); (4) `heat_strip(k_h)` (OQ-322); (5) `status_dur_type[s]` (OQ-323); (6) overview §3.8 step 6 prints 345.632502 for the k = 1 Slash tick, which matches neither the rounded CDM 4.4010749 (345.632503) nor the full-precision CDM (345.632491, TV-03-01) | adopted | none |
-| OQ-336 | External statuses (T-43, §6.3): with external Cold, does Frozen remove the external stacks and how many own stacks remain after thaw? With external Blast, do external stacks count toward the detonation threshold and stay afterwards? With external Heat, do own Heat procs stay in the pool for the whole window (the external source keeps refreshing it)? | Frozen removes own stacks only, `min(3, cap_COL − N_ext,COL)` own thaw stacks; external Blast counts and stays; own Heat procs stay until the window ends, k_h = 4 | model choices for a user input (overview T-43 calls its per-status rules Decisions); a game check needs a second player or an ability applying the status continuously: Heat tick values of one own proc 7 s after it was applied while a teammate keeps the target burning |
-| OQ-337 | Bind, Marrow and Rend: does a Bind stack last 7 s (its own page) or 8 s (`W:Status_Effect` table)? Do Marrow stacks have timers of their own, or does a new proc renew all? Does status duration scale Bind and Rend? Does a share that has become Bind or Rend give no Impact-triggered proc and no Bleed? | 7 s; own timers; yes; none | IGT-11 (status icon of a Bind proc); the same reading for two Marrow procs 3 s apart and for Rend with +100 % SD; Slash numbers of a Rend weapon without forced Slash |
-| OQ-338 | Evensong's direct hit with Piercing Caliber: 7 or 8 Puncture stacks (the page excludes the mod's bonus for the explosion only)? | 7 | Puncture icon after one direct hit with the mod (with IGT-31) |
+| OQ-301 | (Checked 2026-12-30: the members of a group are settled by "stacks from different sources form separate tick groups" (`W:Damage/Calculation` §Damage Over Time, rev 2839192), so only the Heat pool can mix. Part (1) is unanswerable from the pages. For a Slash proc from a head hit of a Lato (seed 40, Part 3) the tick moves by +1.7 % (43.05 against 42.35), less at higher seeds) (Settled: crit multiplier, status damage, the floor of 1 and one "+1" per group; `W:Damage/Calculation` §Damage Over Time, rev 2839192.) Remaining: (1) is the body-part factor also inside the seed (by analogy with crit; no page has a headshot example with the "+1")? (2) when the members of a group differ in R_p, which multiplier does the accumulator take? Groups are formed per source, so this concerns only conditions that change between the shots of one source, and V_sd in the Heat pool | (1) yes; (2) the oldest proc's, each seed its own (E-3.5) | (1) a low-damage Slash proc from a non-crit headshot (seed 40, Part 3): 42.35 per tick (Part in the seed) vs 43.05 (outside); (2) two Heat procs in one pool, the second applied after a Burning Hate hit, read the merged number |
+| OQ-302 | (Checked 2026-12-30: testable: on the list of HUMAN-1 (#108, no. 18), which SPEC-98a words. The page says only that a new proc is added "onto the existing Heat DoT, while also refreshing the duration" (`W:Damage/Heat_Damage` §Stack Combining and Status Duration, rev 2839195)) Heat pulse grid: anchored to the first ignition, or restarted by refreshes? Does a joining proc contribute to a pulse less than 1 s after it? | grid anchored at ignition; joins from the next pulse | Heat proc at t = 0 and a second at t = 0.5 with distinct seeds; read the damage numbers' times and values |
+| OQ-303 | (Checked 2026-12-30: testable, IGT-209. Steps and recovery are stated (`W:Damage/Heat_Damage` §Armor Stripping, rev 2839195), re-ignition during the recovery is not) Heat strip: does re-ignition during the ramp-down continue from the current step? Which SD sets the step interval when sources differ? | continue from the current step; SD of the longest-duration proc | IGT-209; mixed-SD sources: no test |
+| OQ-304 | (Closed 2026-12-30: answered, yes: "limit every status effect to 4 stacks" (`W:Status_Effect` §General, rev 2839202; overview OQ-008)) Does the 4-stack cap of status-capped enemies limit Heat's pool? | yes, oldest leaves | – |
+| OQ-305 | (Checked 2026-12-30: testable, IGT-208 (a): 250, 255 or 300 for a base of 100. The table of `W:Damage/Cold_Damage` (rev 2839197) stops at 9 stacks (+0.50) and then has "Freeze") Frozen (E-3.11). (Settled by `W:Status_Effect` §General, rev 2839202: a Frozen enemy has 10 stacks, and the 3 stacks after the thaw have "a full 6 second duration".) Remaining: what `cold_cd` applies at 10 stacks on enemies that cannot freeze? | 0.50 | IGT-208 (a) |
+| OQ-306 | (Closed 2026-12-30: answered, the modded base: a gun with +210 % elements detonates for "0.3 × 100 × (1 + 0.55)^2", because "Elemental Damage doesn't apply to Blast detonations" (`W:Damage/Blast_Damage` §Notes, rev 2827636)) Blast. ((1) host damage at detonation, (3) one instance per stack and (4) the floor of 1, also at detonation, are settled: §11, D-306.) Remaining: (2) is H the modded-base product of the Blast page or the whole hit damage? | (2) modded-base product | – |
+| OQ-307 | (Checked 2026-12-30: testable, IGT-34. The default follows the newer sentence of `W:Damage_over_Time` (rev 2839193; opened again, not reverted), against `W:Lasting_Sting` (rev 2621086) for Gas. The part on negative durations changes no result: the section behind it was removed from `W:Status_Effect` (§5.1)) Electricity and Gas tick count at fractional SD (`ceil(6(1+SD))` or `floor(6(1+SD))`, §7.3) and at negative SD (2016 table: Tesla Chain still occurs) | ceil (ruling R-H (a), flagged; floor is the alternative of T-44 `tick_count`); nullified at SD ≤ −1 | IGT-34: count Electricity and Gas ticks with +45 % SD (9 or 8), Slash for control (8); and with a −100 % SD riven |
+| OQ-308 | (Checked 2026-12-30: answered on `W:Damage/Magnetic_Damage` §General (rev 2839198): status damage and faction twice, Electricity mods count, base damage mods have "no effect", status duration is "a final multiplier to the total damage". The rest is unanswerable from the page. At +45 % status duration on a Battacor the total moves by −3.3 % if the factor is 1.45 instead of N/6 = 9/6; if the break proc could crit it would rise by 45 % on average) Magnetic break proc: equal split into ticks? total factor `N/6` or exactly `1 + SD`? crit? "+1"? V_sd and M_tick? which stack's source? n before or after the breaking hit's own Magnetic proc? When a P2 tick, a Heat pulse or a Blast hit breaks the layer, when is the proc applied and when does its first tick land? Can a break proc's ticks trigger a second break proc (OG break, then shield break)? | equal split; N/6; no crit; no +1; neither; newest stack's source; before; right after the breaking group, first tick at once; yes | break a 1000-shield Corpus unit with 10 Magnetic stacks and known Electricity and status-damage mods; read the six tick numbers; break a shield with a Slash tick and read the first Electricity number's time; break an Eximus's overguard with a break proc pending against a shielded target |
+| OQ-309 | (Checked 2026-12-30: testable, IGT-205 (b). For Lifted `W:Lifted` (rev 2826418) says "up to 12 seconds at 12x combo", `W:Melee` §Heavy Slams (rev 2839213) "increased by 1 additional second for each Combo Multiplier"; `W:Overguard` (rev 2826527) says that such enemies can receive status effects but ignore the crowd control, so both count there) Knockdown duration; Lifted `M(c)` (`W:Lifted` line 6) or `1 + M(c)` (`W:Melee` line 690 and the 4× / 5 s caption at line 684); M(c) taken before or after the hit's combo consumption; do DoT ticks and Blast hits end Lifted ("any non-melee attack" does); do Knockdown and Lifted count for CO on overguarded enemies? | 3 s; M(c) before consumption; no; yes | IGT-205 (b) |
+| OQ-310 | (Checked 2026-12-30: "Stagger" is answered: `W:Status_Effect` §Independent from Damage (rev 2839202) has it as `PT_STAGGERED`, apart from Impact's `PT_KNOCKBACK`. Stun is testable, IGT-205 (a): the same page counts it as "an individual status", the list of `W:Condition_Overload_(Mechanic)` (rev 2838812) leaves it out. Besides 3 weapon attacks it concerns 9 stance entries, among them the first heavy attack of every dagger) Does Stun count for CO (Status_Effect page) or not (CO Mechanic page)? Do weapon and stance data use "Stagger" for Impact procs? Evidence for: `W:Damage/Impact_Damage` line 22 ("The status effect of Impact damage is Stagger") and the status-duration table row "Stagger, 6 seconds" (`W:Status_Effect` line 303). Evidence against: weapon data name Impact procs "Impact" (about 350 entries) against 7 "Stagger", and one attack lists `{ "Impact", "Stagger" }` together; stance data use "Knockback" (239) for Impact and "Stagger" (48) separately | no; no ("Stagger" is CC only) | IGT-205 (a) |
+| OQ-311 | (Checked 2026-12-30: Tau is testable, IGT-06. For Void one source is answered: the status of Point Attraction lasts 0.5 to 2 s and is "Not affected by Status Duration mods" (`W:Point_Attraction` §Notes, rev 2838230; §8.8). For the others the wiki is silent; it changes no damage, only how long Void counts for CO) Void: SD scaling, and whether a new proc restarts the timer (settled: one instance, `W:Status_Effect` §General, rev 2839202). Tau: SD scaling, and whether a Tau weapon's own stacks raise its own status chance. For self-application: "The victim receives 10% increased Status Chance per stack" (`W:Status_Effect` §General, rev 2839202) and the in-game text "all subsequent attacks" (`W:Damage/Tau_Damage`, opening quote, rev 2838910); against: "from all other status sources" (`W:Damage/Tau_Damage` §Status Effects, rev 2838910) | Void SD scales, a new proc restarts the timer; Tau SD scales and self-applies (`tau_self` = `on`, BP-26) | IGT-06: procs per hit of a weapon with only a Tau source and 100 % status chance, over ten hits; status-icon timers with a Lasting Sting family mod |
+| OQ-312 | (Checked 2026-12-30: answered by the pages and flagged; testable, IGT-200 (a), (b). Detect Vulnerability does not reach a DoT: "the damage bonuses from Sonar and Detect Vulnerability do not" apply (`W:Damage_over_Time` §DoT Damage Scaling, rev 2839193), and such spots "only increase the initial hit, not the DoT" (`W:Damage/Slash_Damage` §Increasing Slash Proc Damage, rev 2838019). For Sonar the ability's own page is newer (D-095), for the precept no page says otherwise. Electricity and Gas "are able to double-dip the Sonar effect" (`W:Sonar`, rev 2822948)) (Sonar settled 2026-11-24: overview D-095, DoTs inherit Sonar spots.) Do Detect Vulnerability spots carry into the DoT too? Does the host's own Electricity or Gas tick take a second Sonar dip? | no (§9.1; the alternative is `Part_dot = Part`, ×2.75 on those ticks); yes, once more by M_son (§9.3; that the tick lands on the part that was hit is assumed) | IGT-200 (a), (b) |
+| OQ-313 | (Checked 2026-12-30: testable: on the list of HUMAN-1 (#108, no. 17), which SPEC-98a words. `W:Extra_Hit` §Weapon Effects (rev 2819537) says "a 0-damage Extra Hit that applies a guaranteed status effect" and nothing on the seed) (Faction count settled 2026-11-24: overview D-073 says three times.) Remaining: what seeds a Primary Debilitate proc, whose extra hit deals 0 damage? | `S_p = S_i·(1 + F_i)` from the inducing instance, R_p of its own type, no "+1" (§9.8) | Toxin tick of a Debilitate-added proc vs an ordinary Toxin proc of the same hit, with and without Primed Bane (ratio `(1 + F)` expected; TV-03-40) |
+| OQ-314 | (Checked 2026-12-30: the caps of an ordinary enemy with overguard and of a VIP without it are answered, 5: "in game, both an enemy with Overguard and a VIP (Lech Kril) take 5" (edit comment of `W:Damage/Puncture_Damage`, rev 2839201 of 2026-12-29; opened again on 2026-12-30, it stands). A VIP with overguard, the case of the Update 36 note "instead of the intended 3", was not tested: testable, IGT-208 (b). The Impact cap of a Lich changes no damage) Puncture cap on non-VIP overguarded enemies (Evensong page implies 4); of a VIP with overguard when the weapon has a cap mod; Kuva Lich Impact cap after U33.6 | 5 for all three, 6 with a cap mod (E-3.2, flagged for a VIP with overguard); Impact 5 | IGT-208 (b) |
+| OQ-315 | (Closed 2026-11-24: a choice of our user interface, adopted in overview §6.3) T-26 `heatInherit`: should it carry the external source's faction bonus? | F_tick,p = F_inh with T-26 set (§10.3) | none needed (UI semantics); the game rule is sourced (`W:Damage/Heat_Damage` §Heat Inherit, rev 2839195) |
+| OQ-316 | (Checked 2026-12-30: answered for three: Fireball Frenzy "does contribute to DoT" (`W:Fireball_Frenzy` §Notes, rev 2821625); a riven with a Gas splice counts (`W:Damage_over_Time` §DoT Damage Scaling, rev 2839193); Conductive Sphere's element does not, "bug" (`W:Conductive_Sphere` §Notes, rev 2826531). The Violet shard is unanswerable (`W:Violet_Archon_Shard`, rev 2794830, is silent). Without it the Electricity ticks of an Amprex with one Violet shard (+0.40) would fall by 29 %) Which non-mod elemental sources scale their element's DoT: Violet shard Electricity, riven or spliced Gas, custom `heatAdd`, Fireball Frenzy, Conductive Sphere field Electricity? | all yes except buffing-field elements | Electricity tick with and without a Violet shard; Gas tick with a spliced-Gas riven |
+| OQ-317 | (Closed 2026-12-30: answered, yes: "using two Tauforged Emerald Archon Shards to increase the cap of Corrosive back to 10" on bosses, 4 + 3 + 3 (`W:Primary_Debilitate` §Notes, rev 2832163); 4 to 6 with one shard (`W:Status_Effect` §General, rev 2839202)) Do several Emerald shards add their Corrosive cap bonuses (14-stack text) and do they raise a status-capped enemy's cap of 4 to 6 or 7 per shard? | additive; yes | – |
+| OQ-318 | (Closed 2026-12-30: answered: "Explosion has an innate +9s status duration bonus", "applied before other percentage sources of status duration" (`W:Bubonico` §Notes, rev 2830444; the same on `W:Coda_Bubonico` §Notes, rev 2822434)) Bubonico alternate-fire "+9 s pre-mods" status duration: what is it added to? | `D_s = (D0_s + 9)·(1 + SD_p)` on the explosion (E-3.1) | – (TV-03-51) |
+| OQ-319 | (Checked 2026-12-30: partly unanswerable: "applied before the enemy hit is incapacitated, the damage bonus will apply only once. Similarly, the damage bonus ... is lost should the enemy no longer be incapacitated" (`W:Vauban/Abilities/Passive`, rev 2761830) fits the loss of one dip or of both. In the second reading the Slash ticks of a Braton Prime after the end of the stun would be 20 % lower) Vauban passive and Mecha Empowered on status damage: does each damage calculation (the proc-creating hit and each tick) test the condition, so that a proc applied while incapacitated keeps the seed's ×1.25 after incapacitation ends (this model), or is the whole bonus lost then (the alternative reading of `W:Vauban/Abilities/Passive` line 17)? Same for the Mecha mark. `04` owns the "marked" and "incapacitated" predicates and is notified here (`F:buffs` §1.19 dropped the "lost" sentence) | per-calculation: seed dip from the hit, tick dip M_tick at each tick | Slash ticks on a Vauban-stunned enemy before, during and after the stun, for procs applied before and during it (ratios 1, 1.25, 1.5625); the same with a Mecha mark that expires |
+| OQ-320 | (Closed 2026-12-30: answered, yes: "they can only receive up to 4 stacks of any status effect with the exception of Impact which can stack up to 6 times" (`W:Sisters_of_Parvos/Gameplay` §Combat, rev 2803878; the same on `W:Technocyte_Coda/Gameplay`, rev 2792410)) Do Sisters of Parvos and Technocyte Coda have a global cap of 4 for every status? | yes (as `05` data) | – |
+| OQ-321 | (Closed 2026-11-24: a choice of our views, adopted in overview §4.1. The game rule is sourced: Cold 4 while overguard is present (`W:Damage/Cold_Damage` §On Enemies, rev 2839197)) (Modelling settled 2026-11-24: overview §4.1 adopted the per-view split.) Overguard-dependent caps (Cold 4, no Frozen) and the overguard ragdoll immunity in the non-depleting views and EV | `overguard` view `og_present = true` (spawn state), `health`, `armor`, `shield` views `false`, each view its own timeline in MC and EV; live OG in the layered pass (E-3.2) | the game rule itself is sourced (Cold 4 while overguard is present, `W:Damage/Cold_Damage` line 27, U36); `05` OQ-529's test (Cold stack count on an Eximus before and after its overguard breaks) confirms the layered rule |
+| OQ-322 | (Closed 2026-12-30: answered: "After the proc ends, the target will regain armor every 1.5 seconds for 6 seconds" (`W:Damage/Heat_Damage` §Armor Stripping, rev 2839195), and `W:Status_Effect` §General says the same since rev 2839202) (Symbol settled 2026-11-24: overview §2.4 and E-15 now write `heat_strip(k_h)`.) Heat strip after the episode: the strip persists through the 6 s ramp-down with no Heat live (`W:Damage/Heat_Damage` line 98); `05` E-5.10 is 0 only for Heat-immune targets or k_h = 0, as §8 requires | no presence gate (§8, E-3.8) | – |
+| OQ-323 | (Closed 2026-12-30: answered: "last 50% longer", Slash only (`W:Ash/Abilities` §Passive, rev 2804381; `W:Universal_Weapon_Bonuses` §Status Duration, rev 2835622)) (Settled 2026-11-24: overview §2.4, §3.1a and CD-06 carry `status_dur_type[s]`.) Per-type status duration: Ash's passive (+50 % Slash duration, additive with SD) needs a per-type bucket, with `D_s = D0_s·(1 + SD + SD_s)` and `N_s = floor(6(1 + SD + SD_s) + ε)` | SD_s defined here (§5) | – |
+| OQ-324 | (Closed 2026-12-30: answered: the increase of Burning Hate is "additive with Dante's Final Verse's Status Damage increase" and acts only on "procs dealt after the vulnerability is applied" (`W:Burning_Hate` §Notes, rev 2774281). The custom stat is our own input; the break proc is not named (Decision). SPEC-98a words a test of the sum (HUMAN-1, #108, no. 19)) Status-damage vulnerability V_sd: are Burning Hate, Pageflight and the custom `vuln_status_damage` one additive group (Burning Hate and Pageflight are, per `W:Burning_Hate` §Notes, rev 2774281; the custom stat is a user input and joins them by definition)? Does V_sd apply to the Magnetic break proc? Overview §6.3 and `04` §10 put the custom stat in V_sd. | one additive group, snapshotted at creation; not on the break proc | Slash tick with Burning Hate and Pageflight together vs each alone |
+| OQ-325 | (Checked 2026-12-30: changes no result beyond rounding, caps per hit and the time of the damage: the sum of the ticks is stated ("instantly receive the full damage from all damage ticks of the procs", heavy's own procs included, `W:Harmony` §Characteristics, rev 2789911; "in a single damage instance", `W:Damage_over_Time` §DoT Detonation, rev 2839193). One instance per status or one in all is not said) Harmony DoT detonation (E-3.14): one damage instance per tick group or one per status or one in total? "+1" once per remaining tick or once per instance? Remaining Heat pulses valued with the current pool? Do the heavy's own ELE and GAS tick 0 land before the detonation? Are Magnetic-break instances detonated? | per group; per remaining pulse; current pool; yes; yes | Harmony heavy on a target with one Slash and one Heat proc at known values: count and read the detonation numbers |
+| OQ-326 | (Checked 2026-12-30: testable, IGT-205 (c); no page gives a duration.) Ragdoll state (§8.10): duration, and whether it removes Impact stacks or Knockdown (ownership settled 2026-11-24: overview §7.1 and §7.2 make `03` the owner, `07` OQ-734) | 3 s; no | IGT-205 (c) |
+| OQ-327 | (Closed 2026-12-30: answered, yes: "DoTs will also steal Overguard"; the extra damage "is not inheritable and is dynamically applied" (`W:Secondary_Fortifier` §Notes, rev 2825208)) Does M_OG (Secondary Fortifier) multiply DoT ticks and Blast hits that land on overguard? (Overview E-13 now applies M_OG,p on every type, Slash included, as `05` E-5.17 does; only the game question remains.) | yes, the proc's own M_OG,p, not inherited by Heat procs | – |
+| OQ-328 | (Checked 2026-12-30: testable, IGT-35 and IGT-38.) Tick groups. (Settled: Electricity and Gas tick on a shared pulse, Slash and Toxin in 10 timing slots, each group per source; `W:Damage/Calculation` §Damage Over Time, rev 2839192.) Remaining: does joining a pulse or a slot move a proc's tick times? What is a "source" (overview OQ-023)? Does a Magnetic-break instance share the group of the weapon's own Electricity procs? | times stay those of E-3.6, the group's value is split over them (E-3.15); the source attack; no | IGT-35: the Slash procs of one shot, one number or several; two Electricity procs of one weapon 0.5 s apart: one number per second or two (IGT-38); a break proc on a target with live Electricity procs |
+| OQ-329 | (Checked 2026-12-30: unanswerable from the pages. The part on SD ≤ −1 is out of reach of today's rivens (§5.1); what is left are targets immune to the status. The default stays, UNVERIFIED. On such a target a Braton Prime without other mods would deal up to 125 % more if its discarded Toxin procs filled Primary Blight) Do procs discarded for immunity or nullified by SD ≤ −1 fire on-proc triggers (status-triggered arcanes and mods)? | no (not delivered, §6.4) | Primary Blight stacks from Toxin procs with a −100 % SD riven |
+| OQ-330 | (Checked 2026-12-30: testable, IGT-204. For an ability's explosion it is stated: falloff reduces the hit "and thus the DoT damage from the resulting Toxin procs" (`W:Larva_Burst` §Notes, rev 2821674); `W:Damage_Falloff` (rev 2839217) does not mention status damage) Do range falloff Φ(d) and bow charge scaling (G_F members) carry into DoT seeds? | yes, through Y | IGT-204; a partially charged bow shot the same way |
+| OQ-331 | (Checked 2026-12-30: Gas is answered: "Any instances after the 10th will replace the oldest instance" (`W:Damage/Gas_Damage` §General, rev 2827726), so a replaced cloud ticks no more. A falling cap is unanswerable. If the overguard of an enemy returned and cut 9 Cold stacks to 4, a critical hit of a Fragor Prime would lose 8.3 %) Does Gas replacement at the cap cancel the replaced cloud's pending ticks? Does a cap that drops (overguard returning), or a proc of an attack with a lower cap (§6.2), remove existing stacks? | yes; no, it replaces one | Gas tick numbers after an 11th proc within 6 s (TV-03-22: 62 vs 66 ticks) |
+| OQ-332 | (Closed 2026-12-30: answered, yes: "ALL sources of Heat status can benefit from Heat inherit, even sources like Warframe abilities or Companion precepts" (`W:Damage/Heat_Damage` §Heat Inherit, rev 2839195)) Heat procs from extra hits (E-14): does Heat inherit override E-14's tick-level elemental and faction factors when the proc joins an episode? | yes (inherit wins) | – |
+| OQ-333 | (Closed 2026-12-30: answered: `W:Saryn/Abilities/Passive`, rev 2814987, and `W:Universal_Weapon_Bonuses` §Status Duration, rev 2835622) Saryn's passive applies to every status of Saryn's weapons, not only to Toxic Lash procs | +0.25 SD on every proc of the build when Saryn is the frame; T-16 implies it (§5) | none needed (sourced by `W:Saryn/Abilities/Passive` line 1) |
+| OQ-334 | (Checked 2026-12-30: unanswerable from the pages; it concerns the first shot at a fresh target only. For the Incarnon form of a Braton Prime with Galvanized Aptitude at 2 stacks the first explosion would deal 46 % less if it did not see a status of its own bullet) Event order of derived instances: radial child instances of the same shot after all its pellets, as instances of S (n_j, no sibling debuffs)? | yes | shotgun with an explosive child attack on a fresh target: CO numbers of the explosion vs the pellets |
+| OQ-335 | (Closed 2026-11-24: editing notes for the overview, all adopted) Overview edits proposed by this document: (1) `punc_cc(n)` range n ≤ 7 (Evensong), not n ≤ 5; (2) the Toggle column of D-028; (3) E-13's M_dot split into V_sd (snapshotted) and M_tick (tick time), and its Slash OG path (OQ-327); (4) `heat_strip(k_h)` (OQ-322); (5) `status_dur_type[s]` (OQ-323); (6) overview §3.8 step 6 prints 345.632502 for the k = 1 Slash tick, which matches neither the rounded CDM 4.4010749 (345.632503) nor the full-precision CDM (345.632491, TV-03-01) | adopted | none |
+| OQ-336 | (Checked 2026-12-30: changes no result unless the user sets T-43: rules for a user input. The Heat part has a source ("refreshing the duration of all previous stacks", `W:Damage/Heat_Damage` §Stack Combining and Status Duration, rev 2839195)) External statuses (T-43, §6.3): with external Cold, does Frozen remove the external stacks and how many own stacks remain after thaw? With external Blast, do external stacks count toward the detonation threshold and stay afterwards? With external Heat, do own Heat procs stay in the pool for the whole window (the external source keeps refreshing it)? | Frozen removes own stacks only, `min(3, cap_COL − N_ext,COL)` own thaw stacks; external Blast counts and stays; own Heat procs stay until the window ends, k_h = 4 | model choices for a user input (overview T-43 calls its per-status rules Decisions); a game check needs a second player or an ability applying the status continuously: Heat tick values of one own proc 7 s after it was applied while a teammate keeps the target burning |
+| OQ-337 | (Checked 2026-12-30: testable, IGT-11; `W:Damage/Bind_Damage` (rev 2837420), `W:Damage/Marrow_Damage` (rev 2837036), `W:Damage/Rend_Damage` (rev 2837417) and `W:Status_Effect` (rev 2839202) are unchanged.) Bind, Marrow and Rend: does a Bind stack last 7 s (its own page) or 8 s (`W:Status_Effect` table)? Do Marrow stacks have timers of their own, or does a new proc renew all? Does status duration scale Bind and Rend? Does a share that has become Bind or Rend give no Impact-triggered proc and no Bleed? | 7 s; own timers; yes; none | IGT-11 (status icon of a Bind proc); the same reading for two Marrow procs 3 s apart and for Rend with +100 % SD; Slash numbers of a Rend weapon without forced Slash |
+| OQ-338 | (Checked 2026-12-30: testable, IGT-31; `W:Evensong` (rev 2835001) is unchanged.) Evensong's direct hit with Piercing Caliber: 7 or 8 Puncture stacks (the page excludes the mod's bonus for the explosion only)? | 7 | Puncture icon after one direct hit with the mod (with IGT-31) |
 
 ---
 
@@ -1786,7 +1861,7 @@ during [0.9, 5.4): n_COL = 10, +4.50. (b) `no_freeze` (Demolisher), SD = 0.5: no
 | the same Eximus, `overguard` view (MC and EV; spawns with OG) | COL | any | true | **4** (no Frozen) |
 | the same Eximus, `health`, `armor` and `shield` views (MC and EV) | COL | any | false | **10** |
 | the same Eximus, layered pass after its OG broke | COL | any | false | **10** |
-| VIP with OG (`vip`), layered, OG > 0 | PUN | any | true | **3** |
+| VIP with OG (`vip`), layered, OG > 0 | PUN | weapon without a cap mod | true | **5** (UNVERIFIED, IGT-208; before 2026-12-30: 3) |
 | normal enemy | PUN | weapon with Piercing Caliber (β_PUN = 1) | false | **6** |
 | normal enemy | PUN | weapon without a cap mod | false | **5** |
 | Acolyte | PUN | weapon with Piercing Caliber (β_PUN = 1) | false | **5** (UNVERIFIED, IGT-31) |
@@ -1815,7 +1890,7 @@ Y·(1 + F)·G = 100, F = 0, A_sd = 0, Part_dot = 1: k = 0: c = 8, seed 800, tick
 k = 1, CDM = Q(2.0): c = 9.000488520, seed 900.048852, tick **315.367098** (the superseded structure, "+1" scaled by
 c, gave 282.8 and 318.167269).
 
-**TV-03-31 Sonar inheritance (Part_dot = Part, D-095).** Head hit on a Sonar spot: P_part = 3, ΣWP = ΣHS = 0,
+**TV-03-31 Sonar inheritance (D-095).** Head hit on a Sonar spot: P_part = 3, ΣWP = ΣHS = 0,
 M_son = 3.5: Part = Part_dot = 10.5. Slash with Y·(1 + F)·G = 100, k = 0: seed 1050, tick (1050 + 1) × 0.35 =
 **367.85** (the former exclusion, Part_dot = 3: 105.35).
 
@@ -1865,11 +1940,13 @@ Debuff read (σ_S): `cold_cd(8)` = **0.45** for all three pellets (no pellet see
 makes 9 stacks, pellet 1's makes 10 → Frozen (stacks removed), pellet 2's is discarded (not delivered). On a fresh
 target the same shot gives Shiver terms 0, 0.45, 0.90 and `cold_cd` 0 for every pellet.
 
-**TV-03-40 Primary Debilitate proc seed (§9.8, OQ-313).** Inducing instance: Y = 100, F = 0.3 (Primed Bane), G = b = 1,
-Part = 1, k = 0, E^dot_TOX = 0, A_sd = 0, SD = 0; it applies an ordinary Toxin proc and Debilitate adds a Toxin
+**TV-03-40 Primary Debilitate proc seed (§9.8, OQ-313).** Inducing instance: Y = 100, F = 0.3 (Primed Bane), G = b =
+1, Part = 1, k = 0, E^dot_TOX = 0, A_sd = 0, SD = 0; it applies an ordinary Toxin proc and Debilitate adds a Toxin
 proc. Ordinary: S = 130, tick (130 + 1) × 0.5 × 1.3 = **85.15** (six ticks 510.9). Debilitate: S = 130 × 1.3 =
 **169**, no "+1", tick 169 × 0.5 × 1.3 = **109.85** (six ticks 659.1; faction three times). With k = 1, CDM = Q(2.0):
-S_i = 260.063508, Debilitate S = 338.082560, tick **219.753664** (ordinary: 169.691280).
+S_i = 260.063508, Debilitate S = 338.082560, tick **219.753664** (ordinary: 169.691280). A Slash proc that Debilitate
+adds from Rend (k = 0): S = 169, tick 169 × 0.35 × 1.3 = **76.895** (an ordinary Slash proc of the hit: 131 × 0.35 ×
+1.3 = 59.605).
 
 **TV-03-41 Floor of 1 on a tick (E-3.5).** Values are given as final seeds. Toxin, S = 0.6, E^dot = 0.9, F = 0.3 (R =
 2.47): (1 + 0.6) × 0.5 = 0.8 is below 1, so the tick is 1 × 2.47 = **2.47** (without the floor 1.976). Slash, S = 1.5, F
@@ -1916,6 +1993,27 @@ Lash (0.30, not melee): XH = 30, reads σ_S: **30** (with `extra_hit_order` = ev
 factor, F = 0, A_sd = 0, E^dot = 0, k = 0. Hit and tick against a target with spores: S = 150, tick (1 + 150) × 0.5 ×
 1.5 = **113.25** (without the "+1" 112.5 = 50 × 2.25). Spores gone when the tick lands: **75.5**. No spores at all:
 **50.5**.
+
+**TV-03-49 Sonar twice on Electricity and Gas (§9.3).** Y = 100, F = 0, A_sd = 0, k = 0, E^dot = 0. (a) Body hit on a
+Sonar spot, s_son = 5, one node: Part = Part_dot = 5, S = 500. Electricity or Gas tick on the host: (1 + 500) × 0.5 ×
+5 = **1252.5** (spot counted once: 250.5; not at all: 50.5). Slash tick of the same hit: (1 + 500) × 0.35 =
+**175.35**. (b) Head hit on such a spot, P_part = 3, ΣHS = 0.30: S = 1950; Electricity tick (1 + 1950) × 0.5 × 1.3 × 5
+= **6340.75**; Slash **682.85**.
+
+**TV-03-50 Detect Vulnerability (§9.1).** Y = 100, F = 0, A_sd = 0, k = 0, E^dot = 0; body hit on the marked part, s_dv =
+2.75: hit 275, Part_dot = 1. Slash tick **35.35** (alternative `Part_dot = Part`: 96.6), Electricity tick **50.5**. With a
+Sonar spot (5) on the same part: Part = 13.75, Part_dot = 5, Slash tick **175.35**.
+
+**TV-03-51 Bubonico's explosion (E-3.1, d_flat = 9).** SD = 0: Viral 15 s, Corrosive 17 s, Radiation 21 s; Slash, Heat
+alone and Toxin **15** ticks, Electricity and Gas **15**. SD = 0.9: Viral 28.5 s, Corrosive 32.3 s; Slash, Heat alone
+and Toxin **28** ticks, Electricity and Gas **29**. The direct hit of the burst (d_flat = 0) at SD = 0: Viral 6 s, 6
+ticks.
+
+**TV-03-52 Meticulous Aim on DoTs (§9.4).** Vulkar, Y = 225, ΣBP = 0.45, F = 0, A_sd = 0, k = 0, E^dot = 0. Body hit:
+Part = 0.55, S = 123.75; Slash tick (1 + 123.75) × 0.35 × 0.55 = **24.014375** (penalty once: 43.6625); Electricity
+tick **34.30625**. Head hit, P_part = 3, ΣHS = 1.05: Part = 6.15, S = 1383.75; Slash tick (1 + 1383.75) × 0.35 × 0.55
+= **266.564375** (literal reading with 0.3025: 146.61040625); Electricity tick, no penalty, HS_p = 2.05:
+**1419.36875**.
 
 ---
 
@@ -2029,5 +2127,23 @@ citations. Vectors recomputed with `python3`.
   external-Viral toggle is replaced by T-43 set to Viral. Removed rows: number 304 of the D-3xx range and numbers 71 and
   72 of the edge cases; they described the inspiration only and their numbers are not reused. In §6.2 and EC-03-47 the
   statement on status damage under immunity to "all" had no other source; it is now a consequence of E-3.4.
-- Not applied: the Sonar half of the second dip on Electricity and Gas ticks, Detect Vulnerability, Bubonico's 9 s and
-  the VIP Puncture cap (R3-QA-01, -02, -06, -09). They belong to SPEC-11a.
+- Not applied in that ticket: the Sonar half of the second dip on Electricity and Gas ticks, Detect Vulnerability,
+  Bubonico's 9 s and the VIP Puncture cap (R3-QA-01, -02, -06, -09). Ticket SPEC-11a wrote them (below).
+
+Open questions checked (2026-12-30), ticket SPEC-11a, from research round three
+(`research/findings/round3-open-questions-00-03.md`); every cited page was opened again on that day:
+
+- 38 questions: 14 answered and closed (OQ-315, OQ-321 and OQ-335 already on 2026-11-24; they are choices of ours), 15
+  testable (the row names the test), 2 change no result (OQ-325, OQ-336), 7 unanswerable from the pages, each with the size
+  of the uncertainty (OQ-301, OQ-308, OQ-316, OQ-319, OQ-329, OQ-331, OQ-334). A question with several parts is counted
+  once, by the part that is still open. OQ-337 and OQ-338 are newer than the research; their pages were read again and say
+  what the rows say.
+- Rules changed: a Detect Vulnerability spot stays out of DoTs (R3-QA-01; §9.1, TV-03-50); Electricity and Gas ticks
+  take a Sonar spot twice (R3-QA-02; §9.3, TV-03-49); no Puncture cap of 3 on VIPs (R3-QA-06; E-3.2, TV-03-28), so no
+  formula reads the flag `vip` any more; Bubonico's explosion adds 9 s (R3-QA-09; E-3.1, TV-03-51); Slash from Primary
+  Debilitate (R3-QA-10; §9.8, TV-03-40); Meticulous Aim lowers DoTs twice (R3-QA-12; §9.4, TV-03-52); Point Attraction's
+  Void status (R3-QA-14; §8.8).
+- §5.1 rests on a revision of `W:Status_Effect` that no longer has the section; the text says so.
+- Marks removed (R3-QA-15): OQ-008, OQ-304, OQ-306, OQ-317, OQ-320, OQ-322, OQ-327, OQ-332; Sisters and Coda in §6.1.
+- Decisions without a question that the research looked at and that stay: no "+1" for the procs of extra hits (`04`
+  OQ-413), Knockdown 3 s (IGT-205), how Microwave is applied (`02` OQ-215), Impact 6 s (stated).

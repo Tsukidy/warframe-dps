@@ -840,11 +840,18 @@ per magazine is therefore read from this walk (E-6.27), not from Mag / c.
 
 **Fire-rate cap across the reload** (Decision, UNVERIFIED, OQ-638). A weapon without a reload lead (E-6.10) whose reload
 is shorter than 1/FR would otherwise shoot faster than its fire rate, and `dps_sustained` would exceed `dps_burst`:
-Vectis with more than +50 % reload speed, reload below 0.667 s. The game describes fire rate as the "Maximum number of
-projectiles that can be launched per second" (`W:Fire_Rate`, in-game description, rev 2839208), and Hotfix 30.9 fixed
-"weapons with 1 bullet in their magazine (such as Vectis) bypassing the Fire Rate limit" (`W:Vectis`, patch history, rev
-2827263). So the next shot waits for whichever ends later. On every weapon with a lead of 1/r the rule changes nothing.
-Bows are exempt because their cycle is the nock (E-6.26), and the Lanka has 1/r = 0.
+Vectis with more than +50 % reload speed, reload below 0.667 s. So the next shot waits for whichever ends later. On every
+weapon with a lead of 1/r the rule changes nothing. Bows are exempt because their cycle is the nock (E-6.26), and the
+Lanka has 1/r = 0. No source treats a reload this short:
+
+- For the cap: the game describes fire rate as the "Maximum number of projectiles that can be launched per second"
+  (`W:Fire_Rate`, in-game description, rev 2839208). By analogy only: "Fixed weapons with 1 bullet in their magazine (such
+  as Vectis) bypassing the Fire Rate limit if equipped with a max rank Arcane Pistoleer" (Hotfix 30.9, `W:Vectis`, patch
+  history, rev 2827263). That fix concerns shots that cost no ammo (the arcane then gave up to +102 % ammo efficiency,
+  `W:Arcane_Pistoleer`, patch history, rev 2837766), so no reload lies between them; it does not mention short reloads.
+- Against it: the printed formulas have no cap. `W:Fire_Rate` §Sustained Fire Rate, Magazine Size / ((Magazine Size −
+  1)/Fire Rate + Reload Time), gives 1/Reload Time for a magazine of 1, and `W:Damage/Calculation` (rev 2839192) gives
+  the Vectis the same (10.3). Both are general formulas without a test of this case.
 
 ### 6.3 Window boundary
 
@@ -927,16 +934,27 @@ weapon pages (AC-83): Javlok "consumes the entire magazine, then reloads the wea
 rounds "remaining in the magazine when thrown" (`W:Javlok` §Characteristics, §Notes, rev 2823944); "consumes 1 ammo,
 then reloads the weapon" (§Characteristics of `W:Ferrox` rev 2813180, `W:Scourge` rev 2839326, `W:Scourge_Prime` rev
 2838866, `W:Afentis` rev 2837262, `W:Afentis_Prime` rev 2837263); Tenet Ferrox "consumes no ammo. Afterwards, a reload
-cycle must complete before it can fire or be thrown again" (`W:Tenet_Ferrox` §Characteristics, rev 2825576). "Alt-fire
-is not affected by Ammo Efficiency" is stated for the Javlok; on the others the cost never limits the cycle.
+cycle must complete before it can fire or be thrown again" (`W:Tenet_Ferrox` §Characteristics, rev 2825576). The
+`W:Scourge` page contradicts itself: its §Notes say "Throwing the weapon does not cost ammo". The value 1 follows the
+register; the cycle does not depend on it, because every throw ends in a full reload. "Alt-fire is not affected by Ammo
+Efficiency" is stated for the Javlok; on the others the cost never limits the cycle.
 
 *Cycle of a throw.* The data give throws their own `Reload` (Javlok, Scourge, Scourge Prime 0.6; Ferrox, Tenet Ferrox
-2.0), but "the separate reload time for the alt-fire does nothing" (`W:Javlok` §Trivia, `W:Scourge` §Trivia), and the
-Tenet Plinx is "the only weapon to currently have a unique reload time on its alternative fire mode" (`W:Tenet_Plinx`
-§Trivia). So T_ret is the weapon's reload: Javlok 1.9 s, Ferrox, Tenet Ferrox, Afentis and Afentis Prime 1.8 s, Scourge
-2.5 s, Scourge Prime 2.2 s. Medium confidence for the Javlok, low for the others. That reload speed scales the time,
-that nothing is lost between throw and reload, and the Cedo glaive's 5 s return ("Only one glaive ... can be active at a
-time, and takes approximately five seconds or 11 bounces to return", `W:Cedo` L67) are Decisions, UNVERIFIED (OQ-626).
+2.0), but "the separate reload time for the alt-fire does nothing" (`W:Javlok` §Trivia, rev 2823944; `W:Scourge` §Trivia,
+rev 2839326). So T_ret is the weapon's reload: Javlok 1.9 s, Ferrox, Tenet Ferrox, Afentis and Afentis Prime 1.8 s,
+Scourge 2.5 s, Scourge Prime 2.2 s. Medium confidence for the Javlok, low for the others; the Scourge Prime, the Ferrox
+pair and the Afentis pair follow by analogy. That reload speed scales the time, that nothing is lost between throw and
+reload, and the Cedo glaive's 5 s return ("Only one glaive ... can be active at a time, and takes approximately five
+seconds or 11 bounces to return", `W:Cedo` L67) are Decisions, UNVERIFIED (OQ-626).
+
+The Tenet Plinx page is only weak support: its alternate fire "is the only weapon to currently have a unique reload time
+on its alternative fire mode. Spearguns previously listed separate reload times for their throwing attacks"
+(`W:Tenet_Plinx` §Trivia, rev 2805127). Read literally, this also denies the own `Reload` of Tenet Tetra "Grenade
+Impact" (1.8, weapon 2.2), Nagantaka and Nagantaka Prime "Burst Shot" (2.0, weapon 2.3), Kuva Kraken "Alt-Fire" (2.0,
+weapon 1.5) and Zenith "Semi-Auto Mode" (1.4, weapon 1.6). The engine keeps these data values (4.1, TV-06-21). For the
+Tetra its page agrees: the grenade "reloads slightly faster than the automatic fire" (`W:Tenet_Tetra`, introduction, rev
+2789961). For the Zenith the 1.4 s may only be the animation that deploying the disc triggers, "slightly shorter than
+the normal one" (`W:Zenith` §Notes, rev 2821893). All but the Tetra's are UNVERIFIED (OQ-626).
 
 *Fields.* "Only one spear can be deployed at a time. Throwing the spear again will remove existing spears" (`W:Ferrox`
 §Characteristics): how many fields can be active, and their exceptions, is 9.4's rule (AC-82). Multishot does not affect
@@ -1122,9 +1140,14 @@ rule: a blob that lives has at most 9 stacks (36 = 9 · 4; form 200 = 4 · 50).
   value is flagged (OQ-639). With the Incarnon adapter installed this attack does not exist (`09` E-9.60; R2-IN-13).
 - **Decisions, UNVERIFIED** (OQ-639): stacks above the maximum are lost; the EV evaluator adds the expected number of
   pellets per shot, MC the drawn number.
-- **Which spot.** All shots are assumed to hit the same spot (Decision). Without flat damage this hardly matters; with
-  the +175 perk ten separate blobs would deal 6,080 against 1,510 for one stacked blob (TV-06-62), because X counts once
-  per blob. Whether a player can keep separate blobs on one enemy is part of OQ-639.
+- **Which spot.** All shots are assumed to hit the same spot (Decision, after the register: one stack counter per target).
+  The page also describes the other way of playing: "Incarnon charge can be built faster by spreading out shots rather than
+  stacking blobs in one spot. This will allow every shot to grant 2 charges; 1 from the direct hit and 1 from the
+  explosion", the latter "only if the blob is attached to an enemy" (`W:Stug_Incarnon_Genesis` §Overview, rev 2817682). So
+  blobs at different spots do stay separate; the passage does not say whether it means spots on one enemy or several
+  enemies. The choice matters twice (TV-06-62): separate blobs fill the gauge with 15 shots instead of 28, and with the
+  +175 perk ten of them deal 6,080 against 1,510 for one stacked blob, because X counts once per blob. Without flat damage
+  it hardly matters. Flagged, alternative separate blobs (OQ-639).
 
 **Perks that refund ammo or reload by chance** (AC-162, R2-IN-08). No random draw may enter the schedule (overview 4.1),
 so the expected number of shots per magazine is put into the cost per shot. Both effects act on the normal form only:
@@ -1140,10 +1163,19 @@ E-6.37 refund of w rounds with chance p on a hit (Strun "Galvanic Reload": w = 1
           N     = Mag / c  (shots of a full magazine)
           N_ir  = ((1 − q)^(−N) − 1) / q                          expected shots until N shots in a row bring no refill
           c_net = Mag / N_ir   (q = 0: c;  q = 1: 0)
-       E-6.11 uses c_net for the test can_fire and for a := a − c_net; T-02 = none: c_net = c
-       u = uptime input u_e of the effect (5.9): Strun 1 = the target always carries an Electricity status;
-           kills: default 0, since kills are external events that the schedule does not model (as in 6.7)
+       E-6.11 uses c_net for the test can_fire and for a := a − c_net
+       u by T-02 mode; an uptime that the user enters for the effect wins in every mode (`10` E-10.2):
+                              all_max   simulated         none
+          Strun                  1      u_e, default 1     0     (1 = the target always carries an Electricity status)
+          Phenmor, Lato          0      u_e, default 0     0     (overrides 5.9, see below)
+          Furis                no u: n follows from T-03 and T-41;  T-02 = none: q = 0
 ```
+
+**Kills count 0 until the user enters them** (Decision). This overrides 5.9, which switches effects "on headshot kill" on
+under `all_max` and gives them u = 1 by default under `simulated`. That suits a buff that lasts some seconds after a kill.
+Here u is not the uptime of a buff but the share of the shots that kill, and u = 1 would mean that every shot kills: the
+Lato (Mag 15, q = 0.5) would fire 65,534 shots per magazine instead of 15. Kills are external events that the schedule
+does not model (as in 6.7).
 
 Sources: Strun "On hitting a target affected with Electricity status, 40% chance to restore 1 round into magazine from ammo
 pool", from any source, "only ... once per enemy hit per shot" (so the pellets do not matter), not in the Incarnon form
@@ -1183,7 +1215,8 @@ E-6.14a gauge-gated attack, record {size, per_s, per_hit, per_wp, per_kill} (4.3
           single_use   no further use                                  (kills and casts are external events)
           manual       60 / u  with u = T-42 uses per minute, u > 0     (a T-42 above 0 selects `manual` for every
                        gauge-gated attack whose BP-20 the user has not set)
-          computed     max(CT + 1/FR, size / (per_s + g_hit · H))
+          computed     max(T_own, size / (per_s + g_hit · H))
+                       T_own = cycle of this attack itself: CT + T_rel on a bow (Nunchasa; E-6.26), else CT + 1/FR
                        H     = hits per second of the weapon's primary fire = n_hit · EFR · ρ of that attack (E-6.26,
                                E-6.29), n_hit = E[p_i] · f_a, explosions and extra hits not counted; Vondar: 6 per
                                shot (6.8)
@@ -1194,11 +1227,12 @@ E-6.14a gauge-gated attack, record {size, per_s, per_hit, per_wp, per_kill} (4.3
 ```
 
 `computed` assumes that the primary fire runs all the time; the moments that the use itself takes from it are not
-subtracted (Decision, UNVERIFIED; this overrates the uses: Nunchasa with weak-point hits needs 2.5 s per use against 6 s
-of filling, Vondar 0.75 s against 2.9 s). Vondar and Glory carry the evidence level `guess`: for Vondar no page says whether each of the six projectiles counts as one of the "18
-primary fire hits" (`W:Vondar` §Characteristics, rev 2838130). The rule counts each projectile, so three full hits fill
-the gauge; the alternative is one per shot (T_use 17.3 s instead of 2.9 s, TV-06-59; IGT-65, OQ-641). Even spacing and
-the use of the sustained rate are modelling choices (UNVERIFIED). Children of these attacks follow 9.2.
+subtracted (Decision, UNVERIFIED; this overrates the uses: Nunchasa with weak-point hits needs 2.1 s per use against 6 s
+of filling, Vondar 0.75 s against 2.9 s). Vondar and Glory carry the evidence level `guess`: for Vondar no page says
+whether each of the six projectiles counts as one of the "18 primary fire hits" (`W:Vondar` §Characteristics, rev
+2838130). The rule counts each projectile, so three full hits fill the gauge; the alternative is one per shot (T_use
+17.3 s instead of 2.9 s, TV-06-59; IGT-65, OQ-641). Even spacing and the use of the sustained rate are modelling choices
+(UNVERIFIED). Children of these attacks follow 9.2.
 
 **True damage of the gauge-fed alternate fires** (AC-195). Some of these attacks hit for five times their listed damage.
 The field `attack_dmg_factor` (4.3; absent = 1) multiplies every component of the attack's module damage:
@@ -1891,13 +1925,13 @@ three gun modules (AUTO, BURST, MAG_BURST, DUPLEX and CHARGE, with several value
 efficiency and reload speed); the same test with Mag / c breaks it.
 
 For constant-rate attacks with a reload delay, E-6.29 reduces to the overview's `T_mag / (T_mag + T_rel)`; for Vectis
-it reduces to `N / (N − 1 + max(1, FR·T_rel))` (`W:Damage/Calculation` L539-545, which has no cap; 6.2). Spool weapons (overview 4.1 `dps_sustained`,
-adopted from OQ-620): EFR keeps the full rate (it is the `dps_burst` rate, "spool full", overview 4.2), while N_mag and
-T_cyc come from the walked steady magazine with its spool-up, so ρ = N_mag / (EFR·T_cyc) carries the spool-up loss of
-every magazine (Gorgon: 0.590903 instead of 0.631579 at full rate, TV-06-06). The spool reset at reload is UNVERIFIED
-(OQ-603). Battery: T_rel is δ_rech' plus the regeneration time; the unavoidable 1/FR lead before the recharge is the
-last interval inside T_mag (TV-06-10). T-39 on: Incarnon form attacks use the ρ of 6.6 instead of 1. BP-27 =
-`full_cycle` replaces `dps_sustained` of a form by the cycle figure of E-6.35.
+it reduces to `N / (N − 1 + max(1, FR·T_rel))` (`W:Damage/Calculation` L539-545, which has no cap; 6.2). Spool weapons
+(overview 4.1 `dps_sustained`, adopted from OQ-620): EFR keeps the full rate (it is the `dps_burst` rate, "spool full",
+overview 4.2), while N_mag and T_cyc come from the walked steady magazine with its spool-up, so ρ = N_mag / (EFR·T_cyc)
+carries the spool-up loss of every magazine (Gorgon: 0.590903 instead of 0.631579 at full rate, TV-06-06). The spool
+reset at reload is UNVERIFIED (OQ-603). Battery: T_rel is δ_rech' plus the regeneration time; the unavoidable 1/FR lead
+before the recharge is the last interval inside T_mag (TV-06-10). T-39 on: Incarnon form attacks use the ρ of 6.6
+instead of 1. BP-27 = `full_cycle` replaces `dps_sustained` of a form by the cycle figure of E-6.35.
 
 ### 10.4 Steady means of time-dependent multipliers
 
@@ -2082,7 +2116,7 @@ scope" rows name the owner or the reason.
 | EC-06-62 | Delayed explosions (ExplosionDelay, EmbedDelay) land later than their parent (9.3); lingering clouds tick per 9.4 (UNVERIFIED); Napalm blaze 6 ticks from t = 0 per rocket. | 9.3-9.4 |
 | EC-06-63 | Reload-triggered attacks (Catabolyst) fire once per reload (9.5). | `W:Synth_Charge` L35 |
 | EC-06-64 | Beam chains, punch-through and ricochet extra targets are multi-target (out of scope, overview 1.3); chains use no ammo. | `W:Continuous_Weapon` L27-36 (chains use no ammo: L36) |
-| EC-06-65 | Spearguns: multishot does not affect the throw (`02`). Every throw is followed by a full reload, so throws cycle at the weapon's reload time, not at the attack's own `Reload`, with no 1/FR lead (UNVERIFIED except for the Javlok, OQ-626; TV-06-37). Cost: Javlok the whole magazine, and its explosion gains 20 % per round (`04` §3.2); Ferrox, both Scourges and both Afentis 1 round; Tenet Ferrox none. The field a Ferrox leaves is a lingering child, not a held attack. | 6.4; `W:Javlok` (rev 2823944), `W:Ferrox` (rev 2813180), `W:Tenet_Ferrox` (rev 2825576) §Characteristics; `W:Multishot` §Spearguns; AC-83, AC-82 |
+| EC-06-65 | Spearguns: multishot does not affect the throw (`02`). Every throw is followed by a full reload, so throws cycle at the weapon's reload time, not at the attack's own `Reload`, with no 1/FR lead (UNVERIFIED except for the Javlok, OQ-626; TV-06-37). Cost: Javlok the whole magazine, and its explosion gains 20 % per round (`04` §3.2); Ferrox, both Scourges and both Afentis 1 round (the §Notes of `W:Scourge` say none, which changes nothing in the cycle); Tenet Ferrox none. The field a Ferrox leaves is a lingering child, not a held attack. | 6.4; `W:Javlok` (rev 2823944), `W:Ferrox` (rev 2813180), `W:Tenet_Ferrox` (rev 2825576) §Characteristics; `W:Multishot` §Spearguns; AC-83, AC-82 |
 | EC-06-66 | Shotgun status per pellet since U27.2 (`02`); all shotguns have falloff (data); pellets all hit by default (no spread data); T-41 sets a per-attack hit fraction (E-6.24). | `F:weapon` §7; overview T-41 |
 | EC-06-67 | Internal Bleeding's "fire rate < 2.5" test uses the attack's modded FR from E-6.2; bows use their hidden fire rate, not the bow cycle (`02` owns the rule). Sources disagree for Cinta: the Internal Bleeding notes give 1.5 (`F:addmul` §8), data `FireRate` 0.667 (1.0 most bows, Kuva Bramma and Nataruk 0.667 in both); the data value is supplied, flagged for `02`. | `F:addmul` §8; `D:Cinta` |
 | EC-06-68 | Accessibility auto-fire option: Semi and Burst fire like automatics; it does not apply to Duplex or Charge; whether it changes the achievable rate is not stated on the page (UNVERIFIED); not modelled. | `W:Trigger_Type` L26; `F:weapon` §1.2 |
@@ -2116,7 +2150,7 @@ scope" rows name the owner or the reason.
 | EC-06-96 | Falloff ranges without a `Reduction`, or with a zero placeholder on a non-AoE attack: no falloff, flagged beyond the start range; the progenitor bonus still falls off over that range (E-6.21). | 8.1, 8.3; AC-163 |
 | EC-06-97 | Shots per magazine are whole: rounds that do not pay for another shot never become one, since the reload only tops the magazine up (Stahlta with Primary Compression 2 shots, not 2.93; EFV-5 Jupiter "Buckshot" 4, not 4.33). ρ above 1 is an error, not a result. | 6.2, E-6.27, E-6.29; `W:Ammo` §Ammo Efficiency (rev 2839222), `W:Quellor` §Notes (rev 2791906); AC-171 |
 | EC-06-98 | Onos form: 8 beam ticks, then the charged shot in place of the ninth; after it 7 ticks per charge. One form of 350 rounds gives 50 ticks and 6 charged shots in 28 s; a charged shot has full damage with fewer than 50 rounds left. | E-6.34; `W:Onos` §Evolutions (rev 2816914); AC-79 |
-| EC-06-99 | Instant reload and ammo refund by chance (Furis, Phenmor, Lato, Strun evolution III) lower the expected cost per shot; kills count 0 unless the user enters them; nothing of it in the Incarnon form. | E-6.37; AC-162; R2-IN-08 |
+| EC-06-99 | Instant reload and ammo refund by chance (Furis, Phenmor, Lato, Strun evolution III) lower the expected cost per shot; kills count 0 in every T-02 mode until the user enters them, against the general default of 5.9; nothing of it in the Incarnon form. | E-6.37; AC-162; R2-IN-08 |
 | EC-06-100 | A no-lead weapon whose reload is shorter than 1/FR (Vectis above +50 % reload speed) still keeps its fire rate (Decision, UNVERIFIED, OQ-638). | 6.2 |
 | EC-06-101 | The alternate fires of Trumna, Trumna Prime, Mausolon, Cortege and Morgha deal five times their module damage, contact and explosion; settled for the contact of the two Trumnas, flagged for the rest (alternative 1). | E-6.38; 4.3; AC-195 |
 | EC-06-102 | Incarnon full cycle (BP-27): the gauge fills by weak-point hits, so with body hits (T-03 = body) the metric is not available except on Torid, Angstrum and Stug, which fill by direct hits. | E-6.35; AC-162 |
@@ -2193,7 +2227,7 @@ Overview questions owned here, restated with the evidence that would settle them
 | OQ-623 | (Closed 2026-11-24: overview 4.1 fresh state "full kill gauge" and T-42 adopted.) Gauge-gated attacks: fresh-state gauge and a usage rate | first use from a full gauge; further uses by BP-20: computed from own hits (Noctua, Grimoire, Nunchasa, Vondar), at 60/u s from T-42, or none (E-6.14a, even spacing a Decision); no steady metrics | game: kills per gauge are on the weapon pages (5 for most, Higasa 10 % per kill) |
 | OQ-624 | Incarnon form inheritance and bow forms: do forms inherit `Spool`/Auto-Spool (Soma), and is the in-form bow cadence `CT + 1/FR` or `CT + nock time` | no spool in forms; `CT + 1/FR` (Paris form 1.8 s per shot) | Soma Incarnon form shot timing; Paris Incarnon form: time of the 20th shot (35.0 s, or 28.35 s with the 0.65 s nock) |
 | OQ-625 | Headshot-only children and the Zymos radial exception: gating by T-03 and target stun capability; head multiplier and headcrit on the Zymos explosion, and whether ΣHS (Deadhead, Target Acquired) also applies | 9.2 (gate: a head part hit, `05` `cc_immune` false, no overguard); 9.6 (`02` flag `radial_parent_part`: the parent's head part P and h, no ΣHS) | Zymos headshot on a Lancer and on an overguarded Eximus: explosion and spore damage numbers |
-| OQ-626 | Returning projectiles: speargun throw cycle (weapon reload or the attack's own `Reload`; scaled by reload speed?), Cedo glaive return time | T_ret = weapon Reload/(1 + RS), by the pages of Javlok, Scourge and Tenet Plinx (6.4); alternative: the attack values 2.0 s (both Ferrox) and 0.6 s (both Scourges); Cedo 5 s | time from throw to throw of Javlok (1.9 or 0.6 s), Ferrox (1.8 or 2.0 s) and Scourge (2.5 or 0.6 s), with and without Fast Hands; Cedo glaive return timing |
+| OQ-626 | Returning projectiles: speargun throw cycle (weapon reload or the attack's own `Reload`; scaled by reload speed?), Cedo glaive return time; do the alternate fires of Nagantaka, Nagantaka Prime, Kuva Kraken and Zenith use their own `Reload`, which `W:Tenet_Plinx` §Trivia denies | T_ret = weapon Reload/(1 + RS), by §Trivia of `W:Javlok` and `W:Scourge`, the others by analogy (6.4); alternative: the attack values 2.0 s (both Ferrox) and 0.6 s (both Scourges); Cedo 5 s; the four alternate fires: yes, the data values | time from throw to throw of Javlok (1.9 or 0.6 s), Ferrox (1.8 or 2.0 s) and Scourge (2.5 or 0.6 s), with and without Fast Hands; Cedo glaive return timing; reload after the Nagantaka's burst (2.0 or 2.3 s) and the Kuva Kraken's (2.0 or 1.5 s) |
 | OQ-627 | Arbucep volley: ammo per trigger pull (6 or 1) | 6 (one per rocket) | Arbucep magazine counter after one volley |
 | OQ-628 | T-22 groups of two firing attacks of one weapon: shared magazine and alternation | independent schedules; the interface says that each fire mode is calculated as if fired alone (EC-06-89, AC-188) | a product decision, not a game fact: a mixed fire pattern (for example two charged shots, then automatic fire) would be a later feature |
 | OQ-629 | Beam ramp, what is left of OQ-013: does a printed value mean the first tick on every beam (inferred), also on Convectrix and Phage, whose printed values equal the ramp starts of the U22.14 note; when does the first tick fall (t = 0 by `W:Continuous_Weapon`, about 0.11 s by WF r496) | yes; ω = 0 for both; t = 0 | IGT-77 (first number of Ignis Wraith and Embolist against the plateau), extended by Convectrix (0.60 or 0.656) and Phage (0.70 or 0.742); film of the first tick of a slow beam (Embolist, 8 ticks/s) |
@@ -2206,7 +2240,7 @@ Overview questions owned here, restated with the evidence that would settle them
 | OQ-636 | Kohm family: does the game treat the weapon as one attack whose pellets and fire rate spool together, so that the data records "Single Pellet" and "Fully Spooled" are its two ends (E-6.18). Does rapid tapping keep the pellets spooled, as `W:Twin_Kohmak` §Notes suspects, and how long a pause resets them | yes; every tap is unspooled, at the interval 1/r_k | Kohm fired from rest: pellet count and magazine counter of each of the first 12 shots (as for OQ-604), then single taps from a spooled state, slow and as fast as possible |
 | OQ-637 | Real falloff of the attacks whose data have ranges but no `Reduction` (Corvas, Grattler, Kuva Grattler, Kuva Ayanga in space; Vondar, Sweeper, Sweeper Prime) | none, flagged beyond the start range | damage at the end range against point-blank; Vondar at 30 m is part of IGT-65 |
 | OQ-638 | Weapon without a reload lead whose reload is shorter than 1/FR: does the next shot wait for the fire rate | yes (6.2) | Vectis with +80 % reload speed or more: 20 shots in 12.7 s (0.667 s each) or 10.6 s (0.556 s) |
-| OQ-639 | Stug: does the form's explosion grow with the stacks; are stacks above the maximum lost; charge time of the alternate fire (2 s `W:Stug`, 3 s `W:Fire_Rate`); can separate blobs be kept on one enemy | no (200 per detonation, alternative 200 per stack); lost; 2 s; one blob (E-6.36) | form without mods: number of the detonation after 1 and after 5 shots; normal form with +90 % multishot: shots until the detonation; time per charged shot; ten shots spread over one large enemy: one detonation or ten |
+| OQ-639 | Stug: does the form's explosion grow with the stacks; are stacks above the maximum lost; charge time of the alternate fire (2 s `W:Stug`, 3 s `W:Fire_Rate`); can separate blobs be kept on one enemy (`W:Stug_Incarnon_Genesis` §Overview, rev 2817682, recommends "spreading out shots rather than stacking blobs in one spot" for 2 charges per shot, but does not say whether on one enemy or several) | no (200 per detonation, alternative 200 per stack); lost; 2 s; one blob, alternative separate blobs (E-6.36) | form without mods: number of the detonation after 1 and after 5 shots; normal form with +90 % multishot: shots until the detonation; time per charged shot; ten shots spread over one large enemy: one detonation or ten |
 | OQ-640 | Refund and instant-reload perks: does every headshot of a multishot shot roll; does the Furis perk work in the Incarnon form; does an instant reload trigger "on reload" effects | yes; no; no (E-6.37) | Furis with Executioner's Fortune, headshots only: shots until the first real reload (mean 390 without multishot, about 8,400 with +100 % if each projectile rolls); the same in the form |
 | OQ-641 | Computed gauges: does each projectile of the Vondar count as a hit; how much of the filling time does the use itself take | yes, 3 full hits (level `guess`, alternative 18); not subtracted (E-6.14a) | IGT-65: trigger pulls until the gauge is full; Noctua: uses in 5 minutes of continuous fire |
 | OQ-642 | Factor 5 of the gauge-fed alternate fires: true for the explosions and for Mausolon, Cortege and Morgha relative to the module value | 5, flagged, alternative 1 (E-6.38); Trumna's contact is settled by a reading, Trumna Prime's by a verdict | SH-T2: no mods, one shot, contact and explosion read separately |
@@ -2219,9 +2253,12 @@ Overview questions owned here, restated with the evidence that would settle them
 Times in seconds. "Count" = shots with fire time ŝ ≤ t̂_win on the grid of E-6.11. Computed with python3 (reference scheduler in the
 author's scratchpad implementing E-6.8, E-6.9, E-6.10, E-6.11 as revised, E-6.12, E-6.14, E-6.15, E-6.16, E-6.17,
 E-6.18 and the 5.9 evaluation points; f64, repeated addition of intervals; TV-06-01 to TV-06-16 were recomputed with
-it and are unchanged except for the added fourth reload of TV-06-02(a); TV-06-57 to TV-06-64 and every vector that
-walks a magazine were computed again on 2026-12-30 with a scheduler written from the equations). Tolerances for golden tests: times 1e-6 s, ratios 1e-9 relative. All with d = 0, T-02 irrelevant (no
-conditional sources) unless stated.
+it and are unchanged except for the added fourth reload of TV-06-02(a)). On 2026-12-30 every vector that walks a schedule
+was computed again with a second scheduler written from the equations as they now stand, and the printed values were
+reproduced: TV-06-01 to -10, -12, -14, -15, -17 to -26, -28 to -31, -34 to -45, -47, -49 to -51, -53 to -55 and -57 to
+-64. The other ten (TV-06-11, -13, -16, -27, -32, -33, -46, -48, -52, -56) hold no walked magazine and were not run again.
+Tolerances for golden tests: times 1e-6 s, ratios 1e-9 relative. All with d = 0, T-02 irrelevant (no conditional sources)
+unless stated.
 
 **TV-06-01 Auto (Braton Prime, Speed Trigger).** FR0 9.58, ΣFR 0.60, Mag 75, c 1, R0 2.15, RS 0, AUTO, t_win 20.
 FR = 15.328. Shot 75 (index 74) at 4.827766; reloads [4.893006, 7.043006], [11.936013, 14.086013], [18.979019,
@@ -2450,9 +2487,10 @@ count 12 (a whole-magazine reading would give 8).
 
 **TV-06-43 Gauge-gated attack (Trumna "Grenade Impact").** Filled by kills, BP-20 `single_use`. One shot at t = 0 in every
 window (fresh full gauge); its "Grenade Bounce AoE" child 1 instance; `dps_burst` and `dps_sustained` not produced. With
-T-42 u = 6 uses per minute: uses at 0, 10, 20 s, so 3 in a 20 s window (the use at exactly 20 counts on the grid). Damage without mods with `attack_dmg_factor` 5
-(E-6.38): contact 100 × 5 = **500** Impact; explosion 1,000 × 5 = 5,000 Heat (flagged, alternative 1,000). With +165 %
-base damage and a CO factor of 2.6: 500 × 2.65 × 2.6 = **3,445**, the reading PB22 Primaries r114.
+T-42 u = 6 uses per minute: uses at 0, 10, 20 s, so 3 in a 20 s window (the use at exactly 20 counts on the grid).
+Damage without mods with `attack_dmg_factor` 5 (E-6.38): contact 100 × 5 = **500** Impact; explosion 1,000 × 5 = 5,000
+Heat (flagged, alternative 1,000). With +165 % base damage and a CO factor of 2.6: 500 × 2.65 × 2.6 = **3,445**, the
+reading PB22 Primaries r114.
 
 **TV-06-44 Time grid (E-6.11, overview CD-14).** AUTO FR 10, Mag 1000, t_win 6: the 61st shot (index 60) accumulates to
 5.999999999999995 in f64; its grid value is 6,000,000 µs = t̂_win, so it is in the window (count **61**) and compares
@@ -2572,7 +2610,8 @@ explosion 114 → 296.4.
 6.25 (4.75 + 1.5) for 675. (e) Incarnon form, 120 rounds: 24 detonations at 1.0, 2.25, ..., 29.75 with 5 stacks, 200 each
 (375 with X = 175; alternative reading 1,000 and 1,175), one tick of 50 (225) per blob, 5 secondary projectiles each.
 (f) Charged alternate fire (CT0 2.0, c 10): 2.0, 4.25, reload [4.5, 6.5], 8.5, ...; count 6, 750 each. (g) Gauge: 1 charge
-per hit and 1 per detonation reach 30 charges with the 28th shot, at 8.75 s.
+per hit and 1 per detonation reach 30 charges with the 28th shot, at 8.75 s. Alternative, separate blobs (OQ-639): 2
+charges per shot, so 15 shots; the last at 3.5 s, its detonation at 5.0 s.
 
 **TV-06-63 Incarnon full cycle (E-6.35, Phenmor).** Normal form SEMI FR0 3, Mag 30, R0 2.8, MS 1, T-03 = head; Mag_inc 408,
 g_inc 34: h_fill = 12, N_fill 12, T_fill 3.666667; T_sw 2.8; T_form 49.526461: T_full = **58.793127** s, 84.2385 % of it in
@@ -2584,7 +2623,8 @@ T_full 57.459794. Hits to fill of other weapons: Vectis 5, Gorgon 30, Felarx 30 
 0.6; Mag 6: 10 shots per magazine instead of 6, reload [4.0, 7.75], count 30, ρ = 0.516129 instead of 0.390244. (b) Furis
 "Executioner's Fortune", Mag 35, headshots, MS 1: q = 0.1, N_ir = (0.9^(−35) − 1)/0.1 = 389.495756, c_net 0.08986, ρ =
 0.965303 instead of 0.714286. MS 1.6: q = 1 − 0.9 × 0.94 = 0.154, N_ir 2,255.631355. Body hits: q = 0, c_net 1.
-(c) Lato "Exact Penance", Mag 15, 10 % of the shots kill: q = 0.05, N_ir 23.16939; no kills entered: 15.
+(c) Lato "Exact Penance", Mag 15, 10 % of the shots kill: q = 0.05, N_ir 23.16939; no kills entered: 15 in every T-02
+mode (u = 1, the default of 5.9, would give q = 0.5 and N_ir 65,534).
 
 ---
 

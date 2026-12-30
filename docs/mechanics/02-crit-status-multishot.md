@@ -80,7 +80,8 @@ Boundary rules used in this document:
   (they reuse the parent's k and c_k) and their status rule is E-14's (`04`). DoT ticks (`dot_tick`) and special
   instances (Blast fuse hit, Magnetic break proc) never roll crit, status, Hunter Munitions, Internal Bleeding,
   Hemorrhage, Magnetic Welt, Seeking Talons, Encumber or a proc-triggered arcane here (`W:Seeking_Talons`: "All
-  sources of damage except for DoT Status Effects"; DoT inherits crit per E-13).
+  sources of damage except for DoT Status Effects"; DoT inherits crit per E-13). In the game Melee Scourge also triggers on
+  Blast proc damage and on Xata's Whisper; that is not modelled (E-2.20, OQ-241).
 
 ---
 
@@ -106,7 +107,7 @@ Boundary rules used in this document:
 | `strength` (Str) | for Strength-scaled values | `04` / T-20 |
 | T-03 hit location (incl. `part(<name>)`), T-18 flat crit (modes `flat`, `covenant` and `wrathful_advance`), T-26 custom stats, T-32 weak spots, T-38 aiming and zoom (gates of `04` entries), T-41 pellet hit fraction, T-44 entries `negative_types` and `second_slash` | toggles | 00 §6 |
 | behaviour fields BP-05 `headshot_rule`, BP-15 `hits_on_target`, BP-17 `multishot_base`, BP-18 `generated_pellets`, BP-19 `extra_pellet_stats` (with its `donor` record), BP-24 `absolute_crit`, BP-26 `tau_self`, BP-29 `perk_status_share` | per attack or weapon; each names the variant of a rule below that the attack uses | `10` §2.2 (values, defaults and evidence: `10` §3.4) |
-| hand-authored attack flags (1×-headshot list, speargun throw, radial instance on the parent's part, torso-only attack, conditional forced procs) | per attack | `docs/data` (section 4.10) |
+| hand-authored attack flags (1×-headshot list, speargun throw, attack without multishot or without target-state crit terms, radial instance on the parent's part, torso-only attack, conditional forced procs) | per attack | `docs/data` (section 4.10) |
 
 ---
 
@@ -123,7 +124,7 @@ Symbols added (prefixed per 00 §0.3):
 | `ms_base_add` | MS0+ | count | flat additions to base multishot before mods (Strun Incarnon "Blazing Barrel" +0.05 per stack; Torid Incarnon "Final Fusillade" +3 on the last shot, Decision) |
 | `ms_scale_base` | MS_s | count | the part of the base multishot that ΣMS multiplies (field BP-17, E-2.1) |
 | `ms_lock` | – | bool | build contains an Acuity mod (Primary Acuity, Pistol Acuity) |
-| `ms_applies` | – | bool | the attack draws its own pellet count from MS (false: child attacks and speargun throws, E-2.1) |
+| `ms_applies` | – | bool | the attack draws its own pellet count from MS (false: child attacks, speargun throws and `no_multishot` attacks, E-2.1) |
 | `ms_pellets` | n_pel | count | pellets of one shot (non-beam) |
 | `ms_innate`, `ms_generated` | n_in, n_gen | count | pellets of a shot that do not count as made by multishot (field BP-18), and pellets that do (E-2.2a) |
 | `ms_beam_count` | b | count | beams merged into one tick (beam attacks); the same symbol as `03`'s b |
@@ -132,6 +133,7 @@ Symbols added (prefixed per 00 §0.3):
 | `cc_hs` | ΣCC_HS | bonus | the headshot-only part of the relative crit chance (AX-52 aimed headshots) |
 | `cc_slide` | ΣCC_SL | bonus | the slide-only part of the relative crit chance (Maiming Strike, riven "Critical Chance for Slide Attack") |
 | `cc_abs_count` | ν_abs | 1 or 2 | how often ΣCC_abs enters the crit chance (field BP-24, E-2.4) |
+| `cc_set` | CC_set | fraction | value that replaces the whole crit chance on a hit on a Crystallize growth (3.00; none by default) (E-2.4) |
 | `cc_mult` | M_cc | factor | multipliers on the whole crit chance, 1 by default: Deadly Maneuvers, King's Gambit on bodyshots, custom p.d (E-2.4) |
 | `cc_roll` | CC_r | fraction | `max(0, CC)`: the value the tier is rolled from |
 | `cd_base_cond`, `cd_base_cond_thr` | CDM0c, θ_P | factor, fraction | conditional base crit multiplier addition and its CC threshold, per weapon perk (Braton and Furis Incarnon "Prelude of Might") |
@@ -187,13 +189,14 @@ E-2.1  Modded multishot of an attack
                                     06 E-6.24 (one per parent projectile p_i, or one per hitscan/beam shot, times the
                                     child's data Multishot K_c as a cluster count, never scaled by ΣMS)
   elif speargun throw (hand flag):  MS = 1                                      ("Spear Throw" attacks, section 4.10)
+  elif `no_multishot` (hand flag):  MS = 1                                      (Coda Bassocyst "Alt-Fire", section 4.10)
   elif ms_lock:                     MS = MS0                                    (Acuity: base value, every bonus and penalty ignored)
   else:                             MS = max(1, MS_b + MS_s·ΣMS')
   MS_b = MS0 + MS0+
   MS_s = MS_b           field BP-17 (`multishot_base`) = MS0, the default:  MS = max(1, (MS0 + MS0+)·(1 + ΣMS'))
        = MS_b − 1       BP-17 = MS0 − 1:  Phage and the beam of Phantasma
   ΣMS' = 1.6·ΣMS on Torid Incarnon-form attacks with Plentiful Mayhem, else ΣMS          (Decision, UNVERIFIED, OQ-230)
-  ms_applies = (parent(a) = none) and not speargun throw
+  ms_applies = (parent(a) = none) and not speargun throw and not `no_multishot`
 ```
 
 - Child attacks: a radial child is created by its parent's hit (00 §2.3) and "AoE does not scale off multishot" for
@@ -272,6 +275,11 @@ Attacks with `ms_applies = false` (E-2.1):
 
 - Speargun thrown component: "Multishot has no effect on the thrown component of Spearguns" (`W:Multishot`
   §Spearguns). Hand flag (section 4.10).
+- Coda Bassocyst "Alt-Fire": the mite "does not benefit from Multishot, neither in terms of total damage nor the number of
+  hit enemies" (`W:Coda_Bassocyst`). The data's `Multishot = 6` is the number of enemies that one shot latches on to
+  ("latches up to 6 enemies"), not a pellet count. So the single target takes one instance and ΣMS has no effect. That
+  the six never share one enemy is our reading (UNVERIFIED, OQ-244). Hand flag `no_multishot` (section 4.10); the tick
+  schedule of the mite is `06`'s.
 - Every child attack (`06` E-6.23), with its instance count from `06` E-6.24. This covers the area attacks of continuous
   weapons that the data has (Gaze (Primary)), hitscan explosions (Opticor, Opticor Vandal, Trumna, Ferrox, Tenet Ferrox,
   Ambassador alt, Braton and Burston Incarnon radial; `F:weapon` §10.1, `F:addmul` §1 catalogue "AoE does not scale off
@@ -322,7 +330,11 @@ E-2.4  Crit chance of damage instance i
   R_i    = ΣCC_rel + wp_i·ΣCC_WP + hs_i·ΣCC_HS + sl_i·ΣCC_SL                     (one additive bucket, D-023)
   CC_raw = ( CC_b·(1 + R_i) + ν_abs·ΣCC_abs,i )·M_cc
   ν_abs  = 1 ;  2 where field BP-24 (`absolute_crit`) = twice (the two homing-spore attacks of Zymos)
-  CC     = max(CC_min, CC_raw)
+  CC     = CC_set                 if instance i is a direct hit on a crystal growth of Crystallize (3.00, 04 §5.6);
+                                  every other term is ignored, King's Gambit and CC_min included; wp_i = hs_i = 0
+         = 0                      else if King's Gambit is active and wp_i = 0    (its factor 0 also beats CC_min:
+                                                                                  Decision, UNVERIFIED, OQ-243)
+         = max(CC_min, CC_raw)    otherwise
   CC_r   = max(0, CC)                                       (CC ≤ 0: no hit can crit)
   ΣCC_abs,i = ΣCC_abs,static + rad_i'·punc_cc(n_PUN) + cov_i
   wp_i   = 1 if instance i is a direct (non-radial) hit on a weak point (head weak point, non-head weak point or
@@ -330,7 +342,8 @@ E-2.4  Crit chance of damage instance i
   hs_i   = 1 if instance i is a direct hit on a part with the headshot flag (hs_p of E-2.10; a weak spot does not
            change it), else 0;   sl_i = 1 on instances flagged `slide` by 07, else 0
            (wp_i, hs_i: a radial instance whose field BP-05 is `can_headshot` counts as a direct hit here, E-2.10)
-  rad_i' = 1 for non-radial instances, 0 for radial instances
+  rad_i' = 1 for non-radial instances, 0 for radial instances and for attacks with the hand flag `no_target_crit`
+           (Coda Bassocyst "Alt-Fire", section 4.10)
   cov_i  = min(v_cov, 0.5) if wp_i = 0 ;  min(4·v_cov, 2.0) if wp_i = 1          (v_cov: Covenant value from 04, or
                                                                                   the T-18 value in mode `covenant`)
   punc_cc(n) = 0.05·n (03), n up to the Puncture cap of 03 E-3.2: 5 on a normal enemy, 6 while the weapon that applies
@@ -343,6 +356,15 @@ Zymos (BP-24). "The Zymos has absolute crit bonuses like enervate applied twice 
 bonuses twice (2x) currently" (NF-5). The rule covers "Homing Spore Contact" and "Homing Spore Explosion". An older tip
 on the Zymos page says that the first of the two is also multiplied by the relative bonuses; that reading, and the
 doubled critical damage, which no field covers yet, are open (UNVERIFIED, OQ-239).
+
+Crystallize and King's Gambit. Citrine's growth "sets weapon Critical Chance to 300%", and "Set Critical Chance ignores all
+other modifiers, whether from mods or Warframe abilities"; the growth is neither a weak point nor a headshot
+(`W:Crystallize`). It is therefore a set value, not a member of ΣCC_abs, and Vigilante can still raise the tier (E-2.6).
+That also gives the exception on the Sicarus page: King's Gambit is "multiplicative with all sources of Critical Chance,
+effectively making non-headshot critical hits impossible", and "Crystallize is an exception to this"
+(`W:Sicarus_Incarnon_Genesis`). The page names no other exception, so Smeeta's Charm, which "sets minimum Critical Chance"
+(`W:Charm`), is read as not being one: a bodyshot stays at 0 under the Charm buff (Decision, UNVERIFIED, OQ-243; the
+alternative is 2.0). The other members of M_cc stay inside the floor.
 
 ΣCC_rel in E-2.4 is the general relative bucket; ΣCC_WP, ΣCC_HS and ΣCC_SL are its hit-context-dependent parts. They
 are separate symbols because their gate is structural (the part hit, the slide flag), not a T-02 condition: under T-02
@@ -379,9 +401,10 @@ catalogue counts Despair at 60 + 60 = 120 damage. This concerns four perks of De
 | ΣCC_WP (weak-point hits only) | Primary/Pistol Acuity, Worthy Comradery, Cascadia Accuracy (+3.00 at max rank, On Roll, 4 s; value `04`), Cyte-09 passive, riven Weak Point Critical Chance (D-010), Incarnon "Critical Chance on Weakpoint Hits" (incl. Sicarus "King's Gambit" +1.50), custom p.f |
 | ΣCC_HS (headshot hits only) | AX-52 aimed headshots +4.00 |
 | ΣCC_SL (`slide` instances only) | Maiming Strike +1.50, riven "Critical Chance for Slide Attack" (`04` riven mapping) |
-| ΣCC_abs | Arcane Avenger, Cat's Eye, Covenant (`cov_i`), Wrathful Advance (melee and exalted melee only: "melee final critical chance", `W:Wrathful_Advance`), Puncture `punc_cc(n_PUN)` (non-radial only), Secondary Enervate, Shadow Haze, Piercing Navigator (since U40, EC-02-16; 00 §2.4 `sum_cc_abs`), Lanka zoom, buffing fields with flat crit chance (Mutalist Quanta and Simulor +0.25 per field, Mandonel +0.10), Ballistic Bullseye, Concentrated Arrow, Crystallize, Shroud of Dynar, Hunter Synergy, Phenmor "Survivor's Edge" +0.10, Phenmor and Laetum "Elemental Excess" −0.10 (negative), Felarx "Brutal Edge" +0.10 and "Racking Wrath" −0.10, Galariak Prime's passive (+0.10 per distinct status type on the target; Bind, Marrow and Rend do not count, `W:Galariak_Prime`), T-18 (mode `flat`: the value, on the weapons of its scope; mode `wrathful_advance`: 2.00·Str native or 1.00·Str subsumed, on melee and exalted melee only, never on guns; mode `covenant` enters as `cov_i` on all weapons; 00 §6.1), custom p.e |
+| ΣCC_abs | Arcane Avenger, Cat's Eye, Covenant (`cov_i`), Wrathful Advance (melee and exalted melee only: "melee final critical chance", `W:Wrathful_Advance`), Puncture `punc_cc(n_PUN)` (non-radial only), Secondary Enervate, Shadow Haze, Piercing Navigator (since U40, EC-02-16; 00 §2.4 `sum_cc_abs`), Lanka zoom, buffing fields with flat crit chance (Mutalist Quanta and Simulor +0.25 per field, Mandonel +0.10), Ballistic Bullseye, Concentrated Arrow, Shroud of Dynar, Hunter Synergy, Phenmor "Survivor's Edge" +0.10, Phenmor and Laetum "Elemental Excess" −0.10 (negative), Felarx "Brutal Edge" +0.10 and "Racking Wrath" −0.10, Galariak Prime's passive (+0.10 per distinct status type on the target out of the page's list: Impact, Puncture, Slash, Heat, Cold, Electricity, Toxin, Radiation, Gas, Magnetic, Viral, Corrosive, Void, Tau; "Bind, Marrow, and Rend procs do not count"; Blast is not on the list, perhaps an omission of the page: not counted, flagged, OQ-245; `W:Galariak_Prime`), T-18 (mode `flat`: the value, on the weapons of its scope; mode `wrathful_advance`: 2.00·Str native or 1.00·Str subsumed, on melee and exalted melee only, never on guns; mode `covenant` enters as `cov_i` on all weapons; 00 §6.1), custom p.e |
 | CC_min | Smeeta Charm crit buff 2.0 (floor, not an addition) |
-| M_cc | Deadly Maneuvers (Magnus); Sicarus "King's Gambit": factor 0 on instances with wp_i = 0 ("multiplicative with all sources of Critical Chance, effectively making non-headshot critical hits impossible"; Crystallize is an exception; `W:Sicarus_Incarnon_Genesis`); custom p.d |
+| CC_set | Crystallize 3.00, on direct hits on a crystal growth only (replaces the whole crit chance; condition `04` §5.6) |
+| M_cc | Deadly Maneuvers (Magnus); Sicarus "King's Gambit": factor 0 on instances with wp_i = 0 (beats CC_min; CC_set is the exception; `W:Sicarus_Incarnon_Genesis`); custom p.d |
 
 Sources for the table: `W:Critical_Hit` source galleries; `F:addmul` §2, §5, §6, §10; `F:buffs` §1.8, §1.9, §1.12,
 §8, §11; `F:melee` §4.1, §5, §7; `W:Lanka` line 43 (flat zoom bonus after mods); `W:Piercing_Navigator` §Notes and U40
@@ -402,7 +425,9 @@ Context rules (each instance computes its own CC):
   Activated Effects), so a non-head weak point has `hs_i = 0`.
 - Slide-only terms (ΣCC_SL) apply only to instances that `07` flags `slide` (`07` §7.5).
 - `punc_cc` uses the Puncture stacks on the target just before the instance (CD-04) and is excluded for radial
-  instances and abilities (`F:status` §4.2, `W:Critical_Hit` absolute list).
+  instances and abilities (`F:status` §4.2, `W:Critical_Hit` absolute list). Coda Bassocyst's alt-fire is not radial but
+  takes neither `punc_cc` nor `cold_cd`: it "does not benefit from Puncture or Cold critical increases"
+  (`W:Coda_Bassocyst` §Known Bugs; `known_bug`, on by default, `10` §3.3).
 - Melee combo hooks use the combo multiplier M of the hit supplied by `07` (whether a heavy uses M before or after the
   consumption is `07`'s, `F:addmul` open 12). `(M − 1)` form since U26 (`F:addmul` §2).
 - Heavy attacks add the doubled True Steel family / melee riven entries to ΣCC_rel (`07`, `F:melee` §4.1).
@@ -580,7 +605,7 @@ E-2.9  Target-state averaging (EV, CD-13)
   E_{nC}[CDM] = ( Q(nP)·(1 + ΣCD_rel) + ΣCD_abs,static + doughty + rad_i'·E[cold_cd(n_COL)] )·M_cdf   (linear in cold_cd)
   Q(nP) = Q of E-2.5 with cond_i = [CC_i(nP) < θ_P]
   P(k ≥ 1) = Σ_{nP} P(nP)·min(1, CC_r(nP))   (π_p = 0)
-  radial instances: CC_i and CDM_i do not depend on n_PUN, n_COL (rad_i' = 0); the sums collapse to one term
+  instances with rad_i' = 0: CC_i and CDM_i do not depend on n_PUN, n_COL; the sums collapse to one term
 ```
 
 E[k | CC] is piecewise linear in CC (the `min(1, CC_r)` of Vigilante, the CC_min floor, the 0 clamp), and CDM_i is a
@@ -806,12 +831,17 @@ E-2.11b Cross-stat evolution perks (base bonuses, added before mods)
 ```
 
 "Increase Base Status Chance by 30% of current Critical Chance, up to 40%"; the maximum "is gained at 134% Critical
-Chance" (`W:Sicarus_Incarnon_Genesis`); on Destreza "when the weapon's final status chance is 140%"
+Chance" (`W:Sicarus_Incarnon_Genesis`) and "at 134% total Critical Chance, requiring +345% Critical Chance to reach"
+(`W:Vectis_Incarnon_Genesis`); on Destreza "when the weapon's final status chance is 140%"
 (`W:Destreza_Incarnon_Genesis`). So "current" is the final modded value and the cap is on the bonus (0.30 × 1.34 = 0.40;
-0.25 × 1.40 = 0.35). In a form the perk reads the form's own chance. The list of what CC_x contains (Galvanized
-Crosshairs, Secondary Outburst, Cascadia Overcharge, Arcane Avenger, Secondary Enervate, Covenant's base value, Cat's
-Eye) and leaves out is stated for Sicarus; for Cestra and Vectis it is assumed, and that target stacks stay out is a
-Decision (UNVERIFIED, OQ-220). No weapon has both directions, so there is no loop.
+0.25 × 1.40 = 0.35). In a form the perk reads the form's own chance.
+
+What CC_x contains. The Sicarus page lists Galvanized Crosshairs (both parts, while aiming), Secondary Outburst, Cascadia
+Overcharge, Arcane Avenger, Secondary Enervate, the passives of Yareli and Zephyr, Covenant's base value and Cat's Eye; not
+King's Gambit, Cascadia Accuracy, Crystallize or Shadow Haze. The Vectis page says that "Critical chance from Primary Acuity
+does not work, however Galvanized Scope does", which is the same rule: Acuity is a weak-point bonus (ΣCC_WP), and CC_x is
+the value of a body hit. The Cestra page gives no list, so the rule is assumed there. No page names the target's Puncture
+stacks; leaving them out is a Decision (UNVERIFIED, OQ-220). No weapon has both directions, so there is no loop.
 
 Sources: `F:core` §13; `F:status` §2.1, §4.15; `W:Status_Effect` §Status Chance, §Multishot ("the status chance on a
 listed weapon in the Arsenal is the probability that each pellet will individually proc"), §Average Procs, §Trivia
@@ -989,6 +1019,13 @@ Melee Scourge: "adds a 15% chance to inflict random Status Effects on hit", 2 / 
 it still works, "6x combo or higher will prevent it"; "Does not apply Tau, Bind, Marrow, Rend" (`W:Melee_Scourge`;
 AC-29). The page does not say whether the seven types can repeat (OQ-241).
 
+Two more triggers of Melee Scourge are on the page and are **not modelled**: "Blast proc damage can trigger the effect", and
+it "applies to some Extra Hit effects" (Xata's Whisper "Works", Toxic Lash "Does not work"; the other tested rows are
+Duviri decrees, except the untested Vulcan Blitz). Both are instances that roll no procs in this document (section 1): the
+extra hit and its procs belong to `04` (E-14, E-4.13), the Blast detonation to `03`. The page does not say with which chance
+or how often they trigger, and a Blast proc from the arcane could trigger it again. Until `04` has an entry for them, the
+arcane is slightly too weak on a build with Blast or Xata's Whisper (Decision, UNVERIFIED, OQ-241).
+
 Proc-name mapping (weapon and stance data). Names are normalised by removing spaces before the lookup (the data writes
 "Tesla Chain" and "Big Stagger", `Module:Stances/data`, `Module:Weapons/data`): Impact, Knockback → IMP; Puncture,
 Weakened → PUN; Slash, Bleed → SLA; Heat → HEA; Cold → COL; Electricity, TeslaChain → ELE; Toxin → TOX; Blast, Detonate
@@ -1065,6 +1102,7 @@ E-2.16  Per instance (mechanic ids "hm", "st")
   Seeking Talons (target marked, 04):  x_ST = Bernoulli(p_ST) if no SLA on the instance from any source above
            p_ST = min(1, 0.75·Str)                   Str: Garuda's Ability Strength (04, T-20)
   Hunter Munitions is NOT suppressed by a rolled SLA (it stacks with a status-chance Slash)
+  attack with the hand flag `no_talons` (Coda Bassocyst "Alt-Fire", W:Coda_Bassocyst §Known Bugs):  p_ST = 0
 ```
 
 Sources: `W:Hunter_Munitions` (U22.3) §Notes: "30 % trigger chance is independent ... not affected by the weapon's
@@ -1231,22 +1269,27 @@ Encumber).
 
 ### 4.8 Order of operations for one shot
 
-1. Shot from the schedule (`06`, `07`). Draw `n_pel` (E-2.2) or `b` (E-2.3); child attacks draw nothing (E-2.1). 2. For
-each pellet j = 0 ... n_pel − 1 in order (CD-04: each pellet reads the target state as it was before the shot for
-debuffs, and the CO count including earlier pellets, `04`): 1. Hit context: own or donor stats (E-2.2a), part r_i (T-03
-or `torso_only`, `05`; radial and `radial_parent_part` rules of E-2.10), χ_i and ς_i, RAG before the shot (`03` E-3.13),
-radial flag, combo M and heavy flag (`07`), active conditions (T-02). 2. CC (E-2.4) → CC_r. 3. CDM (E-2.5): conditional
-base addition from CC, quantization in f32, then mods, Cold, Doughty, field. 4. Tier k (E-2.6): crit roll, Vigilante,
-promotion; k = 0 without draws when χ_i = 0. 5. Part and h (E-2.10, E-2.8); crit factor c_k. 6. SC (E-2.11) with Tau
-stacks before the shot. 7. Rolled procs: N, then N type draws; immunity and ragdoll filtering (E-2.12, E-2.13). 8.
-Forced procs (weapon traits, stance, buffs) (E-2.14), then the random-type and chance procs of E-2.20. 9.
-Impact-triggered procs (E-2.15), then Hunter Munitions and Seeking Talons (E-2.16), then Flashing Bleed (E-2.15). 3.
-Zero-delay child instances of the same proc event (`08` §4.2), in (p, q) order: steps 2.1-2.9 with the radial rules. 4.
-Encumber, once per proc event over the instances of steps 2 and 3 in that order (E-2.17); then per instance Archon
-Continuity / Vitality (E-2.17a), Primary Debilitate (E-2.17b) and other proc-triggered arcanes (`04`). 5. Hand over (k,
-c_k, h, Part, proc list) of every instance to E-12/E-13/E-14; damage is applied before the procs (CD-04, `03`). 6.
-Beams: steps 2.1-2.9 once per tick with the merged instance, then step 4 with the tick as the only direct instance.
-Delayed children: steps 2.1-2.9 and 4 in their own proc event.
+1. Shot from the schedule (`06`, `07`). Draw `n_pel` (E-2.2) or `b` (E-2.3); child attacks draw nothing (E-2.1).
+2. For each pellet j = 0 ... n_pel − 1 in order (CD-04: each pellet reads the target state as it was before the
+   shot for debuffs, and the CO count including earlier pellets, `04`):
+   1. Hit context: own or donor stats (E-2.2a), part r_i (T-03 or `torso_only`, `05`; radial and `radial_parent_part`
+      rules of E-2.10), χ_i and ς_i, RAG before the shot (`03` E-3.13), radial flag, combo M and heavy flag (`07`),
+      active conditions (T-02).
+   2. CC (E-2.4) → CC_r.
+   3. CDM (E-2.5): conditional base addition from CC, quantization in f32, then mods, Cold, Doughty, field.
+   4. Tier k (E-2.6): crit roll, Vigilante, promotion; k = 0 without draws when χ_i = 0.
+   5. Part and h (E-2.10, E-2.8); crit factor c_k.
+   6. SC (E-2.11) with Tau stacks before the shot.
+   7. Rolled procs: N, then N type draws; immunity and ragdoll filtering (E-2.12, E-2.13).
+   8. Forced procs (weapon traits, stance, buffs) (E-2.14), then the random-type and chance procs of E-2.20.
+   9. Impact-triggered procs (E-2.15), then Hunter Munitions and Seeking Talons (E-2.16), then Flashing Bleed (E-2.15).
+3. Zero-delay child instances of the same proc event (`08` §4.2), in (p, q) order: steps 2.1-2.9 with the radial rules.
+4. Encumber, once per proc event over the instances of steps 2 and 3 in that order (E-2.17); then per instance Archon
+   Continuity / Vitality (E-2.17a), Primary Debilitate (E-2.17b) and other proc-triggered arcanes (`04`).
+5. Hand over (k, c_k, h, Part, proc list) of every instance to E-12/E-13/E-14; damage is applied before the procs
+   (CD-04, `03`).
+6. Beams: steps 2.1-2.9 once per tick with the merged instance, then step 4 with the tick as the only direct instance.
+   Delayed children: steps 2.1-2.9 and 4 in their own proc event.
 
 The draws listed with mechanic ids are the only random draws of this document; `08` fixes the keying `(seed, run,
 attack, event index, mechanic id)` (U-6), with the instance anchor of `08` E-8.0. Draw order within one instance:
@@ -1308,6 +1351,9 @@ one_x_variant  = standard | heads_only | no_conditions
                              (Sporelacer); no_conditions also drops ΣHS and sets hs_i = 0 (Coda Bassocyst alt-fire)
 hs_unique      = factor      M_hsu (Cernos Prime 1.5); otherwise a positive ExtraHeadshotDmg is a ΣHS entry (OQ-221)
 speargun_throw = bool        E-2.1 (MS = 1)
+no_multishot   = bool        E-2.1 (MS = 1; the data's `Multishot` is not a pellet count)
+no_target_crit = bool        E-2.4, E-2.5: rad_i' = 0, no `punc_cc` and no `cold_cd` on a non-radial attack
+no_talons      = bool        E-2.16: Seeking Talons never rolls
 radial_parent_part = bool    E-2.8, E-2.10: a radial child evaluated on its parent instance's part record (P, h,
                              tier_add, crit_disabled, status_ok), otherwise radial (06 §9.6, OQ-625); allowed only on a
                              child whose parent is a direct attack (data-build check)
@@ -1323,16 +1369,18 @@ rule           = optional special rule id ("cedo", "evensong", "microwave")
 
 Rows the research identified: the 1×-headshot hand list of section 4.5 mapped to attacks (for example "Dread Incarnon
 Genesis" → the Dread Incarnon-form attacks, "Lizzie's Primary Fire and Waves" → two attacks); speargun throw attacks
-("Spear Throw", "Spear Throw Impact"); `radial_parent_part` on Zymos "Headshot Explosion" (`06` §9.6; not on its spore
-children, nor on Vectis "Incarnon Form Headshot AoE"); `torso_only` on every attack of Regulators and Regulators Prime,
-Mesa's Peacemaker (`M:Weapons` secondary L6972, L7017; "Peacemaker targets the enemy's torso", `W:Peacemaker` L84; `06`
-§7.5 names this document as the owner of the rule); conditional forced procs of the `W:Internal_Bleeding`,
-`W:Hemorrhage` and `W:Magnetic_Welt` tips (distance, direct hit, full charge, last shot, alt-fire explosion; section
-4.7.2); the forced Impact proc of the Lex, Latron and Latron Wraith Incarnon forms (section 4.7.2; `always`); Evensong 7
-Puncture (the data lists 2); Cedo alt-fire explosion (rule `cedo`); Nukor and Kuva Nukor Microwave (rule `microwave`,
-OQ-215). Weapon traits that change a bucket (AX-52 ΣCC_HS 4.0 while aiming, Synapse ΣHS 0.2) are effects in `04`'s
-catalogue, not attack flags. The values of the behaviour fields (section 2), the donor records of E-2.2a among them, are
-`10`'s records, not attack flags either. A data-build check MUST list every hand-list entry that maps to no attack.
+("Spear Throw", "Spear Throw Impact"); `no_multishot`, `no_target_crit` and `no_talons` on Coda Bassocyst "Alt-Fire"
+(`W:Coda_Bassocyst`; its headshot rule is `one_x_variant = no_conditions`); `radial_parent_part` on Zymos "Headshot
+Explosion" (`06` §9.6; not on its spore children, nor on Vectis "Incarnon Form Headshot AoE"); `torso_only` on every
+attack of Regulators and Regulators Prime, Mesa's Peacemaker (`M:Weapons` secondary L6972, L7017; "Peacemaker targets
+the enemy's torso", `W:Peacemaker` L84; `06` §7.5 names this document as the owner of the rule); conditional forced
+procs of the `W:Internal_Bleeding`, `W:Hemorrhage` and `W:Magnetic_Welt` tips (distance, direct hit, full charge, last
+shot, alt-fire explosion; section 4.7.2); the forced Impact proc of the Lex, Latron and Latron Wraith Incarnon forms
+(section 4.7.2; `always`); Evensong 7 Puncture (the data lists 2); Cedo alt-fire explosion (rule `cedo`); Nukor and Kuva
+Nukor Microwave (rule `microwave`, OQ-215). Weapon traits that change a bucket (AX-52 ΣCC_HS 4.0 while aiming, Synapse
+ΣHS 0.2) are effects in `04`'s catalogue, not attack flags. The values of the behaviour fields (section 2), the donor
+records of E-2.2a among them, are `10`'s records, not attack flags either. A data-build check MUST list every hand-list
+entry that maps to no attack.
 
 ---
 
@@ -1406,6 +1454,7 @@ Crit chance
 - **EC-02-13** Relative bonuses multiply base CC; absolute bonuses are added after; negative absolute entries (Laetum
   −10 points) are allowed; CC ≤ 0 means no crit. `W:Critical_Hit`; `W:Calculating_Bonuses` overview (`F:core` §8).
 - **EC-02-14** Smeeta Charm sets CC to 2.0 if lower; higher CC is unaffected; with Vigilante red crits are possible.
+  Exception: bodyshots under King's Gambit (EC-02-78).
   `W:Charm` lines 34, 92-93, 105-106 (patch note fixing Charm lowering higher CC). `W:Universal_Weapon_Bonuses` "+200 %"
   loses (`F:buffs` Q5).
 - **EC-02-15** Covenant: flat after mods; ×4 on weak-point hits; caps 0.5 body and 2.0 weak point; Sonar spots count as
@@ -1619,8 +1668,9 @@ Procs
   `F:weapon` §3.3.
 - **EC-02-78** Attacks that cannot crit (Exalted Blade's slam radial) carry CC0 = 0 in data (→ 07). Sicarus Incarnon's
   "King's Gambit" gives "x0 Critical Chance on Bodyshots, +150% Critical Chance on Weakpoint Hits": M_cc = 0 on
-  instances with wp_i = 0, +1.50 in ΣCC_WP otherwise; Citrine's Crystallize is an exception to the ×0. That a non-head
-  weak point is no bodyshot here is a Decision (UNVERIFIED). `F:melee` §13; `W:Sicarus_Incarnon_Genesis`.
+  instances with wp_i = 0, +1.50 in ΣCC_WP otherwise. A hit on a crystal growth of Crystallize still has CC 3.00 (CC_set,
+  E-2.4). The floor of Smeeta's Charm does not lift the 0 (Decision, UNVERIFIED, OQ-243). That a non-head weak point is
+  no bodyshot here is a Decision (UNVERIFIED). `F:melee` §13; `W:Sicarus_Incarnon_Genesis`; `W:Crystallize`; TV-02-06.
 - **EC-02-79** Weapon traits and arcanes of `04`'s catalogue that change crit or procs: Gotva Prime (after a status,
   15 % chance that the next hit's CC is set to 3.00), Sagek Prime (after a crit, 6 % chance that the next shot's SC is set
   to 5.00), Melee Afflictions (+6 stacks of every present status on knockdown, ragdoll or lift; `F:melee` §7) and
@@ -1668,6 +1718,11 @@ Procs
   Furax by analogy (UNVERIFIED, OQ-241). `W:Magistar_Incarnon_Genesis` §Known Bugs.
 - **EC-02-92** Boar's Incarnon form has up to three beams; one of them hits a lone target by default (field BP-15; E-2.3,
   OQ-236). `W:Boar_Incarnon_Genesis`.
+- **EC-02-93** Coda Bassocyst "Alt-Fire" (the mite): one instance on the target, never 6 and never raised by ΣMS (E-2.1);
+  no Puncture crit chance and no Cold crit damage (E-2.4, E-2.5); no Seeking Talons (E-2.16); no headshot bonus or
+  condition (EC-02-41). Magnetic Welt does not trigger from its statuses either; the forced Magnetic proc of the attack
+  already blocks it (E-2.15). Primary Debilitate works on it (E-2.17b). Which other buffs reach the mite: `04`.
+  `W:Coda_Bassocyst` §Characteristics, §Known Bugs.
 
 Explicitly out of scope (with reason):
 
@@ -1782,7 +1837,7 @@ exceptions; E-7 has the branch `Part_B = 1` on a `non_body` part; §4.1 lists th
 | OQ-217 | (Closed 2026-11-24: 00 D-073 now says three times.) Primary Debilitate: `W:Primary_Debilitate` says faction applies three times on its Heat/Electricity/Toxin DoT; D-073 decided twice | trigger rule here; faction three times (00 D-073); the seed of its proc → `03` (OQ-313) | Debilitate Heat tick vs ordinary Heat tick with Primed Bane |
 | OQ-218 | Does an Encumber Impact trigger Internal Bleeding; is an immune Encumber type re-rolled; do Hunter Munitions, Internal Bleeding, Welt or Seeking Talons procs count as "a status" that can trigger Encumber? | no; dropped; no (only rolled and weapon/stance forced procs trigger it) | Secondary Encumber + Hemorrhage on a 0-Impact pistol: any Slash procs; 0 % SC pistol with Hunter Munitions-like forced Slash only: any Encumber procs |
 | OQ-219 | Ragdoll state: duration and which forced Ragdoll procs (counts in `03` E-3.13) keep the target ragdolled; does Magnetic Welt still trigger on a discarded Impact; is a forced Impact also discarded | state model: `03` §8.10 E-3.13 (owner per 00 §7.1 and §7.2; 3 s, entered by forced Ragdoll or Lifted-on-Lifted; duration `03` OQ-326); this document consumes it and its EV form is E-2.13a with ρ_RAG,e per proc event and layer view from `08` E-8.27 (entry probabilities r_f; A-13). Rules: every Impact status (rolled, forced, Encumber) is discarded, `W:Damage/Impact_Damage` L25; Internal Bleeding and Hemorrhage still trigger (page); Welt too (Decision) | Impact proc counts from a forced-Ragdoll heavy followed by fast hits; Magnetic Welt shotgun on a ragdolled target: Magnetic procs from Impact-only shots |
-| OQ-220 | (Mostly closed 2026-12-30: the pages name five perks, their rates and their caps; E-2.11b.) Cross-stat evolution perks: which sources does "current" crit chance contain on Cestra and Vectis (the list is stated for Sicarus only), and do the target's Puncture stacks count? | the Sicarus list for all three; Puncture stacks do not count | Cestra form with Cascadia Accuracy active and with 5 Puncture stacks on the target: procs over 200 hits |
+| OQ-220 | (Mostly closed 2026-12-30: the pages name five perks, their rates and their caps; E-2.11b.) Cross-stat evolution perks: which sources does "current" crit chance contain on Cestra (Sicarus has a list; Vectis states the total, Primary Acuity out and Galvanized Scope in), and do the target's Puncture stacks count on any of the three? | the Sicarus rule for all three; Puncture stacks do not count | Cestra form with Cascadia Accuracy active and with 5 Puncture stacks on the target: procs over 200 hits |
 | OQ-221 | `ExtraHeadshotDmg` semantics (0.2, 0.5, −2) | −2 → 1× flag; positive → ΣHS except Cernos Prime (unique factor) | Synapse headshot numbers with Deadhead: 3 × (1 + 0.2 + 0.3) vs 3 × 1.2 × 1.3 |
 | OQ-222 | Exact f32 decode order of the CDM quantization (one ulp) | correctly rounded quotient | in-game crit numbers at CDM0 1.5 with large damage (difference 1.2·10⁻⁷ relative; practically unobservable) |
 | OQ-223 | (Closed 2026-11-24: 00 E-7 adopted it.) Overview E-7 said `Part = 1` on body hits; Meticulous Aim, body parts ≠ 1 and Sonar body spots need `P_body·(1 − ΣBP)·M_son` | E-2.10 = 00 E-7 (radial and body hits use the body part's P and h, as `05` §4.3 and its OQ-524 request) | Vulkar with Meticulous Aim body numbers (example on `W:Meticulous_Aim`: 596.25 → 327.93) |
@@ -1803,8 +1858,11 @@ exceptions; E-7 has the branch `Part_B = 1` on a `non_body` part; §4.1 lists th
 | OQ-238 | Do the extra projectiles of Latron Prime's Incarnon form carry the Prime's Evolution II flat (+6) or Latron's (+48)? | +6 | R2-T1: small explosions of 86 or 128 |
 | OQ-239 | Zymos homing spores: (a) do two absolute crit bonuses add plainly, or is the first multiplied by the relative bonuses (`W:Zymos` §Tips, older than the tested note)? (b) "Critical Damage mods ... are applied twice": as `1 + 2·ΣCD_rel` (`WF` r365 "twice (2x) currently, sometimes ... twice (^2). Very volatile") or `(1 + ΣCD_rel)²` (formula on `W:Zymos`)? | (a) added plainly, 2·ΣCC_abs; (b) not applied: no behaviour field covers it, ΣCD_rel enters once | Zymos with Pistol Gambit and Arcane Avenger: crit rate of the spores (1.01 or 1.55 in the case of TV-02-06); with Target Cracker (+60 %): spore crit multiplier 3.68, 5.05 or 5.88 |
 | OQ-240 | Is the status bonus of an evolution perk divided by the form's pellets on Lato (2) and Boltor (3)? | yes (field BP-29 `divided`); alternative `per_pellet` | R2-T3 |
-| OQ-241 | (a) Does Flashing Bleed follow the Magistar rule on Bo and Furax? (b) Can the seven types of Melee Scourge repeat, and are they equally likely? | (a) yes; (b) yes, uniform over ENC13 | (a) Furax, hits with one Impact and no Slash proc and hits with two Impact procs: Slash on 40 % of both; (b) Melee Scourge on a weapon without status chance: number of different new statuses per trigger (seven, or 5.6 on average if they repeat) |
+| OQ-241 | (a) Does Flashing Bleed follow the Magistar rule on Bo and Furax? (b) Can the seven types of Melee Scourge repeat, and are they equally likely? (c) With which chance do Blast proc damage and Xata's Whisper trigger it (`W:Melee_Scourge` says that both can)? | (a) yes; (b) yes, uniform over ENC13; (c) not modelled | (a) Furax, hits with one Impact and no Slash proc and hits with two Impact procs: Slash on 40 % of both; (b) Melee Scourge on a weapon without status chance: number of different new statuses per trigger (seven, or 5.6 on average if they repeat); (c) the same weapon with Xata's Whisper on and off: share of hits that trigger (0.15 or 0.2775 if the extra hit rolls on its own) |
 | OQ-242 | Coda Motovore's "+100% Status Chance": additive with status mods or a factor ×2? Does the Impact of an Adversary bonus count when the largest physical type is found? | ΣSC_rel; the largest modded physical type, Adversary bonus included | arsenal status chance with a Slash mod and one +60 % status mod: 0.30 × 2.6 = 0.78 or 0.30 × 1.6 × 2 = 0.96 |
+| OQ-243 | Sicarus "King's Gambit" with Smeeta's Charm: does the floor of 2.0 lift the ×0 on bodyshots? | no: the page calls such crits impossible and names only Crystallize as an exception; alternative CC 2.0 | Sicarus with King's Gambit under the Charm crit buff: body hits white or orange |
+| OQ-244 | Coda Bassocyst "Alt-Fire": can several of the up to six mites of one shot latch on to the same enemy? | no: one instance on a lone target | alt-fire on one enemy without mods: damage numbers per second, one or six |
+| OQ-245 | Galariak Prime's passive: does Blast count? (The page's list of 14 valid statuses leaves it out and names only Bind, Marrow and Rend as excluded.) Microwave, Knockdown and Lifted are not on the list either. | only the 14 listed types count; alternative: Blast too | Galariak Prime without crit mods on a target that has only a Blast status: crit rate over 200 hits, the base value or 0.10 more |
 
 00 §3.8 prints CDM 4.4010747 (4.401074743270875), the value of E-2.5 (TV-02-01).
 
@@ -1921,6 +1979,8 @@ with T-03 `part(<name>)`, 00 §6.1; P 10, h 4, CDM0 2.0 quantized, no mods, k = 
 | Maiming Strike | CC0 0.25 (illustrative), ΣCC_SL 1.5 | slide instance 0.625; other instances 0.25 |
 | Phenmor Survivor's Edge | CC0 0.20 (illustrative), ΣCC_rel 1.5, ΣCC_abs 0.10 | 0.6 |
 | floor and custom multiplier | CC0 0.5, ΣCC_rel 1.0, M_cc 1.5, CC_min 2.0 | 2.0 (M_cc 2.5: 2.5) |
+| King's Gambit (Sicarus Prime), Pistol Gambit, Arcane Avenger | CC0 0.25, ΣCC_rel 1.2, ΣCC_WP 1.5, ΣCC_abs 0.45 | body 0; weak point 1.375; crystal growth 3.00 |
+| the same with Smeeta's Charm (Decision OQ-243) | CC_min 2.0 | body 0 (alternative 2.0); weak point 2.0; crystal growth 3.00 |
 
 **TV-02-07 Status chance (E-2.11)**
 
@@ -2001,6 +2061,7 @@ Ragdolled target with one forced IMP per instance: φ_IMP = 0 delivered, but I =
 | Phantasma Prime beam + Hell's Chamber (default, OQ-235) | MS0 6, MS_s 6, ΣMS 1.2 | MS 13.2 (alternative 12.0) |
 | base addition | MS0 1, MS0+ 0.25, ΣMS 1.2 | 2.75 |
 | speargun throw | MS0 1, ΣMS 0.9, ms_applies false | 1 |
+| Coda Bassocyst "Alt-Fire" + Hell's Chamber (`no_multishot`) | data `Multishot` 6, ΣMS 1.2 | 1 (read as pellets it would be 13.2) |
 | riven curse on innate multishot | MS0 2, ΣMS −0.6 | 1 (floor; not 0.8) |
 | base addition under Acuity | MS0 1, MS0+ 0.25, ΣMS 1.2, ms_lock | 1 |
 | launcher child (Tonkor + Split Chamber) | MS0 1, ΣMS 0.9; child "Grenade Explosion" | grenades 1.9 per shot; explosions 1.9 per shot (child draws no multishot; not 3.61) |
@@ -2274,7 +2335,7 @@ it names. Wiki pages were read on that day, from the cache or live.
 - AC-120: §4.5 cites the 1× list by its new section.
 - AC-132: §2, §4.2, the three modes of T-18.
 - AC-140: §4.5, Seek +0.75·Str; Biting Frost in §4.2 and §4.3. The other parts are `04`'s.
-- AC-146: E-2.5a reads r_PUN after the Tau step; Galariak Prime's exclusion set in §4.2.
+- AC-146: E-2.5a reads r_PUN after the Tau step; Galariak Prime's list of valid statuses in §4.2 (OQ-245).
 - AC-161: §4.5, Nunchasa, Sporelacer and Coda Bassocyst. The last two differ from the general 1× rule by their own
   pages, so section 4.10 has `one_x_variant`.
 - AC-168: OQ-220 mostly closed; E-2.11b.
@@ -2300,3 +2361,15 @@ it names. Wiki pages were read on that day, from the cache or live.
   `sc_locked` (EC-02-50).
 - Not applied: Bind and Rend as triggers of Primary Debilitate (E-2.17b) and the scaling of Prototype Shock Coils with
   status chance (E-2.20). They come from research round three, whose results ticket SPEC-11a brings into this document.
+
+Review of ticket SPEC-02 (2026-12-30), six issues, each checked against the page it cites and applied:
+
+- Section 4.8 has its nested list back; the first commit had reflowed it into one paragraph.
+- Coda Bassocyst "Alt-Fire" takes no multishot, no Puncture or Cold crit terms and no Seeking Talons: flags
+  `no_multishot`, `no_target_crit` and `no_talons`, EC-02-93, OQ-244, TV-02-11.
+- King's Gambit and Crystallize: the proposed exempt addend is not used. `W:Crystallize` says that its 300 % ignores every
+  other modifier, and `04` §5.6 has it as a set value, so it left ΣCC_abs and is CC_set in E-2.4. The Charm floor does not
+  lift the ×0 (OQ-243); TV-02-06.
+- E-2.11b cites the Vectis page; OQ-220 is narrowed to Cestra and the Puncture stacks.
+- Melee Scourge: the triggers by Blast proc damage and Xata's Whisper are named as not modelled (E-2.20, OQ-241).
+- Galariak Prime: the closed list of statuses, without Blast (OQ-245).

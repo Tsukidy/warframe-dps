@@ -1937,56 +1937,66 @@ Values at the maximum ability rank, `× Str_e` where marked (§4.4). Subsumed = 
 (the user enables the buff; uptime, stacks and caster are user inputs; §4.1). Target-state sub-conditions ("vs
 Doomed", "vs Reap-affected") are class (a). Sources: `F:buffs` §1, §4, §7 and the cited ability pages.
 
+- **Native or subsumed.** The frame of the build (SI-06, `10` §4.1) decides: the native value if it owns the ability, else the
+  subsumed one. T-13 to T-17 do so in value mode `auto` (E-4.10); in mode `manual` the number the user types is final.
+- **When Strength is read.** `str_read` is `unknown`, level `guess`, on every row that names no other value: the list on
+  `W:Snapshotting` "is not comprehensive" (§4.4, OQ-450). Rows with `snapshot` or `dynamic` follow the table of §4.4, level `stated`.
+- **Counts and stacks** (enemies, kills, casts, metres, absorbed damage) are the user input `m_e` of BI-06 (`10` §5.2): the cap
+  where one exists, else 1.
+- **Statuses.** A buff that also puts statuses on the target from outside the weapon (Nourish, Piercing Roar, Banshee's passive)
+  enters them through T-43; `00` §6.1 has the presets.
+- **One attack takes only a part of them:** Coda Bassocyst "Alt-Fire", below the tables.
+
 | Buff (frame) | Bucket | Value | Subsumed | Notes | Source |
 |---|---|---|---|---|---|
-| Roar (Rhino) | F | +0.50 × Str | +0.30 × Str | all weapons and abilities; T-13 enters final; strongest Roar overwrites | `W:Roar` line 15 ("considered Faction Damage Bonus, additive with other sources of Faction Damage"), line 18 example `100 × (1 + 1.65) × (1 + 0.5 + 0.3)`; Strength example `100 × 2.65 × 1.95 = 516.75` from `F:addmul` §3 (constructed there with Intensify 1.3) |
-| Eclipse, Solar (Mirage) | G_F | +2.00 × Str | +0.30 × Str (U35.5) | self only (companions and clones with Total Eclipse); twice on `two_bucket` | `W:Eclipse` |
-| Xata's Whisper (Xaku) | extra hit VOI | 0.26 × Str | same | self only ("all attacks from equipped weapons", line 8; T-15 caster always `self`); §6 | `W:Xata's_Whisper` |
-| Toxic Lash (Saryn) | extra hit TOX | 0.30 × Str (×2 melee) | not subsumable | self only ("all her weapons", line 14; T-16 caster always `self`); §6; Saryn passive SD +0.25 on every proc of the build, its procs included (D-037, §5.11) | `W:Toxic_Lash` |
-| Nourish (Grendel) | E[VIR] | +0.75 × Str | +0.45 × Str (U35.5) | already combined, does not scale Toxin or Cold DoT | `W:Nourish` |
-| Vex Armor, Fury (Chroma) | A | up to +2.75 × Str (2.75 % per HP lost or 15 % per ranged kill) | not subsumable | both buckets on melee projectiles; several Chromas stack | `W:Vex_Armor` (`100 × (1 + 1.65 + 2.75 × 1.3) = 622.5`) |
+| Roar (Rhino) | F | +0.50 × Str | +0.30 × Str | all weapons and abilities; T-13 `auto` (default): listed value × Str, with 0.30 for an ally's Roar unless the user picks the native value (E-4.10); strongest Roar overwrites; the augment Piercing Roar adds 5 Puncture stacks: T-43 preset | `W:Roar` line 15 ("considered Faction Damage Bonus, additive with other sources of Faction Damage"), line 18 example `100 × (1 + 1.65) × (1 + 0.5 + 0.3)`; Strength example `100 × 2.65 × 1.95 = 516.75` from `F:addmul` §3 (constructed there with Intensify 1.3) |
+| Eclipse, Solar (Mirage) | G_F | +2.00 × Str | +0.30 × Str (U35.5) | T-14 `auto`: listed value × Str; self only (companions and clones with Total Eclipse); twice on `two_bucket` | `W:Eclipse` rev 2821503; `W:Helminth` §Patch History (Update 35.5) |
+| Xata's Whisper (Xaku) | extra hit VOI | 0.26 × Str | same | self only ("all attacks from equipped weapons", line 8; T-15 caster always `self`; `auto`: 0.26 × Str); §6 | `W:Xata's_Whisper` |
+| Toxic Lash (Saryn) | extra hit TOX | 0.30 × Str (×2 melee) | not subsumable | self only ("all her weapons", line 14; T-16 caster always `self`; `auto`: 0.30 × Str, the engine doubles it on melee); T-16 sub-option "target has Spores": the direct extra hit counts twice, the forced Toxin proc once ("will take TWO Extra Hits from Toxic Lash, though the target will receive only one stack of Toxin status"); hit rule §6; Saryn passive SD +0.25 on every proc of the build, its procs included (D-037, §5.11) | `W:Toxic_Lash` rev 2833607 |
+| Nourish (Grendel) | E[VIR] | +0.75 × Str | +0.45 × Str (U35.5) | T-17 `auto`: listed value × Str; already combined, does not scale Toxin or Cold DoT; its explosion puts Viral stacks on the target (10, subsumed 1): T-43 preset | `W:Nourish` rev 2816073; `W:Helminth` §Patch History (Update 35.5) |
+| Vex Armor, Fury (Chroma) | A | up to +2.75 × Str (2.75 % per HP lost or 15 % per ranged kill) | not subsumable | `str_read` `snapshot`, only partly: a recast takes the new Str for the part (Scorn or Fury) that is below its limit; both buckets on melee projectiles; several Chromas stack | `W:Vex_Armor` (`100 × (1 + 1.65 + 2.75 × 1.3) = 622.5`) |
 | Elemental Ward, Toxin (Chroma) | A | +0.35 × Str for 3 s after holster | same | universal | `W:Elemental_Ward` |
 | Amp (Octavia) | A | +0.25 to +2.00 × Str by sound level (user value) | – | only the highest Amp applies | `W:Amp_(Ability)` |
 | Metronome Forte / Opera (Octavia) | A (melee) / MS (ranged) | +0.30 × Str each | – | rhythm-gated | `W:Metronome` |
 | Shooting Gallery (Mesa) | A | +0.25 × Str | same | ranged and melee | `W:Shooting_Gallery` |
-| Symphony of Mercy, Deathbringer (Jade) | A | +1.00 × Str | – | Power of the Seven: Str +0.25 × Str | `W:Symphony_of_Mercy` |
+| Symphony of Mercy, Deathbringer (Jade) | A | +1.00 × Str | – | Power of the Seven: Str +0.25 × Str; not on Glory "Alternate Fire", which ignores base damage bonuses (§5.8, Pistol Amp) | `W:Symphony_of_Mercy`; `W:Glory` rev 2783428 |
 | Metamorphosis, Day (Equinox) | A | +0.25 × Str, decays linearly to 0 over 25 s × Duration; not melee | – | time average = half | `W:Metamorphosis` |
 | Rift Torrent (Limbo augment) | A | +0.30 × Str per enemy in Rift Surge | – | user count | `W:Universal_Weapon_Bonuses` |
-| Absorb (Nyx) | A (additive weapon damage bonus, `W:Absorb` L14) | up to +4.00 after release, 8 s; `sqrt(0.00025·Str·AbsorbedDamage)` unit UNVERIFIED | – | user value | `W:Absorb` |
+| Absorb (Nyx) | A | `min(4.00, sqrt(0.00025 · Str · absorbed damage))`, a fraction, for 8 s after release; the cap is not Str-scaled and is reached at 64,000 absorbed damage at Str 1 | – | user value: absorbed damage (BI-06; default the cap); additive weapon damage bonus | `W:Absorb` rev 2832209 (Str 1.3 and 20,000 damage: `sqrt(0.025 % × 130 % × 20,000)` = +2.55; "400% (weapon damage bonus cap)"); TV-04-67 |
 | Valkyr Rage (passive) | A melee | up to +3.00 (+0.03 per hit, +0.12 per kill, +0.27 per finisher; decays after 5 s idle) | – | additive with Pressure Point and CO | `W:Valkyr/Abilities/Passive` |
 | Excalibur Swordsmanship (passive) | A melee +0.10, AS +0.10 | swords, dual swords, nikanas, rapiers, Exalted Blade | – | | `F:buffs` §1.20 |
 | Zephyr passive | CC_rel | +1.50, all equipped weapons, while airborne | – | uptime `u_e` = airborne fraction (default 1); "additively stacks to the bonuses of critical chance Mods"; not Str-scaled | `W:Zephyr/Abilities/Passive` (fetched 2026-11-24, cached) line 1 |
 | Nyx passive (Thrive in Chaos) | CC_rel | +0.40 per Confused enemy within Affinity Range, max +2.00 (5 enemies); primary and secondary only | – | user count `m_e` (default 5); "additive to mods like Pistol Gambit and Point Strike" | `W:Nyx/Abilities/Passive` (fetched, cached) lines 1-2 |
 | Yareli passive (Critical Flow) | CC_rel | +2.00, secondary only, after 1.5 s of movement until 1 s without movement | – | uptime `u_e` (default 1); "additively stacks with other pistol critical chance mods" | `W:Yareli/Abilities/Passive` (fetched, cached) lines 1-3 |
-| Styanax passive (Hoplite) | CC_rel | +0.01 per 40 current shield points including overshields, ×2 on spearguns (Afentis, Afentis Prime, Ferrox, Tenet Ferrox, Javlok); all weapon types | – | user shield value S; `0.01·floor(S/40)` (whole steps: Decision, UNVERIFIED; the buff "changes in real time"); "Stacks additively with Mods" | `W:Styanax/Abilities/Passive` (fetched, cached) lines 1-4 |
+| Styanax passive (Hoplite) | CC_rel | +0.01 per 40 current shield points including overshields; ×2 on every weapon with `Class = "Speargun"` (7 records, Scourge and Scourge Prime among them); all weapon types | – | user shield value S; `0.01·floor(S/40)` (whole steps: Decision, UNVERIFIED; the buff "changes in real time"); "Stacks additively with Mods". The page doubles it "on Speargun primary Weapons, such as" Afentis, Ferrox and Javlok: the names are examples, the class is the rule | `W:Styanax/Abilities/Passive` rev 2786537; TV-04-68 |
 | Mesa passive | FR; RL | FR +0.15 with dual-wielded sidearms; RL +0.25 with single sidearms | – | timing stats (§4.3); additive with the FR and RL mods (Decision, UNVERIFIED: the page does not say) | `W:Mesa/Abilities/Passive` (fetched, cached) lines 1-3 |
 | Dante passive (Chronicler's Mark) | `M_sc,t` factor | ×1.5 (`02` E-2.11, target side, a separate factor as Pageflight) | – | Dante's equipped weapons (Noctua and Wordwarden included) vs enemy types with completed Codex research (user flag, default on when Dante is the frame); "multiplicative to a weapon's total status chance after mods and other bonuses", "also multiplicative to Pageflight's status increase" (Noctua with Scorch: 40 % → 60 %) | `W:Dante/Abilities/Passive` (fetched, cached) lines 1-5 |
 | Banshee passive | external Puncture | 5 Puncture status effects on enemies within 20 m on every ability cast | – | entered as an external status (overview T-43: PUN, N = 5) for the window, which assumes a recast within every Puncture duration (approximation, UNVERIFIED); the silence part has no damage effect | `W:Banshee/Abilities/Passive` (fetched, cached) line 1 |
 | Kinetic Plating + Redline (Gauss) | A melee +1.00 above 80 % battery | – | – | not Str-scaled | `W:Kinetic_Plating` |
 | Garuda passive, Parasitic Link, Overdriver | G_F | §3.1 | – | | §3.1 |
 | Vauban passive, Navigator | G | §3.2 | – | | §3.2 |
-| Covenant (Harrow) | CC_abs | `(0.05 + 0.015·absorbed/100)·Str`, ×4 on weak-point hits, cap 0.50 body / 2.00 weak point | not subsumable | allies and companions | `W:Covenant` (`10 % × 2.5 + 200 % = 225 %`) |
-| Wrathful Advance (Kullervo) | CC_abs, melee only | +2.00 × Str | +1.00 × Str (also exalted melee) | 10 s × Duration after cast | `W:Wrathful_Advance` |
+| Covenant (Harrow) | CC_abs, all weapons | `(0.05 + 0.015·absorbed/100)·Str`, ×4 on weak-point hits, cap 0.50 body / 2.00 weak point | not subsumable | T-18 mode `covenant`; allies and companions | `W:Covenant` rev 2821447 (`10 % × 2.5 + 200 % = 225 %`) |
+| Wrathful Advance (Kullervo) | CC_abs, melee only, exalted melee included, never guns | +2.00 × Str | +1.00 × Str | T-18 mode `wrathful_advance`; `str_read` `dynamic`; 10 s × Duration after cast | `W:Wrathful_Advance` rev 2821477 ("melee final critical chance"; "also applies to Exalted Weapons") |
 | Grave Spirit (Dagath) | CD_rel | +0.50 × Str; +1.00 × Str vs Doomed targets (max rank; whether it replaces or adds to the 0.50 is UNVERIFIED, Decision: replaces, OQ-440) | – | self only | `W:Grave_Spirit` line 10 ("35 / 40 / 45 / 50 % critical damage bonus, 70 / 80 / 90 / 100 % Doom critical damage bonus") |
 | Prismatic Gem (Citrine) | SC_rel +1.00 × Str; SD +1.00 × Duration | – | – | multiple Citrines stack | `W:Prismatic_Gem` |
-| Haste Mote (Wisp) | FR +0.30 × Str; AS +0.20 × Str | – | – | additivity with mods UNVERIFIED | `W:Reservoirs` |
+| Haste Mote (Wisp) | FR +0.30 × Str; AS +0.20 × Str | – | – | `str_read` `snapshot`: read when the reservoir is placed; additivity with mods UNVERIFIED (OQ-415) | `W:Reservoirs` rev 2821603 |
 | Warcry (Valkyr) | AS +0.50 × Str | +0.30 × Str | – | | `W:Warcry` |
 | Redline (Gauss) | FR 0.15-0.75, AS 0.08-0.40, RL 0.10-0.50 by battery and Duration | – | – | user value (curve UNVERIFIED) | `W:Redline` |
 | Electric Shield (Volt) | E[ELE] +0.50 per shield passed (not Str-scaled, non-combining, no Electricity DoT scaling); `cd_field_mult` ×2 (does not stack) | – | – | projectile, hitscan and beam shots of guns and heavy weapons, and projectile-based melee attacks (gunblade shots, warfan heavy projectiles, Syam shockwave, Innodem dagger, Nepheri fireballs); not melee swings, not glaive throws; AoE only if the main projectile passed through; one field source per shot | `W:Buffing_Fields` intro ("Projectile, Hitscan, and Continuous Weapon\|Beam shots from Weapons"); `W:Electric_Shield` lines 14-25 |
 | Conductive Sphere (Gyre augment) | E[ELE] +0.75 × Str per field; A_sd,ELE +0.75 × Str; +1 forced Electricity proc per field | – | – | | `F:buffs` §1.12 |
 | Energy Shell (Odonata) / Assimilate (Nyx) | E[HEA] +0.50 and ×2 CD / ×2 CD | – | – | fields | idem |
 | Valence Formation (Lavos augment) | E[elem] +2.00 non-combining; +2.00 to that element's DoT on all procs | – | – | not on Blast DoT | `W:Valence_Formation` |
-| Plunder (Hydroid) | E[COR] +0.10 per enemy and consumed Corrosive stack, cap +2.00, × Str | – | – | combining behaviour UNVERIFIED | `W:Plunder` |
-| Sonar (Banshee) | `sonar_mult` ×5 × Str on the highlighted part | – | – | `02`; inherited by DoT: M_son is part of Part and Part_dot = Part (overview E-13, D-095; `03` §9.2, E-3.4) | value `W:Sonar`; the DoT rule `W:Damage_over_Time` line 171 ("Weakspots generated by Sonar or Detect Vulnerability only increase damage of the initial hit, not the resulting proc damage"); `W:Sonar` line 25 says the opposite ("DoTs … will have their damage calculated on the resulting damage if proc'd from a hit that hits a Sonar weakspot"); overview D-095 prefers `W:Sonar` L25-26 (post-U44 revision): OQ-430 |
-| Resupply (Cyte-09), Silken Stride (Oraxia), Demonium (Uriel), Sangodae (Narin), Gastroparesis | extra hits | §6.1 | – | | `W:Extra_Hit` |
-| Peacemaker (Mesa, exalted) | A +1.50 × Str innate; ramp G | – | – | `50 × (1 + 1.5·min(n_b, 20)/20) × (1 + 1.5·Str + A) × (1 + Elem)`, n_b = burst index (2 shots per burst, §3.2) | `W:Peacemaker` lines 22-35; TV-04-20 |
+| Plunder (Hydroid) | E[COR] +0.10 per enemy and consumed Corrosive stack, cap +2.00, × Str (the cap too) | – | – | combining behaviour UNVERIFIED (OQ-415); the augment Rousing Plunder raises the cap (second table) | `W:Plunder` rev 2816090 |
+| Sonar (Banshee) | `sonar_mult` ×5 × Str on the highlighted part | – | – | `02`; inherited by DoT: M_son is part of Part and Part_dot = Part (overview E-13, D-095; `03` §9.2, E-3.4) | `W:Sonar` rev 2822948 ("DoTs … will have their damage calculated on the resulting damage if proc'd from a hit that hits a Sonar weakspot"). `W:Damage_over_Time` rev 2839193 still says that the bonuses of Sonar and Detect Vulnerability do not apply to DoT; overview D-095 takes the Sonar page: OQ-430 |
+| Resupply (Cyte-09), Silken Stride (Oraxia), Demonium rune (Uriel), Sangodae (Narin), Gastroparesis | extra hits | §6.1 | – | Silken Stride: `str_read` `snapshot`; the fire-rate half of the Demonium rune is in the second table, the damage echo of Takedown (Brysko, BI-05) in §6 | `W:Extra_Hit` |
+| Peacemaker (Mesa, exalted) | A +1.50 × Str innate; ramp G | – | – | `str_read` `snapshot` for the innate bonus only; `50 × (1 + 1.5·min(n_b, 20)/20) × (1 + 1.5·Str + A) × (1 + Elem)`, n_b = burst index (2 shots per burst, §3.2) | `W:Peacemaker` rev 2821492; TV-04-20 |
 | Neutralizer (Cyte-09), Lizzie (Temple) | strength multiplier 1 / 1.08 / 1.16 / 1.25 × Str "additive to base damage mods" (form UNVERIFIED) | – | – | `06` exalted | `F:weapon` §14 |
-| Fireball Frenzy (Ember augment) | E[HEA] | +1.00 × Str | – | non-combining; `dot_scaling` yes ("does contribute to DoT"); several do not stack (highest Strength wins); caster self or ally; not exalted weapons or abilities (`weapon_class_scope` excludes exalted; `01` Table 4.10-B, EC-01-62) | `W:Fireball_Frenzy` lines 14-33; `01` §4.10.3, D-107 |
-| Shock Trooper (Volt augment) | E[ELE] | +1.00 × Str | – | non-combining; `dot_scaling` yes (U38 fix "not buffing Status Effect damage (e.g., Electricity ticks)"); highest Strength wins; not exalted weapons or abilities (`weapon_class_scope` excludes exalted; `01` Table 4.10-B, EC-01-62) | `W:Shock_Trooper` lines 14-46 |
-| Freeze Force (Frost augment) | E[COL] | +1.00 × Str | – | non-combining; Cold has no DoT; highest Strength wins; not exalted weapons or abilities (`weapon_class_scope` excludes exalted; `01` Table 4.10-B, EC-01-62) | `W:Freeze_Force` lines 13-31 |
-| Thermal Transfer (Gauss augment) | E[HEA] (tap) and E[COL] (hold), each +0.75 × Str; both active: E[BLA] = their sum (+1.50 × Str) instead | +0.75 × Str per field | – | non-combining; `dot_scaling`: Heat yes, Blast no; not exalted weapons or abilities (`weapon_class_scope` excludes exalted; `01` Table 4.10-B, EC-01-62) | `W:Thermal_Transfer` lines 11-36; `01` D-107 |
-| Venom Dose (Saryn augment) | E[COR] | +1.00 × Str | – | non-combining ("100 Impact, 90 Toxin, and 110 Corrosive"); highest Strength wins; not exalted weapons or abilities (`weapon_class_scope` excludes exalted; `01` Table 4.10-B, EC-01-62) | `W:Venom_Dose` lines 14-38 |
-| Smite Infusion (Oberon augment) | E[RAD] | +1.00 × Str | – | non-combining; highest Strength wins; not exalted weapons or abilities (`weapon_class_scope` excludes exalted; `01` Table 4.10-B, EC-01-62) | `W:Smite_Infusion` lines 13-37 |
+| Fireball Frenzy (Ember augment) | E[HEA] | +1.00 × Str | – | non-combining; `dot_scaling` yes ("does contribute to DoT"); several do not stack (highest Strength wins); caster self or ally; elemental augment scope (below) | `W:Fireball_Frenzy` lines 14-33; `01` §4.10.3, D-107 |
+| Shock Trooper (Volt augment) | E[ELE] | +1.00 × Str | – | non-combining; `str_read` `dynamic`; `dot_scaling` yes (Hotfix 38.6 fixed them "not buffing Status Effect damage (e.g., Electricity ticks)"); highest Strength wins; elemental augment scope (below), and **not on archguns** | `W:Shock_Trooper` rev 2832360 |
+| Freeze Force (Frost augment) | E[COL] | +1.00 × Str | – | non-combining; Cold has no DoT; highest Strength wins; elemental augment scope (below) | `W:Freeze_Force` lines 13-31 |
+| Thermal Transfer (Gauss augment) | E[HEA] (tap) and E[COL] (hold), each +0.75 × Str; both active: E[BLA] = their sum (+1.50 × Str) instead | +0.75 × Str per field | – | non-combining; `dot_scaling`: Heat yes, Blast no; elemental augment scope (below) | `W:Thermal_Transfer` lines 11-36; `01` D-107 |
+| Venom Dose (Saryn augment) | E[COR] | +1.00 × Str | – | non-combining ("100 Impact, 90 Toxin, and 110 Corrosive"); highest Strength wins; elemental augment scope (below) | `W:Venom_Dose` lines 14-38 |
+| Smite Infusion (Oberon augment) | E[RAD] | +1.00 × Str | – | non-combining; highest Strength wins; elemental augment scope (below) | `W:Smite_Infusion` lines 13-37 |
 | Ripper's Wail (Temple) | E[HEA] | +0.75 × Str, plus +0.05 × Str per Backbeat-timed hit or recast, cap +7.50 (user value; the decay rate "?%/s" is not documented) | – | non-combining ("does not combine with a weapon's existing elements"), "additive with mods"; `dot_scaling` UNVERIFIED (Decision: yes, as the U38 rule for elemental augments; OQ-435) | `W:Ripper's_Wail` (cached) lines 9-21 |
 | Prowl (Ivara) | `sum_hs_mult` | +0.40 × Str on headshots while Prowl is active | – | "stacks additively with other headshot bonuses"; breaking invisibility does not remove it | `W:Prowl` (fetched 2026-11-23) lines 11-16, 51 |
 | Shadow Haze (Sevagoth augment) | CC_abs | +0.50 × Str vs Reap- or Death's-Harvest-affected targets | – | "applied additively after mods, the same way as Arcane Avenger and Covenant"; Sevagoth's Strength | `W:Shadow_Haze` (fetched) lines 10-33 |
@@ -2001,6 +2011,67 @@ Doomed", "vs Reap-affected") are class (a). Sources: `F:buffs` §1, §4, §7 and
 | Weapon-made buffing fields: Mutalist Quanta alt-fire orb / Simulor orb or singularity | E[ELE] +1.00 / +3.66 / +5.00 (Quanta, 1-3 merged orbs) or +1.00 / +3.00 / +4.00 / +5.00 (Simulor, 1-4) per field, non-combining; CC_abs +0.25 per field; CD_rel +0.25; G ×0.66 per field (§3.2) | – | – | one buffing-field source per shot (a shot through a weapon field takes no other field's buffs); user field count | `W:Buffing_Fields` §Sources |
 | Weapon-made buffing field: Mandonel charged shot | P_t +1.00 on IPS; Radiation "+100% (multiplicative)" (form UNVERIFIED: Decision, `E[RAD]` +1.00); CC_abs +0.10; `cd_field_mult` ×1.5 per field; `sc_mult` ×2 | – | – | one field source per shot | `W:Buffing_Fields` §Sources |
 
+**Further self buffs of frames, passives and augments.** Same rules as above: class (u), `× Str` where marked, off until the
+user adds them. "Dur" is the Ability Duration of the caster.
+
+| Buff | Bucket and value | Scope | Cap, duration | Notes | Source |
+|---|---|---|---|---|---|
+| Blood Gambit (Brysko) | MS `min(2.00, 0.75·Str)`; on Corecracker `min(4.00, 1.50·Str)` | all his weapons; on melee it adds projectiles (gunblades, Tenet Agendus' heavy) and repeats strikes by `07` E-7.46; not thrown glaives or Exodia Contagion | caps not Str-scaled, both reached at Str 2.67; 30 s × Dur | input BI-02: off, suggested when the frame is Brysko; additive with multishot mods | `W:Blood_Gambit` rev 2838498 ("stacks additively with multishot mods such as Barrel Diffusion"; "capped at 200% (400% for Corecracker), achieved at 267%") |
+| Cathode Grace (Gyre) | CC_rel +0.50 × Str | all weapons, caster only | 8 s × Dur, +3 s × Dur per kill, at most 60 s | `str_read` `snapshot` | `W:Cathode_Grace` rev 2816078 ("additive to the bonus from mods such as Point Strike, Pistol Gambit, and True Steel") |
+| Penance (Harrow) | FR and AS +0.35 × Str; RL +0.70 × Str | all weapons, caster only | no cap; `(4 + 1.54 · S/100) · Dur_e` s, S = shields and overshields spent (ranks 1.25 / 1.33 / 1.43 / 1.54 s per 100), at most 120 s; a recast adds its time to the time left | `str_read` `snapshot`: a recast keeps the Str of the first cast; additive with mods (Decision, UNVERIFIED, OQ-460) | `W:Penance` rev 2837532 |
+| Speed (Volt) | AS +0.75 × Str; RL +0.25 × Str | melee; guns; caster and allies within 25 m | no cap on these two (the cap of 1.50 for allies is on movement speed); 12 s × Dur | – | `W:Speed` rev 2821595 (attack speed and reload speed each "stacks additively with other … modifiers") |
+| Demonium rune, fire-rate half (Uriel passive) | FR +0.30 × Str | primary and secondary, Incarnon forms included; not melee, archguns or archmelee | no stacks; 10 s × Dur | who picks up the rune gets it, allies too; fixed at 0.30 and 10 s when Demonium is replaced through the Helminth. The page says that Str is read "when picking up the rune"; §4.4 does not list the buff yet, so `str_read` is still `unknown`. Extra-hit half: §6.1 | `W:Demonium` rev 2832249 ("Fire rate bonus is additive to modded fire rate"); `W:Uriel/Abilities/Passive` rev 2823475 ("Weapons in Incarnon Form only receive the fire rate buff") |
+| Thrall Pact (Revenant augment) | A +0.25 × Str per thrall | primary | no cap stated; user count | – | `W:Thrall_Pact` rev 2729784 (`100 × (1 + 0.25 × 1.3 × 4 + 1.65)` = 395) |
+| Airburst Rounds (Zephyr augment) | A +0.40 × Str per enemy hit; an enemy struck by the projectile and the explosion counts twice | secondary; of the exalted ones Balefire Charger, Noctua, Glory and Corecracker, not Regulators and Dex Pixia | cap +5.00, not Str-scaled; 14 s × Dur | user count; not on Glory "Alternate Fire", which ignores base damage bonuses | `W:Airburst_Rounds` rev 2838292 ("additively stacks with base damage mods") |
+| Undying Rampage (Inaros augment) | A +0.20 per melee kill, not Str-scaled | melee | 40 stacks (+8.00) | user count | `W:Undying_Rampage` rev 2835011 (`100 × (1 + 1.2 + 8)` = 1020) |
+| Critical Surge (Wisp augment) | CC_rel +0.10 × Str per metre teleported | primary | cap +2.50, not Str-scaled; 9 s × Dur | user metres; a teleport covers at least 10 m, so at least +1.00 at Str 1 | `W:Critical_Surge` rev 2729829 ("Additively stacks with critical chance bonuses such as Point Strike") |
+| Teeming Virulence (Nidus augment) | CC_rel +2.00 × Str | primary, not archguns | no cap; 15 s × Dur | – | `W:Teeming_Virulence` rev 2821684 (`30 % × (1 + 150 % + 200 %)`; "Archguns are not considered Primary Weapons") |
+| Tharros Lethality (Styanax augment) | CD_rel +1.00 × Str; +2.00 × Str with `Class = "Speargun"` | all weapons, against enemies hit by Tharros Strike (class (a) sub-condition) | no cap; 10 s × Dur | – | `W:Tharros_Lethality` rev 2815090 ("additive with Vital Sense, Target Cracker, Organ Shatter"; "doubled for Spearguns") |
+| Elusive Retribution (Baruuk augment) | AS and CD_rel +0.05 × Str per stack | melee | 6 stacks (+0.30 × Str); 6 s × Dur, `shared_lose_one` | `str_read` `snapshot`; user count; additive with mods (Decision, UNVERIFIED, OQ-460) | `W:Elusive_Retribution` rev 2720494 ("one stack is lost and the buff duration resets") |
+| Razorwing Blitz (Titania augment) | FR and AS +0.25 × Str per cast | Dex Pixia (FR), Diwata (AS) | 4 casts (+1.00 × Str); 8 s per cast, up to 32 s (the table scales it with Duration, the notes with Strength: UNVERIFIED, OQ-460) | `str_read` `snapshot`: read when Razorwing is cast | `W:Razorwing_Blitz` rev 2821572 ("stacks additively with similar buffs, such as Gunslinger and … Fury") |
+| Blazing Glory (Jade augment) | E[HEA] +0.10 × Str per kill during Glory on High, and one forced Heat proc per hit | melee | cap +2.50, not Str-scaled; 25 s × Dur | `str_read` `snapshot`; user count. Whether it combines with modded elements is UNVERIFIED (IGT-28); Decision: non-combining, as the elemental augments | `W:Blazing_Glory` rev 2837404 |
+| Rapid Glory (same augment) | FR +0.10 × Str per melee kill during Blazing Glory | Glory only, its primary fire (the alternate fire ignores fire rate) | cap +2.50, not Str-scaled; 25 s × Dur | `str_read` `snapshot`: read when Glory on High ends; user count | idem; `W:Glory` rev 2783428 |
+| Rousing Plunder (Hydroid augment) | cap of Plunder's E[COR] +1.00, so `min(2.00·Str + 1.00, 0.10·Str·N)` | as Plunder | not Str-scaled | – | `W:Rousing_Plunder` rev 2729743 ("a flat 100%, applied after Ability Strength modifiers") |
+| Untime Rift (Xaku augment) | V: a second factor 1.50 on Void damage, so V_VOI = 2.25; not Str-scaled | target in the rift, as The Vast Untime | while tethered | debuff, entry in §5.7. `known_bug`: 3.00 on an enemy that the cast missed and the rift linked later (user option; intended 2.25) | `W:Untime_Rift` rev 2824590 ("enemies take 125% more Void damage"; §Bugs "200% more") |
+| Primal Forces (Wukong passive) | "300% Elemental Damage", form UNVERIFIED: element, combining and scope are not stated (OQ-460) | not stated | 60 s after a death save, if it is among the 3 of 5 techniques of the mission | no number in the engine; the user can enter one in T-26 | `W:Wukong/Abilities/Passive` rev 2793557 |
+| Koumei passive | "randomized Status Effects when dealing Damage", form UNVERIFIED: rate and types are not stated (OQ-460) | one random weapon slot (primary, secondary or melee) for 1 minute | re-drawn every minute | no number in the engine; the user can enter statuses in T-43; "Has no effect on Multishot" | `W:Koumei/Abilities/Passive` rev 2824625 |
+
+**Helminth Invigoration** (input BI-01 of `10` §5.2). A random weekly offer of one offense and one utility bonus for the
+frame, so it cannot be derived from the build: default none. Class (u), not Str-scaled, additive with bonuses of the same
+kind (`W:Helminth` §Possible Buffs rev 2836745: "Additively stacks with bonuses of the same type"; the page leaves the mark off Primary Crit
+Chance only, which is treated alike).
+
+| Choice | Bucket and value | Scope |
+|---|---|---|
+| offense: Primary, Secondary or Melee Damage | A +2.50 | weapons of the class, exalted ones included ("Affects Exalted Weapons of the appropriate class") |
+| offense: Primary, Secondary or Melee Crit Chance | CC_rel +2.00 | the same |
+| offense: Ability Strength | Str +2.00 (§5.14) | every ability |
+| offense: Ability Duration | Ability Duration +1.00, into Dur_e of self-cast buffs (§4.4) | every ability |
+| utility: Reload Speed | RL +0.75 | all weapons |
+| the other choices | no weapon damage | – |
+
+**Elemental augment scope.** Fireball Frenzy, Shock Trooper, Freeze Force, Thermal Transfer, Venom Dose and Smite Infusion act on
+every weapon whose `Class` is not `Exalted Weapon`, and on no ability. Garuda Talons have the class `Claws`, so they receive
+them ("Fixed Garuda's Talons not benefitting from Elemental Augment mod buffs", `W:Update_45:_Tau`). Shock Trooper alone
+also leaves out archguns ("Does not apply to Archguns", `W:Shock_Trooper` §Notes rev 2832360); the pages of the other five name only exalted weapons and
+abilities. `01` Table 4.10-B, EC-01-62; TV-04-68.
+
+**Coda Bassocyst "Alt-Fire"** (`W:Coda_Bassocyst` §Known Bugs rev 2837462; level `known_bug` unless the row says
+otherwise, intended: they apply). The mite takes some external sources and not others. This list holds for §5.6, §5.7 and
+§5.11, and §6.1 reads it for the extra hits:
+
+| Source | On the mite |
+|---|---|
+| Beguiling Lantern, Koumei's passive, the spores of Dual Coda Torxica (§3.2) | no |
+| Electric Shield, Conductive Sphere | no, level `stated`: "likely due to not interacting with barriers", so not counted as a bug |
+| crit terms of Puncture and Cold on the target (also when a buff such as Banshee's passive or Piercing Roar puts them there), Seeking Talons | no (`02` §4.10: flags `no_target_crit`, `no_talons`) |
+| extra hits that apply to a single weapon or differently per weapon slot: Toxic Lash, Resupply, Silken Stride; by the same rule the Demonium rune, Sangodae and Gastroparesis (§6.1: primary and secondary only), which the page does not name: UNVERIFIED | no |
+| Gloom, Jet Stream, Breach Surge | no; none of them has a row here |
+| Xata's Whisper, Nourish, Valence Formation, Shock Trooper, Anabolic Pollination, Theorem Demulcent | yes |
+| Molecular Prime, Webbed Embrace, Sentient Wrath | yes |
+| every other vulnerability of §5.7 | "Inconsistently benefits from damage vulnerability": applied, UNVERIFIED (OQ-461) |
+| every other buff that no row above covers | as on any attack |
+
 Helminth slot restriction (subsumed Roar, Eclipse, Xata's Whisper cannot coexist with the host frame's own damage
 buff) is legality (`09`).
 
@@ -2008,61 +2079,92 @@ buff) is legality (`09`).
 
 Stage arithmetic (overview E-12, owner `05`): `V = Π_i (1 + V_mult,i) · (1 + ΣV_add)` on the layers the source
 affects; type-restricted entries multiply only that type's `D_t`; vulnerability is evaluated when each tick lands and
-does not double-dip DoT (`W:Damage_Vulnerability` §Mechanics, §Notes). Since U37, Vast Untime, Magnetize, Beguiling
-Lantern, Firing Line, Mass Vitrify, Splinter Storm, Blazing Chakram and Molecular Prime also apply to shields and
-overguard (patch history on the same page).
+does not double-dip DoT (`W:Damage_Vulnerability` §Mechanics, §Notes rev 2833124).
 
-Columns: `Group` mult (`V_mult`) or add (`ΣV_add`); `Type mask` (`all` or the damage types it multiplies, data
-`type_mask`); `Layer mask` (data `layer_mask`; `{HP}` unless the U37 list above names it, then `{OG, SH, HP}`);
-`Class` per §4.1 (every entry is a user-enabled debuff, class (u), with its own conditions as noted). Values at max
-ability rank; "× Str" = caster Strength (§4.4).
+Every entry is a user-enabled debuff, class (u), with its own conditions as noted. Values are at max ability rank; "× Str" =
+caster Strength (§4.4), `str_read` `unknown` unless the row says otherwise. Columns:
 
-| Source | Value | Group | Type mask | Layer mask | Condition, scope | Source |
-|---|---|---|---|---|---|---|
-| Molecular Prime (Nova) | +1.00 (fixed) | mult | all | OG, SH, HP | – | `W:Molecular_Prime` |
-| Blazing Chakram (Nezha) | +1.00 × Str (ranks 0.60 / 0.75 / 0.85 / 1.00) | mult | all | OG, SH, HP | – | `W:Blazing_Chakram` |
-| Strangledome (Khora) | +1.00 (infobox says 2.00, OQ-417) | mult | all | HP | not Whipclaw | `W:Strangledome` |
-| Magnetize (Mag) | factor ×2.0 at Str 1 (ranks ×1.25 / 1.5 / 1.75 / 2.0), V_mult = 1.0; how Strength scales it UNVERIFIED (OQ-417) | mult | all | OG, SH, HP | main target | `W:Magnetize` |
-| Rage (Equinox) | +0.50 × Str | mult | all | HP | – | `W:Rest_&_Rage` |
-| Razorwing drones (Titania) | +1.00 | mult | all | HP | – | `W:Razorwing` |
-| Paralysis (Valkyr) | +0.50 × Str | mult | all | HP | melee instances only | `W:Paralysis` |
-| Mass Vitrify (Gara) | +0.50 × Str | mult | all | OG, SH, HP | – | `W:Mass_Vitrify` |
-| Splinter Storm (Gara) | +0.35 × Str (ranks 0.15 / 0.20 / 0.25 / 0.35) | mult | all | OG, SH, HP | target wrapped in the storm | `W:Splinter_Storm` (fetched 2026-11-23) line 9 |
-| Reap (Sevagoth) | +0.50 × Str | mult | all | HP | no refresh until expired | `W:Reap` |
-| Death's Harvest (Sevagoth Shadow) | +0.50 × Str (ranks 0.10 / 0.20 / 0.30 / 0.50) | mult | all | HP | no refresh until expired | `W:Death's_Harvest` (fetched) lines 10-18 |
-| The Vast Untime (Xaku) | +0.50 | mult | VOI | OG, SH, HP | – | `W:Xata's_Whisper` |
-| Sentient Wrath (Caliban) | +0.35 × Str (ranks 0.15 / 0.20 / 0.25 / 0.35) | mult | all | HP | – | `W:Sentient_Wrath` (fetched) line 10 |
-| Webbed Embrace (Oraxia) | +0.50 × Str (ranks 0.35 / 0.40 / 0.45 / 0.50) | mult | all | HP | cocooned target | `W:Webbed_Embrace` (fetched) line 9 |
-| Sea Snares (Yareli) | +1.00 × Str (ranks 0.25 / 0.50 / 0.75 / 1.00) | mult | all | HP | snared target; not its own Cold damage | `W:Sea_Snares` (fetched) lines 10, 27 |
-| Firing Line (Bonewidow) | ×1.5 (V_mult = 0.50, not Str-scaled) "from all sources while Lifted" | mult | all | OG, SH, HP | target Lifted by Firing Line (class (a) sub-condition) | `W:Firing_Line` (fetched) lines 12-14 |
-| Hakchum (Narin) | +1.50 × Str (ranks 1.20 / 1.30 / 1.40 / 1.50) | mult | COL | HP | target inside the ice storm | `W:Hakchum` (fetched) lines 4, 15-18 ("multiplies all Cold damage dealt to enemies from any source") |
-| Petrify (Atlas) | +0.50 | add | all | HP | – | `W:Petrify` |
-| Containment Wall (Qorvex) | +0.25 | add | all | HP | – | `W:Containment_Wall` |
-| Jade's Judgement (passive), Prey of Dynar, Atomi-Barrage | value not researched (user value) | add | all | HP | – | `W:Damage_Vulnerability` §Notes (OQ-417) |
-| Magus Accelerant / Magus Destruct | +0.65 per application | add | HEA / PUN | HP | – | §5.5 |
-| Theorem Contagion | +2.00 | add | the orb's type | HP | – | §5.5 |
-| Lull, Sling Stun, Savage Silence, Radiant Finish | value not researched (user value) | mult (default) | FIN | HP | finisher mode only | `W:Damage_Vulnerability` §Notes (OQ-417) |
-| Demonium, Contamination Wave, Beguiling Lantern (weapon damage only), Dual Coda Torxica (own later shots) | value not researched (user value) | mult (default) | all | HP (Beguiling Lantern: OG, SH, HP) | as named | idem (OQ-417) |
-| Custom `dmgVulnerability` (T-26) | x | mult | all | HP | – | overview §6.3 |
-| Eroding Rapids (Vazarin, Tauron) | +1.00 "status vulnerability" (meaning UNVERIFIED, OQ-415) | – | – | – | – | `W:Focus/Vazarin` |
+- `Group`: mult (`V_mult`) or add (`ΣV_add`). Additive are the effects that `W:Damage_Vulnerability` §Notes lists: Atomi-Barrage,
+  Containment Wall, Demonium, Petrify, Jade's Judgments, Prey of Dynar, Magus Accelerant, Magus Destruct and Theorem Contagion. All
+  others multiply.
+- `Type mask`: `all` or the damage types it multiplies (data `type_mask`; same section of the page).
+- **Reach**, three questions that the user can answer differently per debuff with BI-04 (`10` §5.2); no toggle of its own:
+  - `Layers` (data `layer_mask`), with its evidence level (`10` §3.2). Ten entries have `OG, SH, HP`, level `stated`: seven of the
+    eight abilities that since Update 37 "now apply their Damage Vulnerability against enemy Shields and Overguard (previously
+    they only applied to enemy Health)" (`W:Damage_Vulnerability` §Patch History), and Paralysis, Sea Snares and Sentient Wrath,
+    whose own pages say so. The eighth, Beguiling Lantern, has a bug line that says otherwise. Every other entry keeps `HP`, level
+    `guess`: no page speaks of it, and `W:Overguard` rev 2826527 says in general that vulnerability "applies normally" (OQ-462;
+    `05` OQ-523).
+  - `DoT` (data `dot_mask`): which ticks it raises. `all` except on Beguiling Lantern. The type mask still holds, so entries for
+    Finisher, Void, Cold or Puncture raise no tick, because no status ticks with these types.
+  - Weapon damage: every entry raises it, except what the condition column excludes.
 
-The groups come from `W:Damage_Vulnerability` §Notes (additive: Atomi-Barrage, Containment Wall, Petrify, Jade's
-Judgement, Prey of Dynar, Magus Accelerant, Magus Destruct, Theorem Contagion; every other entry multiplicative); the
-type masks from the same section; the layer masks from its U37 patch history. Splinter Storm's own page says its
-vulnerability affects "Splinter Storm's damage per second"; the vulnerability page lists it as a general vulnerability
-that applies to shields and overguard since U37, so the engine applies it to weapon damage (Decision, UNVERIFIED).
-The fetched pages are cached in `research/external/cache/wiki/`.
+Debuffs that also put statuses on the target (Hakchum Cold, Webbed Embrace Toxin, Sentient Wrath Tau, Stinkbrain Viral) enter
+them through T-43 (`00` §6.1), as numbers of the user. Coda Bassocyst "Alt-Fire" takes only some of these entries (§5.6).
 
-Not vulnerabilities (they act like faction or weapon factors): Mecha Empowered and Vauban passive (G with a DoT
-second dip, §3.2).
+| Source | Value | Group | Type mask | Layers (level) | DoT | Condition, scope | Source |
+|---|---|---|---|---|---|---|---|
+| Molecular Prime (Nova) | +1.00 (fixed) | mult | all | OG, SH, HP (`stated`) | all | – | `W:Molecular_Prime` |
+| Blazing Chakram (Nezha) | +1.00 × Str (ranks 0.60 / 0.75 / 0.85 / 1.00) | mult | all | OG, SH, HP (`stated`) | all | – | `W:Blazing_Chakram` |
+| Strangledome (Khora) | +1.00 (fixed) | mult | all | HP (`guess`) | all | not Whipclaw | `W:Strangledome` rev 2821476 ("+100% Damage Vulnerability", which "results in Strangledome dealing double damage"; the infobox's "200%" is the whole factor) |
+| Magnetize (Mag) | factor 2.00 × Str (ranks 1.25 / 1.5 / 1.75 / 2.0), so V_mult = `max(0, 2.00·Str − 1)`: below Str 0.5 it is 0, never a reduction; alternative V_mult = 1.00 × Str, the form that Radiant Finish (below) has. The page puts the Strength icon before "2x" and gives no example: UNVERIFIED (Decision: the icon scales the printed number; OQ-417, IGT-24) | mult | all | OG, SH, HP (`stated`) | all | main target only | `W:Magnetize` rev 2821494 |
+| Rage (Equinox) | +0.50 × Str | mult | all | HP (`guess`) | all | – | `W:Rest_&_Rage` rev 2821425 (`250 × (1 + 0.5 × 1.3)`) |
+| Razorwing drones (Titania) | +1.00 | mult | all | HP (`guess`) | all | – | `W:Razorwing` |
+| Paralysis (Valkyr) | +0.50 × Str | mult | all | OG, SH, HP (`stated`) | all | melee instances only; ticks of melee procs included (Decision, UNVERIFIED) | `W:Paralysis` rev 2821601 ("Enemies with Overguard are affected by the Melee Vulnerability, but not by the slow") |
+| Mass Vitrify (Gara) | +0.50 × Str; `str_read` `snapshot` | mult | all | OG, SH, HP (`stated`) | all | crystallized target | `W:Mass_Vitrify`; `W:Snapshotting` rev 2827258 |
+| Splinter Storm (Gara) | +0.35 × Str (ranks 0.15 / 0.20 / 0.25 / 0.35) | mult | all | OG, SH, HP (`stated`) | all | target wrapped in the storm; it raises weapon damage, level `stated` (below) | `W:Splinter_Storm` rev 2838695 |
+| Reap (Sevagoth) | +0.50 × Str | mult | all | HP (`guess`) | all | no refresh until expired | `W:Reap` |
+| Death's Harvest (Sevagoth Shadow) | +0.50 × Str (ranks 0.10 / 0.20 / 0.30 / 0.50) | mult | all | HP (`guess`) | all | no refresh until expired | `W:Death's_Harvest` rev 2817004 |
+| The Vast Untime (Xaku) | +0.50 | mult | VOI | OG, SH, HP (`stated`) | all | – | `W:The_Vast_Untime` rev 2816245 |
+| Untime Rift (Xaku augment) | +0.50 again, a second instance: with The Vast Untime `1.5 × 1.5` = 2.25; `known_bug` 3.00 (§5.6) | mult | VOI | OG, SH, HP (as The Vast Untime, `inferred`) | all | target linked to the rift | `W:Untime_Rift` rev 2824590 |
+| Sentient Wrath (Caliban) | +0.35 × Str (ranks 0.15 / 0.20 / 0.25 / 0.35) | mult | all | OG, SH, HP (`stated`) | all | – | `W:Sentient_Wrath` rev 2816024 (overguard "prevents Sentient Wrath's raising, but its other ability effects persist") |
+| Webbed Embrace (Oraxia) | +0.50 × Str (ranks 0.35 / 0.40 / 0.45 / 0.50) | mult | all | HP (`guess`, IGT-22) | all | cocooned target | `W:Webbed_Embrace` rev 2816162 |
+| Sea Snares (Yareli) | +1.00 × Str (ranks 0.25 / 0.50 / 0.75 / 1.00) | mult | all | OG, SH, HP (`stated`) | all | snared target; not its own Cold damage | `W:Sea_Snares` rev 2821619 (on enemies with overguard it "inflicts all of its effects except crowd control immobilization") |
+| Firing Line (Bonewidow) | ×1.5 (V_mult = 0.50, not Str-scaled) "from all sources while Lifted" | mult | all | OG, SH, HP (`stated`) | all | target Lifted by Firing Line (class (a) sub-condition) | `W:Firing_Line` rev 2821865 |
+| Hakchum (Narin) | +1.50 × Str (ranks 1.20 / 1.30 / 1.40 / 1.50) | mult | COL | HP (`guess`) | all | target inside the ice storm | `W:Hakchum` rev 2826137 ("multiplies all Cold damage dealt to enemies from any source") |
+| Beguiling Lantern (Titania augment) | +1.00 × Str (ranks 0.25 / 0.50 / 0.75 / 1.00) | mult | all | SH, HP (`known_bug`, reported 2026-10-29 in rev 2822252; intended: OG too) | BLA only (`stated`) | attracted target; weapon damage only, Dex Pixia, Diwata and Razorflies included | `W:Beguiling_Lantern` rev 2822252 (§Bugs "Does not work on Overguard"; §Notes "Does not affect damage over time (except for Blast)"). The bug line beats the older line of Update 37 on the same page (ruling R-F) |
+| Petrify (Atlas) | +0.50 | add | all | HP (`guess`; a target with overguard cannot be petrified at all, `stated`) | all | petrified target | `W:Petrify` rev 2815645 |
+| Containment Wall (Qorvex) | +0.25 × Str | add | all | HP (`guess`) | all | permanent, does not stack | `W:Containment_Wall` rev 2821532 (Strength icon before "+25%") |
+| Demonium (Uriel) | +0.50 × Str (ranks 0.35 / 0.40 / 0.45 / 0.50) | add | all | HP (`guess`, IGT-22) | all | until death | `W:Demonium` rev 2832249 |
+| Jade's Judgments (Jade passive; Glory's primary fire with 10 % per shot, Light's Judgment) | +0.50, not Str-scaled | add | all | HP (`guess`) | all | 10 s; one entry for both origins | `W:Jade/Abilities/Passive` rev 2782810; `W:Glory` rev 2783428 |
+| Prey of Dynar (Voruna augment) | +0.50 × Str at every rank | add | all | HP (`guess`) | all | the one marked enemy | `W:Prey_of_Dynar` rev 2788085 |
+| Atomi-Barrage (Atomicycle) | +2.00 | add | all | HP (`guess`) | all | 9 s | `W:Atomi-Barrage` rev 2706748 |
+| Magus Accelerant / Magus Destruct | +0.65 per application | add | HEA / PUN | HP (`guess`) | all | – | §5.5 |
+| Theorem Contagion | +2.00 | add | the orb's type | HP (`guess`) | all | – | §5.5 |
+| Lull (Baruuk) | +1.00, not Str-scaled | mult | FIN | HP (`guess`) | all | sleeping target; finisher mode only | `W:Lull` rev 2821414 |
+| Sling Stun (Naramon) | +0.30 | mult | FIN | HP (`guess`) | all | permanent; finisher mode only | `W:Focus/Naramon` rev 2794663 |
+| Savage Silence (Banshee augment) | +3.00 × Str (ranks 1.50 / 2.00 / 2.50 / 3.00) | mult | FIN | HP (`guess`) | all | finisher mode only | `W:Savage_Silence` rev 2821632 |
+| Radiant Finish (Excalibur augment) | +3.00 × Str (ranks 1.50 / 2.00 / 2.50 / 3.00) | mult | FIN | HP (`guess`) | all | target under Radial Blind or Radial Howl; finisher mode only | `W:Radiant_Finish` rev 2821653 ("at 100% strength this gives 4x finisher damage. At 200% Strength this grants 7x"; "Multiplicative with Savage Silence") |
+| Stinkbrain (Nokko) | +1.00, not Str-scaled | mult | FIN | HP (`guess`) | all | sleeping target; finisher mode only | `W:Stinkbrain` rev 2816142 |
+| Custom `dmgVulnerability` (T-26) | x | mult | all | OG, SH, HP (`user`) | all | acts on every layer (`05` §13) | overview §6.3 |
+| Eroding Rapids (Vazarin, Tauron) | +1.00 "status vulnerability" (meaning UNVERIFIED, OQ-415): no number in the engine | – | – | – | – | – | `W:Focus/Vazarin` rev 2811585 |
 
-Armor strips (values; combination E-15 owned by `05`; all `× Str` of total armor, additive with each other):
+- **Finisher rows.** Their group is the default and has no source of its own: the page does not list them as additive. Only Savage
+  Silence × Radiant Finish is stated.
+- **Splinter Storm** raises weapon damage: `W:Damage_Vulnerability` lists it among the general vulnerabilities and names it in the Update 37
+  change. Its own page says that the vulnerability "affects Splinter Storm's damage per second", which does not exclude weapons
+  (ruling R-F). Not flagged; IGT-25 is a check only.
+
+**Not vulnerabilities** (they act like faction or weapon factors): Mecha Empowered, the Vauban passive and the spores of Dual Coda
+Torxica. All three are members of G with a second factor on DoT ticks (`M_tick`): §3.2, `03` §9.4. The spores give the Dual Coda
+Torxica, and no other weapon, a factor 1.50 on hits and `1.5² = 2.25` on ticks.
+
+**Armor strips** (values; combination E-15 owned by `05`; all of total armor, `× Str`, additive with each other, unless noted):
 Terrify 0.60, Fusion Strike 0.50, Sonic Boom 0.70, Avalanche 0.60, Pulverize 0.50, Regurgitate 0.75, Pillage 0.25
 (shields first), Fracturing Crush 0.75, Psychic Bolts 0.80, Reckoning 0.60, Tharros Strike 0.50, Abating Link 0.60,
 Seeking Shuriken 0.70 (8 s), Plein Air 0.50, Rakhali's Cavalry 0.35 per hit, Gaze 0.50, Bastille 0.10/s, Ophanim
 Eyes 0.10/s, Temporal Erosion 0.10 per hit, Fire Blast 0.50-1.00, Smite (all), Thermal Sunder up to 1.00 by battery;
 Unairu Caustic Strike 1.00 (not Str-scaled); Corrosive Projection 0.18 per aura (§5.8). Source: `W:Armor` §Removing
-Enemy Armor via `F:buffs` §3. Status strips (Heat, Corrosive, Emerald shard extra stacks) are `03`.
+Enemy Armor rev 2839205. Status strips (Heat, Corrosive, Emerald shard extra stacks) are `03`.
+
+Strips with a rule of their own:
+
+| Source | Armor | Shields | Rule | Source |
+|---|---|---|---|---|
+| Gravitic Slash (Orion) | 0.50 × Str per cast | 0.50 × Str of the **current** shields | permanent; two casts at Str 1 strip the armor ("requiring only two casts at base strength to fully strip"), the shields shrink by halves | `W:Gravitic_Slash` rev 2822959 |
+| Wrecking Wall (Qorvex augment) | 0.50 × Str per cast | 0.50 × Str of the current shields | the same; the target must be crushed by both walls | `W:Wrecking_Wall` rev 2794819 |
+| Nurinarim (Narin) | 0.05 × Str of maximum armor per Cold status on the target, per slash **hit** and per explosion hit | the same share of the current shields | removed **before** the slash deals its damage; slash hits add up. A frozen target (10 Cold) takes **two** slash hits and then an explosion, and each of the three strips; the explosion also strips every enemy in its range, by that enemy's own Cold count. Targets capped at 4 stacks (bosses, overguard) are stripped by their count but take neither the second hit nor the explosion | `W:Nurinarim` rev 2822943 |
+| Vicious Bond (companion mod) | 0.15 per melee hit of the companion, **not** Str-scaled | – | user count of companion hits; also strips enemies within 9 m of one that an ability damaged in the last 10 s | `W:Vicious_Bond` rev 2696072 |
 
 ### 5.8 Auras and Coaction Drift
 
@@ -2070,11 +2172,12 @@ Enemy Armor via `F:buffs` §3. Status strips (Heat, Corrosive, Emerald shard ext
 |---|---|---|---|
 | Steel Charge | A +0.60 melee (also exalted melee, thrown glaives, Archmelee) | yes, additive | `W:Steel_Charge` |
 | Rifle Amp | A +0.27 rifles (rifles, bows, snipers, launchers; not shotguns) | yes | `W:Rifle_Amp` |
-| Pistol Amp | A +0.27 secondaries (incl. Glory, Regulators, Dex Pixia, Balefire) | yes | `W:Pistol_Amp` |
+| Pistol Amp | A +0.27 secondaries (incl. Regulators, Dex Pixia, Balefire and the primary fire of Glory). Glory "Alternate Fire" takes no base damage bonus at all, so this aura, Holster Amp and every other A bonus are 0 there; nor multishot and fire rate (`01` §4.3, `06` §11.3; AC-92) | yes | `W:Pistol_Amp` rev 2794420; `W:Glory` §Characteristics rev 2783428 (it "Is not affected by" base damage, multishot, fire rate, reload speed) |
 | Shotgun Amp | A +0.18 shotguns | yes | `W:Shotgun_Amp` |
 | Dead Eye | A +0.525 sniper rifles (not bows, launchers) | yes | `W:Dead_Eye` |
 | Holster Amp | A +0.60, class (c) 3 s after holster | yes (per squadmate with it) | `W:Holster_Amp` |
 | Worthy Comradery | CC_rel +0.75 on weak-point hits (incl. Sonar spots) | per squadmate | `W:Worthy_Comradery` |
+| Elemental Focus | SC_rel +0.12, all weapon types, "additive with other status chance mods" | several in one squad: yes, additive (Decision, UNVERIFIED: the page is silent, IGT-29) | `W:Elemental_Focus` rev 2836907 |
 | Corrosive Projection | armor strip 0.18 (U27.2) | yes, additive | `W:Corrosive_Projection` |
 | Growing Power | Str +0.25, class (b) 6 s after a weapon status proc | bonus stacks, duration not | `W:Growing_Power` |
 | Power Donation | own Str −0.30, allies +0.30 | four → +0.60 each | `W:Power_Donation` |
@@ -2087,9 +2190,10 @@ E-4.11  Aura value received by player p from an aura worn by player s
   value = listed · (1 + 0.15·[s has Coaction Drift]) · (1 + 0.15·[p has Coaction Drift] · [aura buffs players])
   own aura on oneself with Coaction Drift: × 1.15² = × 1.3225 (Steel Charge → +0.7935);
   enemy-debuff auras (Corrosive Projection) get only the wearer's aura strength: × 1.15
+  Elemental Focus buffs players: with Coaction Drift on oneself 0.12 × 1.3225 = 0.1587
 ```
 
-Source: `W:Coaction_Drift` (`F:buffs` §4; fixed for Power Donation in U43).
+Source: `W:Coaction_Drift` rev 2820333 (`F:buffs` §4; its patch history: fixed for Power Donation in Update 43).
 
 ### 5.9 Archon shards
 
@@ -2103,7 +2207,7 @@ value. The same bonus on several shards stacks additively.
 | Crimson | secondary critical chance | +0.25 (+0.375) | CC_rel (exalted secondaries too) |
 | Crimson | Ability Strength / Ability Duration | +0.10 (+0.15) | Str / duration |
 | Violet | primary Electricity | E-4.12 | element, **combines** (position per `01`, D-006) |
-| Violet | melee critical damage | +0.25 (+0.375), doubled when max Energy > 500 (Arcane Battery counts since U42) | CD_rel |
+| Violet | melee critical damage | +0.25 (+0.375), doubled when max Energy > 500 (Arcane Battery counts since Update 42, `W:Archon_Shard` rev 2839175) | CD_rel |
 | Topaz | secondary crit chance per kill on a Heat-affected enemy | +0.01 (+0.015) per kill, max +0.50 (+0.75) per shard; resets on revive | CC_rel, class (c) |
 | Emerald | Toxin status damage | +0.30 (+0.45) | A_sd,TOX (weapon and ability Toxin procs, Toxic Lash included) |
 | Emerald | maximum Corrosion stacks | +2 (+3) | `03` cap |
@@ -2129,29 +2233,38 @@ damage: 0.375 (shard table) vs "+37 %" in the U35.0.9 patch text (OQ-423).
 | Phoenix Talons (Madurai, passive) | +0.30 × total base (physical and elemental) added as physical, split by physical shares, after physical mods; warframe weapons incl. exalted; T-19; arithmetic `01` | – | `W:Focus/Madurai`; D-007 |
 | Void Strike (Madurai) | A +0.10 per 1 % operator energy consumed (+10.00 at full), 8 s, 40 s cooldown; not abilities, not archguns; once on melee projectiles | (u) | idem (`100 × (1 + 1.65 + 10) = 1265`) |
 | Sling Strength; Overwhelming Power (Tauron) | Str +0.40 for 20 s; Str +0.05 per enemy hit, max +0.50, 30 s | (u) | idem |
-| Lethal Levitation (Naramon) | A +0.50 per Lifted enemy attacked by the operator, 4 stacks (+2.00), 60 s; melee included; both melee-projectile buckets | (u) | `W:Focus/Naramon` |
+| Lethal Levitation (Naramon) | A +0.50 per Lifted enemy attacked by the operator, 4 stacks (+2.00), 60 s, all stacks lost at once; primary, secondary, melee, **archguns and exalted weapons** (unlike Void Strike); both melee-projectile buckets; Lifted from weapon attacks does not count | (u) | `W:Focus/Naramon` rev 2794663 |
 | Killer's Rush (Naramon) | CC_rel +0.50 melee, 40 s after an operator finisher | (u) | idem |
-| Temporal Shot (Zenurik) | +1.00 headshot damage vs Temporal-Drag-slowed enemies (`sum_hs_mult` UNVERIFIED) | (u) | `W:Focus/Zenurik` |
+| Void Fuel (Madurai) | ammo efficiency ΣAE +0.40 while Void Strike runs; additive, under the common cap (`06` E-6.7) | (u); needs Void Strike | `W:Focus/Madurai` rev 2834858 ("40% Weapon Efficiency for Operator and Warframe"; "Weapon Efficiency refers to Ammo Efficiency") |
 | Hardened Wellspring; Spectral Pages (Zenurik) | Str +0.20 in a reinforced Wellspring; +0.10 per page (up to 4) | (u) | idem |
 | Caustic Strike (Unairu) | armor strip 1.00 in 8 m | (u) | `W:Focus/Unairu` |
 | Eroding Rapids (Vazarin, Tauron) | §5.7 | (u) | `W:Focus/Vazarin` |
+
+**Operator damage only, rules by SPEC-16.** These raise the damage of the operator and of amps, never that of a warframe weapon, so
+no weapon calculation reads them. Amps are in scope since 2026-12-29 ([decisions](../project/decisions.md) §3).
+
+- **Temporal Shot** (Zenurik): factor 2.00 (ranks 1.4 / 1.6 / 1.8 / 2.0) "after the headshot's normal damage" on headshots against
+  enemies slowed by Temporal Drag; not on other weak points (`W:Focus/Zenurik` rev 2826715: "applies only to Operator damage").
+- **Contamination Wave** (Madurai): vulnerability +0.50 (ranks 0.20 / 0.30 / 0.40 / 0.50) to operator damage for 20 s, not
+  refreshable. Distilled Contamination: a kill of an affected enemy gives all affected ones +0.50 more and 10 s, at most 2
+  stacks (`W:Focus/Madurai` rev 2834858: "more vulnerable to Operator Damage"). Group UNVERIFIED.
 
 ### 5.11 Companion, squad and environment buffs
 
 | Source | Bucket and value | Class | Source |
 |---|---|---|---|
 | Adarza Kavat Cat's Eye | CC_abs +0.60, 10 s, 20 s cooldown | (u) | `W:Cat's_Eye` |
-| Smeeta Kavat Charm (crit buff) | `cc_floor` CC_min = 2.00, 30 s | (u) | `W:Charm` (floor; `W:Universal_Weapon_Bonuses` says "+200 %", overview decided floor) |
+| Smeeta Kavat Charm (crit buff) | `cc_floor` CC_min = 2.00, 30 s | (u) | `W:Charm` §Notes rev 2837530 ("sets minimum Critical Chance on weapons to 200%. Weapons that already possess critical chance above this value remain unaffected"); the "200%" in the list of `W:Universal_Weapon_Bonuses` is the same buff (OQ-416) |
 | Tenacious Bond (companion mod) | CD_abs +1.2 while companion CC ≥ 0.50 | (c) | `W:Tenacious_Bond` |
 | Vigorous Swap (warframe mod) | A +1.65 after a weapon swap | (c) | `W:Vigorous_Swap` |
 | Reinforced Bond (companion mod) | FR +0.60 while the companion has more than 1200 maximum shields or overshields | (c) `shield_level`; timing stat (§4.3) | `W:Reinforced_Bond` (fetched 2026-11-23) lines 12-22 |
 | Hunter Synergy (Beast Claws set mod) | companion crit chance +0.30 × the primary's total CC | companion AI damage: out of scope (overview §1.3); listed because `02` names it | `W:Hunter_Synergy` (fetched) lines 11-35 |
 | Tek Collateral (set mod) | CD_rel +1.00 inside the Marked Zone | (c) | `W:Universal_Weapon_Bonuses` |
-| Biting Frost (Frost augment) | CC_rel +2.00 and CD_rel +2.00 (condition, frozen targets, UNVERIFIED) | (u) with an (a) sub-condition | idem |
-| Empowered Quiver (Ivara augment) | CD_rel +1.00 × Str | (u) | idem |
-| Cyte-09 passive | CC_rel up to +3.00 on weak-point hits | (u) | idem |
-| Provoked | A +1.10 | (u) | idem |
-| True Master's Font Damage Blessing | F +0.25 | (u) | idem |
+| Biting Frost (Frost augment) | CC_rel +2.00 and CD_rel +2.00 against targets frozen by 10 Cold stacks; all weapon types; not Str-scaled; not on targets with overguard or a status cap, which cannot be frozen | (u) with the (a) sub-condition `target_frozen` | `W:Biting_Frost` rev 2729803 ("additive to similar mods such as Point Strike and Vital Sense") |
+| Empowered Quiver (Ivara augment) | CD_rel +1.00 × Str; `str_read` `snapshot` | (u) | `W:Empowered_Quiver` rev 2837996 ("Bonus values are snapshot at cast time") |
+| Cyte-09 passive | CC_rel up to +3.00 on weak-point hits | (u) | `W:Cyte-09/Abilities/Passive` rev 2703834 (+1 % per weak-point kill; "additive to similar mods such as Point Strike") |
+| Provoked (warframe mod) | A +1.10, only while the player is in bleedout; secondary only, the one weapon usable there | (u), off in every T-02 mode until the user switches it on | `W:Provoked` rev 2749237 ("while in bleedout"); `W:Universal_Weapon_Bonuses` rev 2835622 |
+| True Master's Font Damage Blessing | F +0.25 | (u) | `W:Universal_Weapon_Bonuses` |
 | Crucible Overflow (Alchemy) | E[combined] +1.00 | (u) | idem |
 | Unairu Initiative (Perita Rebellion) | +1.00 Impact per order on weapons, scaled like an element (total base; `01`) | (u) | idem |
 | Vazarin Initiative (Perita Rebellion) | SC_rel +0.25 per order | (u) | idem |
@@ -2159,6 +2272,12 @@ damage: 0.375 (shard table) vs "+37 %" in the U35.0.9 patch text (OQ-423).
 | Ash passive; Lavos passive; Saryn passive | SD +0.50 (Slash only); +1.00 × Duration; +0.25 | – | idem |
 | Decrees (Duviri, Descendia; Shattering Frost, Cloak and Dagger, Critical Frost, Salted Wound, Wyrmling's Aid), Iceblade of Narin blessing | mode-specific; only Shattering Frost is catalogued (§2.1); the others are out of scope | – | `W:Extra_Hit`, `W:Universal_Weapon_Bonuses` |
 | Hunter set bonus | +0.25 companion damage per piece vs Slash-affected | companion only (out of scope) | `W:Hunter_Set` |
+| Arcane Rapport (warframe arcane) | A +3.00 for 5 s, additive with the companion weapon's own damage mods | (c) on Blast damage from an ability; **robotic companion weapons only**, never the player's weapons; not on clones of Duplex Bond | `W:Arcane_Rapport` rev 2838897 |
+| Lohk Canticle (tome mod) | FR +0.30 for allies, 15 s | (c) `on_kill` with the tome; timing stat (§4.3) | `W:Lohk_Canticle` rev 2792474; duration `M:Mods` |
+| Magus Aggress (operator arcane) | CD_rel +3.00 on the next 4 attacks, 20 s cooldown; additive with mods | (u); melee of `Class` Heavy Blade or Hammer; not exalted weapons, Ghoulsaw (`Assault Saw`) or heavy scythes | `W:Magus_Aggress` rev 2813200 ("additive to mods such as Organ Shatter"; "Works on Hammers despite specifying Heavy Blades") |
+| Zid-An Uskos (Tektolyst artifact) | E[HEA] +0.024 per operator or Tauron Strike kill, cap +2.50 (105 kills), lasts for the mission; non-combining; `dot_scaling` yes (Decision, UNVERIFIED: as other elemental bonuses) | (u) user count; secondaries, exalted ones included | `W:Zid-An_Uskos` rev 2807852 ("does NOT combine with other elements"); duration `M:Arcane` ("for duration of mission"); `09` §8 |
+| Zid-An Haras (Tektolyst artifact) | ammo efficiency ΣAE +0.48 for 30 s after a Tauron Strike; with Void Fuel 0.88, cut to the cap 0.75 (`06` E-6.7) | (u); all warframe weapons | `W:Zid-An_Haras` rev 2821081 ("additive to other sources of Ammo Efficiency"); duration `M:Arcane` |
+| Zid-An Asheir (Tektolyst artifact) | status chance +0.06 per enemy hit with Tauron Strike, cap +3.00, 30 s; form UNVERIFIED: relative or absolute, and hit or kill as the trigger (IGT-28, OQ-460; default SC_rel, on hit) | (u) user count; all warframe weapons | `W:Zid-An_Asheir` rev 2762345; `M:Arcane` |
 
 ### 5.12 Weapon passives and Incarnon perks owned here
 
@@ -2768,7 +2887,7 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-33 | Longbow Sharpshot on an adding bow does not multiply the CO term: `[(1 + Serration)(1 + 3)] + CO`. | `W:Longbow_Sharpshot` |
 | EC-04-34 | Eclipse is additive-equivalent only against adding CO; Parasitic Link damage is G_F and its Strength bonus is the only multiplicative Strength source. | `W:Eclipse`; `W:Parasitic_Link` |
 | EC-04-35 | Vauban passive, Mecha Empowered and the spores of Dual Coda Torxica act like faction on DoT (second factor when applied while the condition holds; Torxica 1.5² = 2.25, its own damage only); Vauban passive and Navigator are in G (not on the omitted list). | §3.2; OQ-404 |
-| EC-04-36 | Vulnerabilities multiply each other except the additive group (Petrify, Containment Wall, Jade's Judgement, Prey of Dynar, Atomi-Barrage, Magus Accelerant, Magus Destruct, Theorem Contagion); type-restricted ones (Vast Untime Void, Hakchum Cold, Lull / Sling Stun / Savage Silence / Radiant Finish Finisher, Magus Heat / Puncture); no DoT double dip; since U37 several apply to shields and overguard. | `W:Damage_Vulnerability` |
+| EC-04-36 | Vulnerabilities multiply each other except the additive group (Petrify, Containment Wall, Demonium, Jade's Judgments, Prey of Dynar, Atomi-Barrage, Magus Accelerant, Magus Destruct, Theorem Contagion); type-restricted ones (The Vast Untime and Untime Rift Void, Hakchum Cold, Lull / Sling Stun / Savage Silence / Radiant Finish / Stinkbrain Finisher, Magus Heat / Puncture); no DoT double dip; which of them reach shields and overguard: §5.7, EC-04-131. | `W:Damage_Vulnerability` rev 2833124; TV-04-65 |
 | EC-04-37 | Roar is faction (additive with Bane and Damage Blessing); the strongest Roar overwrites; Strength is the caster's. | `W:Roar`; §4.4 |
 | EC-04-38 | Helminth values: Roar 0.30, Eclipse 0.30 (U35.5, was 1.50), Nourish 0.45 (U35.5), Wrathful Advance 1.00 (also exalted melee), Warcry 0.30, Xata's Whisper unchanged; slot restriction is `09`'s. | `W:Helminth`; §5.6 |
 | EC-04-39 | Xata's Whisper double-dips body part and faction (`W:Xata's_Whisper` line 25: "double dips on faction damage, and body part weaknesses"); other extra hits have a forced 1× weak-point multiplier; `W:Sonar` claims Sonar applies again to extra hits (contradiction). `F:buffs` §1.3's head example (465.8) applies the body part only once and contradicts its own text; the engine follows E-14 (931.5, TV-04-11). | E-4.13; OQ-412 |
@@ -2784,8 +2903,8 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-49 | Nourish Viral, field elements (Electric Shield, Conductive Sphere, Energy Shell) and Valence Formation never combine; Violet shard Electricity combines (combination position `01`, D-006). | §5.6, §5.9 |
 | EC-04-50 | Electric Shield Electricity does not raise Electricity DoT; Conductive Sphere adds Electricity status damage; Valence Formation adds +2.00 to its element's DoT (not Blast). | §5.6 |
 | EC-04-51 | Electric Shield crit factor does not stack across shields, its Electricity does (+0.50 per shield); projectile, hitscan and beam shots and projectile-based melee attacks benefit; a shot takes buffs from one field source only; melee swings and glaive throws get nothing; AoE only through its main projectile. | `W:Buffing_Fields`; `W:Electric_Shield` |
-| EC-04-52 | Covenant: ×4 on weak points, caps 0.50 body / 2.00 weak point; Sonar spots count as weak points. | `W:Covenant` |
-| EC-04-53 | Wrathful Advance is melee only (subsumed version also exalted melee). | `W:Wrathful_Advance` |
+| EC-04-52 | Covenant (T-18 mode `covenant`) reaches all weapons: ×4 on weak points, caps 0.50 body / 2.00 weak point; Sonar spots count as weak points. | `W:Covenant` rev 2821447 |
+| EC-04-53 | Wrathful Advance (T-18 mode `wrathful_advance`) is melee only, exalted melee included, native (2.00 × Str) and subsumed (1.00 × Str) alike; it never raises a gun. | `W:Wrathful_Advance` rev 2821477; AC-132 |
 | EC-04-54 | Smeeta Charm sets a crit chance floor of 2.00; Cat's Eye and Avenger add. | `W:Charm`; OQ-416 |
 | EC-04-55 | Metamorphosis Day decays linearly to 0 and does not affect melee; Shooting Gallery affects melee too. | §5.6 |
 | EC-04-56 | Void Strike (+10.00 at full energy) is in A: real gain `(1 + A + 10)/(1 + A)` (≈ ×4.77 with Serration); 8 s per 40 s; not archguns. | `W:Focus/Madurai` |
@@ -2796,7 +2915,7 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-61 | Arcane Acceleration is not doubled for bows and excludes shotguns; Arcane Precision triggers on weak points since U44 and does not refresh. | §5.5 |
 | EC-04-62 | Arcane Arachne: A on guns, A_w on two-bucket melee projectiles, additive on single-bucket projectiles, nothing on normal melee; Holster Amp and Vigorous Swap also not on normal melee. | §3.4, §5.5 |
 | EC-04-63 | Arcane Crepuscular and Tenacious Bond are absolute crit damage: their relative gain falls as CDM rises. | §5.5, §5.11 |
-| EC-04-64 | Buckets or forms not documented: Absorb (unit of its formula only; the bucket is sourced, §5.6), Plunder (combining), Haste Mote, Temporal Shot, Eroding Rapids, Shotgun Vendetta additivity. (Secondary Surge, Secondary Enervate and Melee Doughty are now sourced: §3.2, E-4.21, §5.4; Arcane Rise, Cascadia Flare, Primary Bulwark and Theorem Demulcent too: §5.4, §5.5.) | OQ-415 |
+| EC-04-64 | Buckets or forms not documented: Plunder (combining), Haste Mote, Eroding Rapids, Shotgun Vendetta additivity, and the buffs of OQ-460. (Absorb is a fraction with a cap of 4.00, §5.6; Temporal Shot and Contamination Wave raise operator damage only and stand at the end of §5.10. Secondary Surge, Secondary Enervate and Melee Doughty are now sourced: §3.2, E-4.21, §5.4; Arcane Rise, Cascadia Flare, Primary Bulwark and Theorem Demulcent too: §5.4, §5.5.) | OQ-415 |
 | EC-04-65 | Arcane Pistoleer grants infinite ammo (Hotfix 44.1.3): no damage bucket; `06` duty. | §5.5 |
 | EC-04-66 | Phoenix Talons uses total base (elements included) and adds only physical: value here, arithmetic `01` (D-007). | §5.10 |
 | EC-04-67 | Peacemaker: +1.5 × Str innate in A, ramp ×2.5 separate (G), counted in bursts of 2 shots (20 bursts = 40 shots to the maximum; the first burst already +0.075). | `W:Peacemaker` lines 24-35 |
@@ -2825,7 +2944,7 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-90 | Health-threshold conditions (Kunai, Dread) are false in the non-depleting views under `simulated` and evaluated from the health fraction in the `layered` pass. | §4.3 |
 | EC-04-91 | Ability Strength has no floor: `W:Power_Donation` says that it "can be used in conjunction with Overextended to achieve 10%", which is the sum 1 − 0.60 − 0.30, not a minimum. The engine does not clamp T-20 or Str_e. | `W:Power_Donation` rev 2837054; §5.14 |
 | EC-04-92 | Exodia Contagion projectile: +0 / 1.00 / 2.00 / 3.00 damage after 30 m plus `(combo − 1)/4`; bucket UNVERIFIED (OQ-415); the attack itself is `07`'s. | `F:addmul` §2; `W:Exodia_Contagion` |
-| EC-04-93 | Buff dynamics the user value must reflect: a Vex Armor recast with more Strength raises the cap only if not capped; several Chromas' Fury stack but Elemental Wards do not; only the highest Octavia Amp applies; several Citrines' Prismatic Gems stack; a stronger Roar overwrites a weaker one. | `F:buffs` §1.1, §1.6, §1.7, §1.10, §1.21 |
+| EC-04-93 | Buff dynamics the user value must reflect: a Vex Armor recast takes the new Strength only for the part (Scorn or Fury) that is below its limit (`str_read` `snapshot`, §4.4); several Chromas' Fury stack but Elemental Wards do not; only the highest Octavia Amp applies; several Citrines' Prismatic Gems stack; a stronger Roar overwrites a weaker one. | `W:Vex_Armor` rev 2839272; `F:buffs` §1.1, §1.6, §1.7, §1.10, §1.21 |
 | EC-04-94 | Weapon-made buffing fields (Mutalist Quanta alt-fire, Simulor orbs, Mandonel charged shot) are catalogued as user-entered class (u) field buffs (§5.6) so that `02`'s bucket lists have values; a shot takes one field source only. | `W:Buffing_Fields` |
 | EC-04-95 | Secondary Fortifier ×8 vs overguard (×3 at rank 0) is `M_OG`. | `W:Secondary_Fortifier` |
 | EC-04-96 | The CO catalogue joins the weapon data by the exact data attack name. Since December 2026 the wiki labels its rows after the data module, so weapon and label suffice on 170 of its 186 rows outside melee; the other 16 need the hand map in the `Data attack` column, which is consulted first: Scyotid's "Semi" matches by name but is another hit (EC-04-106). An unresolved row fails the data build. An attack's kind comes from the module's `ShotType`, never from the page's "Projectile Type" column, which calls six hitscan forms projectiles. | §2.14; AC-115; R2-CO-06 |
@@ -2851,6 +2970,11 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-124 | Cascadia Empowered lands on the centre of the main body, not on the part that was hit: a weak-point hit does not raise it, and that part's own damage reduction applies. Where the centre overlaps a weak point (Lumbering Fragment), weak-point bonuses count and weak-point triggers fire. Several procs of one hit are shown as one number. | `W:Cascadia_Empowered` §Notes |
 | EC-04-125 | Flux Overdrive keeps SC_rel +1.50 with conditions off; only the swinging factor is conditional. Volatile Variant changes the status chance of the explosion, never that of the barb's hit. | §5.3; TV-04-61 |
 | EC-04-126 | A Point Attraction status counts as a status on the target for CO but is no proc of the weapon's status chance; status duration does not lengthen it. | §5.3; `W:Point_Attraction` §Notes |
+| EC-04-130 | Coda Bassocyst "Alt-Fire" takes only a part of the external buffs and debuffs (known bug); one list for all sections. | §5.6; `W:Coda_Bassocyst` §Known Bugs |
+| EC-04-131 | Reach of a debuff: Beguiling Lantern does not raise DoT except Blast and does not reach overguard (known bug, intended: it does); Paralysis, Sea Snares and Sentient Wrath reach overguard; entries without a statement stay on health, flagged. The user can change each with BI-04. | §5.7; TV-04-65 |
+| EC-04-132 | Class rules instead of name lists: the six elemental augments act on every weapon whose `Class` is not `Exalted Weapon` (Garuda Talons included), Shock Trooper also not on archguns; Styanax's passive and Tharros Lethality double on `Class = "Speargun"` (Scourge included); Teeming Virulence does not reach archguns. A name list remains for Airburst Rounds on exalted secondaries. | §5.6; TV-04-68 |
+| EC-04-133 | Caps and Strength: the caps of Blood Gambit, Airburst Rounds, Critical Surge, Absorb and Blazing Glory are fixed, that of Plunder scales with Strength, and Rousing Plunder adds a fixed 1.00 to it afterwards. | §5.6; TV-04-66, TV-04-67 |
+| EC-04-134 | Provoked works only in bleedout, so only on the secondary; off until the user switches it on, also under `all_max`. | §5.11 |
 
 ---
 
@@ -2926,13 +3050,13 @@ Tap and the other independent multipliers are D-403.
 | OQ-412 | (1) Extra hits: Sonar applied again (`W:Sonar`) or forced 1× (`W:Extra_Hit`)? (2) (closed: overview E-14 amended) "one extra hit per pellet of a parent direct **or radial** instance on the target" (`W:Toxic_Lash` §Tips: slam radial damage, explode-on-death mods, Concealed Explosives, Nightwatch Napalm, "especially useful for … Ogris"; `W:Extra_Hit` §Interactions); D-412. (3) One extra hit per merged beam tick? | (1) forced 1× except Xata; (2) direct and radial instances (E-14 as amended); (3) one per merged tick | Toxic Lash numbers on an Ogris explosion and a slam; Toxic Lash on a Sonar spot; beam with multishot |
 | OQ-413 | Does the DoT "+1" accumulator apply to extra-hit procs (Toxic Lash tick 39 vs 39.5)? | no | low-damage Toxic Lash tick |
 | OQ-414 | Primary Debilitate: faction twice (D-073) or thrice (`W:Extra_Hit`), and what seeds its procs? | three times (D-073 as amended); seed per `03` (UNVERIFIED, `03` OQ-313) | Debilitate Heat tick with Primed Bane on/off |
-| OQ-415 | Undocumented buckets or forms: Absorb (unit of `sqrt(0.025 % · Str · dmg)`), Plunder (combining), Haste Mote and Redline (additive with mods), Temporal Shot, Eroding Rapids ("status vulnerability"), Shotgun Vendetta (additive with mods), Strain Infection total, Sentient bonus with both mods of the Sacrificial pair (default +0.4125 per mod, alternatives +0.65 per mod or in total) and of the Kinbound pair (default +0.70 in total, alternatives +0.70 or +0.4125 per mod) (§9, E-4.25; IGT-48), Mandonel field Radiation "(multiplicative)" | values and buckets as in §5 (A for "+X % damage") | per-item in-game tests or page updates |
-| OQ-416 | Smeeta Charm: floor 2.00 (`W:Charm`) or +2.00 absolute (`W:Universal_Weapon_Bonuses`)? | floor (overview `cc_floor`) | crit numbers of a 250 % CC weapon during Charm |
-| OQ-417 | Vulnerability values still not researched (Jade's Judgement, Prey of Dynar, Atomi-Barrage, Lull, Sling Stun, Savage Silence, Radiant Finish, Demonium, Contamination Wave, Beguiling Lantern, Dual Coda Torxica); Strangledome 1.00 vs 2.00; Magnetize Strength scaling; Splinter Storm on weapon damage | user value; 1.00; factor 2.0 at Str 1; yes | ability pages; in-game numbers |
+| OQ-415 | Undocumented buckets or forms: Plunder (combining), Haste Mote and Redline (additive with mods), Eroding Rapids ("status vulnerability"), Shotgun Vendetta (additive with mods), Strain Infection total, Sentient bonus with both mods of the Sacrificial pair (default +0.4125 per mod, alternatives +0.65 per mod or in total) and of the Kinbound pair (default +0.70 in total, alternatives +0.70 or +0.4125 per mod) (§9, E-4.25; IGT-48), Mandonel field Radiation "(multiplicative)" | values and buckets as in §5 (A for "+X % damage") | per-item in-game tests or page updates |
+| OQ-416 | (Closed 2026-12-30.) Smeeta Charm: floor 2.00 or +2.00 absolute? | floor: `W:Charm` §Notes "sets minimum Critical Chance on weapons to 200%. Weapons that already possess critical chance above this value remain unaffected"; Update 38 fixed it lowering higher chances | – |
+| OQ-417 | Magnetize: does Strength multiply the factor (`max(1, 2.00·Str)`) or the bonus (`1 + 1.00·Str`)? (Closed 2026-12-30: the values that were missing are in §5.7; Strangledome is +1.00; Splinter Storm raises weapon damage; Dual Coda Torxica is a member of G, §3.2; the operator-only entry is at the end of §5.10.) | `max(1, 2.00·Str)` (Decision, UNVERIFIED) | IGT-24: Magnetize at 200 % Strength, ×4.0 or ×3.0 |
 | OQ-418 | Octavia Amp value by sound level; Redline battery curve; Garuda passive kill rate | user inputs | page updates |
 | OQ-419 | Melee Duplicate: can a duplicate trigger another? Does the duplicate see the parent's procs? Default ability priority when Toxic Lash and Xata's Whisper are both active. On that bug path, does the duplicated extra hit repeat the copied extra hit's value, type and proc? | no; in its CO count n and n_COL yes, in its debuffs no (it reads σ_S of the parent's shot, `03` §7.1, as `08` §4.2 does); first in the buff list; yes, value XH_e of the tier-1 parent, type e_xh and the E-4.14 status rule (E-4.15 bug path; this answers both parts of `08` OQ-811) | high-CC melee damage logs; Saryn with subsumed Xata; Simulacrum with Toxic Lash: compare the two Toxin numbers of a tier-1 crit and count the Toxin procs it adds |
 | OQ-420 | (Closed: adopted as overview T-33, with T-37 for the caster of T-13 (Roar); T-14 … T-16 are always self-cast.) Toggles "derive Strength from build" (sum of the sources in §5.14, Parasitic Link multiplicative), per-buff caster Strength, and the self-cast Ability Duration Dur_e (§4.4) | adopted: T-33 `derive` (default since 2026-12-30) or `manual` (T-20 is the total); caster Str per ally buff = 1.0; Dur_e = 1.0; T-37 (Roar only) default `ally` | – |
-| OQ-421 | Proposed toggle: Covenant with weak-point ×4 and the 0.50 / 2.00 caps (T-18 has no weak-point split) | T-18 flat value | manager decision |
+| OQ-421 | (Closed 2026-12-30: adopted by T-18.) Covenant with weak-point ×4 and the 0.50 / 2.00 caps | T-18 mode `covenant`; Wrathful Advance has its own mode (AC-132) | – |
 | OQ-422 | Mecha Empowered: per-aura stacking and mark uptime from the Mecha set count (N up to 4, the aura included) | `1 + 1.50` per aura; uptime duration/interval | timing of marks in game; damage numbers vs marked targets |
 | OQ-423 | Tauforged Violet melee crit damage 0.375 or 0.37; Tauforged Topaz 0.015 per kill | 0.375; 0.015 | in-game arsenal readout |
 | OQ-424 | Riven: does a spliced trait use the layout L? Can Damage roll negative? Is W computed in f32 before the product? | yes; yes; yes | riven range readouts from the in-game Riven Splicer and trait locking |
@@ -2967,6 +3091,9 @@ Tap and the other independent multipliers are D-403.
 | OQ-457 | Is Cascadia Empowered outside every member of G? The page names damage, elements, crit, Synth Charge, Eclipse and Garuda's passive as without effect, not Secondary Surge, Mecha Empowered or Vauban's passive | outside all of G (inference) | a pistol with Cascadia Empowered: the size of the extra number with and without Secondary Surge at ×8 |
 | OQ-458 | Exodia Force: one 50 % roll per proc or per hit that applies a status, and is the falloff to 6 m linear? | per proc; linear | a zaw with a status chance above 200 %: blasts per hit; the blast number on an enemy at 0, 3 and 5 m |
 | OQ-459 | Fired Up: at which place does its Heat enter the combination order of a robotic weapon that already has two or more element mods? The page says only that it combines | after the weapon's own mods, before the innate group (position 10 of `01` §4.10.1) | Sentinel weapon with Toxin and Electricity mods, before and after 20 stacks: status types it applies |
+| OQ-460 | Forms that no page states: Primal Forces (element, combining, scope), Koumei's passive (rate, types), Zid-An Asheir (relative or absolute; hit or kill), Blazing Glory (combines with modded elements?), Elusive Retribution and Penance (additive with mods?), Razorwing Blitz (does its duration scale with Duration or Strength?) | no number for the first two; Asheir SC_rel on hit; Blazing Glory non-combining; the next two additive; Duration | IGT-28 for Asheir and Blazing Glory; the others: arsenal or HUD values with and without the buff (no IGT number yet) |
+| OQ-461 | Coda Bassocyst "Alt-Fire" "Inconsistently benefits from damage vulnerability": which debuffs of §5.7 besides the ones the page names reach the mite? | all of them, except Beguiling Lantern | mite tick with and without Mass Vitrify, Reap, Petrify (no IGT number yet) |
+| OQ-462 | Do the vulnerabilities whose page is silent reach shields and overguard (Webbed Embrace, Demonium, Hakchum, Rage, Reap and the others marked `guess` in §5.7)? `W:Overguard` says "applies normally", the Update 37 list names only eight | no: health only | IGT-22 for Webbed Embrace and Demonium; the same shot with the others |
 
 ---
 
@@ -3311,6 +3438,32 @@ hit with 2 delivered procs, F = 0.30, V, type modifiers and body part 1: rank 5 
 **TV-04-64: Double Tap on the Incarnon form of the Latron line (§3.2, §5.3).** Latron Prime, evolution flat +6, 20
 stacks (×5), no other mod: direct hit `50 + 6` = 56, explosion `(140 + 6) × 5` = 730, together **786** per shot (with
 the factor on both parts: 1,010).
+
+**TV-04-65: groups and reach of debuffs (§5.7).** Additive group, Str 1.3: Petrify, Jade's Judgments and Demonium
+`1 + 0.5 + 0.5 + 0.5 × 1.3` = **2.65** (as three factors it would be 3.7125). Str 1, melee hit on overguard with Paralysis, Sea
+Snares and Sentient Wrath: `1.5 × 2 × 1.35` = **4.05**; a gun **2.70**. Beguiling Lantern at Str 1.3: hit on health or shields
+**2.30**, Blast tick **2.30**, Toxin tick **1**, hit on overguard **1** (intended 2.30). Finisher at Str 1 with Savage Silence and Radiant
+Finish: `4 × 4` = **16**. The Vast Untime with Untime Rift, Void damage: **2.25** (`known_bug` case 3.00). Magnetize at Str 2:
+**4.0** (alternative 3.0), at Str 0.4 **1.0** (alternative 1.4).
+
+**TV-04-66: self buffs with counts and caps (§5.6).** Thrall Pact, Serration, Str 1.3, 4 thralls, weapon 100: **395**. Undying
+Rampage at 40 stacks with Pressure Point, weapon 100: **1020**. Blood Gambit at Str 1 with Split Chamber: MS `1 + 0.9 + 0.75` =
+**2.65** (×1.3947 against 1.90); at Str 3 the cap holds, **3.90**; Corecracker at Str 3: ΣMS **4.00**. Critical Surge: 30 m at Str 1
+**+2.50** (cap), 12 m at Str 1.3 **+1.56**. Teeming Virulence at Str 1, crit chance 0.30, Point Strike: **1.35**. Airburst Rounds, 6
+enemies struck twice, Str 1.3: `0.4 × 1.3 × 12` = 6.24, capped **+5.00**.
+
+**TV-04-67: Absorb, Invigoration, Plunder (§5.6).** Absorb at Str 1.3 and 20,000 absorbed damage: **2.5495**; the cap 4.00 is
+reached at **64,000** damage at Str 1. Invigoration, Primary Damage with Serration: `(1 + 1.65 + 2.50)/2.65` = **1.9434**. Plunder with Rousing
+Plunder, Str 1.5: cap `2 × 1.5 + 1` = **4.00**, reached at `4.00/0.15` = 26.7 enemies and stacks; at 10 **1.50**.
+
+**TV-04-68: scope by class, auras, strips (§5.6 to §5.8).** Fireball Frenzy at Str 1, no mods: Garuda Talons (248) **496**, an exalted weapon
+unchanged. On an archgun with no mods, total 100, Fireball Frenzy gives **200**, Shock Trooper **100**.
+Styanax with 1,010 shields: `0.01 × floor(1010/40)` = **0.25**, on Scourge **0.50**. Tharros Lethality at Str 1.3:
+**1.30**, on Scourge **2.60**. Elemental Focus with Coaction Drift on oneself: **0.1587**. Armor left, share of the total: Gravitic
+Slash twice at Str 1 **0**; once at Str 1.64 with one Corrosive Projection **0**; four hits with Vicious Bond **0.40**; one Nurinarim
+slash at Str 1.2 on 8 Cold stacks `1 − 0.05 × 1.2 × 8` = **0.52**.
+Nurinarim on a frozen target (10 Cold, counted at each of the three strips): Str 1, after the two hits of one slash `1 − 2 × 0.05 × 10` = **0**; Str 0.6, **0.40** after the two
+hits and **0.10** after the explosion.
 
 ---
 

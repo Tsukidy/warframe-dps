@@ -2044,19 +2044,73 @@ attack outside the scope never receives the extra hit.
 |---|---|---|---|---|---|---|---|---|---|
 | Xata's Whisper (Xaku; also subsumed) | 0.26 × Str | VOI, rolled with the weapon's modded status chance | – | yes | yes | yes | yes | – | `W:Extra_Hit` table; `W:Xata's_Whisper` |
 | Toxic Lash (Saryn) | 0.30 × Str | TOX, forced | ×2 for melee weapons | yes | yes | yes | yes | – | idem; `W:Toxic_Lash` |
-| Resupply (Cyte-09) | 0.25 × Str | chosen element, forced | ×2 for sniper rifles | yes | no | n/a | no | not battery weapons | idem |
-| Silken Stride (Oraxia) | 0.40 × Str | TOX, forced | ×2 while wall latching | yes | no | n/a | no | – | idem |
-| Demonium rune (Uriel passive) | 0.30 × Str | HEA, forced | – | yes | no | no | no | – | idem |
-| Gastroparesis (augment) | 0.15 per enemy consumed | GAS, forced | – | yes | no | no | no | – | idem |
-| Sangodae (Narin passive) | 0.50 | COL, forced | – | yes | no | no | no | also her abilities (out of scope) | idem |
-| Reconifex Active Reload | 0.25 | HEA, forced | – | Reconifex only | – | – | – | – | `W:Extra_Hit` §Weapon Effects |
+| Resupply (Cyte-09) | 0.25 × Str | chosen element, forced | ×2 for sniper rifles, Neutralizer included | yes | no | n/a | no | not battery weapons; slot `magazine_element` | idem; `W:Resupply` |
+| Silken Stride (Oraxia) | 0.40 × Str | TOX, forced | ×2 while wall latching | yes | no | n/a | no | slot `magazine_element` | idem; `W:Silken_Stride` |
+| Demonium rune (Uriel passive) | 0.30 × Str | HEA, forced | – | yes | no | no | no | slot `magazine_element`; caster `self` or `ally` | idem; `W:Uriel/Abilities/Passive` |
+| Gastroparesis (augment) | 0.15 per enemy consumed, at most 0.75 (5 enemies) | GAS, forced | – | yes | no | no | no | – | idem; `W:Gastroparesis` |
+| Sangodae (Narin passive) | 0.50 | COL, forced | – | yes | no | no | no | also her abilities (out of scope); caster `self` or `ally`, no Strength | idem; `W:Narin/Abilities/Passive` |
+| Reconifex Active Reload | 0.25 | HEA, forced | – | Reconifex only | – | – | – | slot `magazine_element`; needs its BP-28 row on | `W:Extra_Hit` §Weapon Effects; `W:Reconifex` |
 | Primary Debilitate | 0 (no damage) | one component of the re-applied combined status, forced | – | primaries | – | – | – | – | idem (§6.5) |
 | Melee Duplicate | special (§6.4) | full copy | – | – | – | melee | – | – | idem |
 
 "n/a" (Resupply, Silken Stride on melee) is the wiki's entry; the engine treats it as "no". Exalted weapons are not a
-column of the wiki table: Xata's Whisper and Toxic Lash apply to them as "all equipped weapons" (Decision); the
-others do not (UNVERIFIED). Strength is the caster's (§4.4). T-15 and T-16 enter final values of p_xh (Toxic Lash's
-×2 for melee is applied by the engine, overview T-16).
+column of the wiki table, though "Weapons (including Exalted Weapons) can trigger Extra Hits" (`W:Extra_Hit`
+introduction, rev 2819537): Xata's Whisper and Toxic Lash apply to them as "all equipped weapons" (Decision), and
+Neutralizer takes Resupply (below); every other pair of an exalted weapon and a source does not apply (UNVERIFIED).
+Strength is the caster's (§4.4). In value mode `manual`, T-15 and T-16 enter final values of p_xh (Toxic Lash's ×2 for
+melee is applied by the engine, overview T-16).
+
+**The slot `magazine_element`** (input BI-03 of `10` §5.2; AC-46). Four sources load the magazine with an element, and
+the game keeps one of them at a time. At most **one** entry is active, and its extra hit is the only one of the four:
+
+| Entry | Active when | Beats | Level, source |
+|---|---|---|---|
+| Silken Stride | chosen in BI-03 | the other three | `stated`: "The buff will override the elemental damage bonus of Cyte-09's Resupply, and the Heat damage bonus of the Reconifex and Uriel's Demonium" (`W:Silken_Stride` rev 2834384) |
+| Resupply | chosen in BI-03 | Demonium, if applied later | `stated`: the element "can be overridden by the Heat damage bonus from Uriel's Demonium, and vise versa" (`W:Resupply` rev 2823131; the same on `W:Uriel/Abilities/Passive` rev 2823475) |
+| Demonium rune | chosen in BI-03 | Resupply, if applied later | as above |
+| Reconifex Active Reload | its passive row BP-28 is on **and** BI-03 is `none` | nothing | against Silken Stride `stated`; against Resupply and Demonium `guess` (UNVERIFIED, OQ-465) |
+
+- "The latest applied wins" holds between Resupply and Demonium only. The user picks the one that is active. "Reload
+  clears the effect" of Resupply; if a Demonium buff is still running then, its Heat "will be reapplied" (both pages). The
+  engine does not play this change out: with both in use the user picks the entry that is up for most of the window.
+- The slot holds the element only. Demonium's fire rate (§5.6) is an effect of its own, which Incarnon forms get too.
+- Reconifex against Demonium: the runes "will cause the Reconifex's innate Heat bonus to be removed when the buff expires"
+  (`W:Reconifex` §Notes, rev 2826018). That fits one shared slot but does not say what happens while the rune is up.
+- **Independent of the slot**, each with its own extra hit beside it: Xata's Whisper, Toxic Lash and Gastroparesis. No page
+  names them in an override. Sangodae is also "elemental Magazine ammo" (`W:Narin/Abilities/Passive` rev 2821345), but no
+  page says that it shares the slot or that it is overridden, so it stays separate (UNVERIFIED, OQ-465, IGT-27).
+
+**Resupply** (AC-133; part of BI-03, no toggle of its own; `W:Resupply` rev 2823131).
+
+- Element: Heat, Cold, Electricity, Toxin, Blast, Radiation, Gas, Magnetic, Viral or Corrosive; the user must choose one.
+  The game's "randomized" setting is not modelled.
+- Value: mode `auto` gives 0.25 × Str_e, mode `manual` the number the user types as final (as T-13 to T-17, overview
+  §6.1). In both modes the engine applies the ×2 afterwards, on sniper rifles and on Neutralizer, which "is a sniper rifle,
+  and thus receives the doubled damage bonus".
+- Reach: primaries, secondaries and Neutralizer. Nothing on arch-guns, on battery weapons (kitguns with Pax Charge
+  included) and on Incarnon forms (`W:Extra_Hit` table).
+- A squadmate who picks up a pack gets the value of the Cyte-09 who dropped it, so `caster = ally` is allowed.
+- A normal reload clears the buff; a new cast reloads the weapon and grants it again. The buff counts for the whole window
+  (class (u), u_e = 1); lost time is the user's u_e.
+- One exception is not modelled: a weapon that has fired at least one round and "already has one of Resupply's elemental
+  bonuses can gain an additional bonus by looting" a pack. BI-03 has one element (OQ-469).
+
+**Who carries the buff** (AC-138). Sangodae and Demonium allow `caster = ally`, because squadmates can pick the runes up.
+Sangodae has no Strength and a fixed 15 s ("Ability Duration does not extend it"). Demonium takes the Strength and
+Duration of the Uriel who made the rune; if he replaced the ability Demonium through the Helminth, the rune stays at
+0.30 and 10 s (`W:Uriel/Abilities/Passive` rev 2823475: `caster = fixed`). Toxic Lash, Xata's Whisper, Silken Stride and
+Gastroparesis are `self` only. Gastroparesis is `p_xh = min(0.75, 0.15·N)`, N = enemies in Grendel's stomach, a user count
+from 0 to 5 ("15% - 75% of the initial hit's damage", `W:Gastroparesis` §Notes, rev 2824873).
+
+**Toxic Lash on a target with Spores** (AC-53; sub-option "target has Spores" of T-16, off by default). "A Spore-afflicted
+enemy will take TWO Extra Hits from Toxic Lash, though the target will receive only one stack of Toxin status"
+(`W:Toxic_Lash` §Interactions, rev 2833607). So each parent instance makes N_xh = 2 equal direct extra hits and one forced
+Toxin proc (E-4.13, E-4.14; TV-04-69). The option is a statement of the user: Spores count as present for the whole window.
+
+**Coda Bassocyst "Alt-Fire"** takes no extra hit from Toxic Lash, Resupply and Silken Stride; Xata's Whisper does apply
+(`W:Coda_Bassocyst` §Known Bugs, rev 2837462). The page excludes every "Elemental Ammo that applies to a single weapon ...
+or applies differently to different weapon slots"; by that wording Demonium, Sangodae and Gastroparesis are excluded too
+(`inferred`, UNVERIFIED). The primary fire follows the table.
 
 ### 6.2 Damage
 
@@ -2064,7 +2118,12 @@ others do not (UNVERIFIED). Strength is the caster's (§4.4). T-15 and T-16 ente
 E-4.13  Extra hit of source e on a parent instance (refines E-14; W:Extra_Hit §Damage Calculation)
   H_w   = Σ_t W_t(k)                         parent weapon side (E-12): q_t, Y with its CO term, (1 + F), G, Part, c_k
   XH_e  = H_w · p_xh,e · (1 + F) · (Part if e = Xata's Whisper, else 1)
-  one damage instance of type e_xh; enemy side E-12 with that single type (Xata: Void type modifier, armor applies)
+  N_xh,e = 1 extra hit per parent instance; 2 equal ones for Toxic Lash on a target with Spores (T-16, §6.1)
+  each is one damage instance of type e_xh; enemy side E-12 with that single type (Xata: Void type modifier, armor
+          applies)
+  order : right after the parent (03 §7.1 P4a, which owns the order); its enemy side reads
+             xh_sees_parent_procs = false : σ_S, the state before any proc of the parent's shot
+             xh_sees_parent_procs = true  : σ_S plus the procs of its own parent instance, for this read only
   stealth: H_w already contains the stealth c_k of the parent (E-12)
   gate: the parent attack is inside the source's weapon_class_scope (§6.1)
 ```
@@ -2081,6 +2140,12 @@ Rules (`W:Extra_Hit` §Interactions, §Notes, §Bugs; `F:addmul` §13; `F:buffs`
   Acid Shells, Concealed Explosives and Nightwatch Napalm do trigger, each with its own damage as H_w. DoT ticks never trigger. Bursting Mass's
   absorbed damage and Pathocyst's maggots never trigger (`W:Extra_Hit`).
 - No extra hit if the parent kills the target (`layered` pass only).
+- **Order** (AC-47). `xh_sees_parent_procs` (§4.2) is true for **Sangodae** only: "The Extra Hit lands after the
+  triggering hit's own status effects, so a Viral status inflicted by that projectile already increases it"
+  (`W:Narin/Abilities/Passive` rev 2821345; level `stated`). It sees neither its own Cold proc nor the procs of other
+  pellets of the shot. `W:Extra_Hit` is silent on the order, so for every other source the flag is false (`guess`,
+  UNVERIFIED, OQ-468, IGT-21). The entry `extra_hit_order` of T-44 switches all sources: Sangodae only (default), every
+  extra hit, or none. It matters while stacks build up (TV-04-70).
 - Extra hits give no melee or sniper combo; they do not change the parent's composition or proc weights; their
   kills count for the weapon; they **do** count as hits for on-hit triggers (Secondary Enervate, Double Tap), so
   `on_hit` events of §4.1 include extra hits, counted in each effect's `hit_unit` (§4.1).
@@ -2099,7 +2164,7 @@ Rules (`W:Extra_Hit` §Interactions, §Notes, §Bugs; `F:addmul` §13; `F:buffs`
                     (non-mod elemental additions: UNVERIFIED, Decision: excluded)
   ```
 
-  Source: `W:Xata's_Whisper` §Tips line 48: a 100-damage gun with Thermite Rounds, Rime Rounds, Stormbringer and
+  Source: `W:Xata's_Whisper` §Tips (rev 2816242): a 100-damage gun with Thermite Rounds, Rime Rounds, Stormbringer and
   Primed Bane: detonation `0.3 × 100 × (1 + 0.55)^2 = 72.075`, then Xata's Whisper deals
   `0.26 × 72.075 × (1 + 0.55) × (1 + 0.6 + 0.6 + 0.9) = 90.04` ("the Faction Damage Bonus is applied yet again, and
   the Elemental Damage Bonus is applied even though Blast detonations don't scale off Elemental Damage Bonuses").
@@ -2110,22 +2175,27 @@ Rules (`W:Extra_Hit` §Interactions, §Notes, §Bugs; `F:addmul` §13; `F:buffs`
 ```text
 E-4.14  Status and DoT of an extra hit
   Xata's Whisper: VOI proc with probability SC of the parent pellet (no forced proc)
-  forced sources: one proc of e_xh per extra hit
+  forced sources: one proc of e_xh per extra hit (Toxic Lash with Spores: one proc for the pair, seeded by one XH_e)
   DoT of that proc: the proc of 03 §9.8, which is the single definition (this line only restates it):
-     seed S_p = XH_e (no "+1": a = 0 in 03 E-3.5; OQ-413)
-     X_p  = 03 E-3.4 for type e: K_e · (1 + E^dot_e) · (1 + F) · (1 + A_sd + A_sd,e) · V_sd,p
+     seed S_p = XH_e · (1 + A_sd + A_sd,e)
+     R_p  = (1 + E^dot_e) · (1 + F) · V_sd,p               03 E-3.4 for type e
             E^dot_e = elem_dot_sum[e] (01 E-1.15): the elemental sources of e on the weapon whose dot_scaling is true
                       (03 §9.3), combined into a secondary element or not; buffing-field elements and Sentient
                       Incision are excluded, and an already-combined bonus (Nourish Viral) is not a Toxin bonus
                       (W:Extra_Hit §Notes)
             V_sd,p  = status-damage vulnerability live when the proc is created, snapshotted (Burning Hate,
                       Pageflight, custom vuln_status_damage; 03 §9.4; Burning Hate row of §5.3 here)
-     tick of a single proc at τ = S_p · X_p · M_tick(τ), times M_OG,p when it lands on overguard (03 §9.4, 05)
+     tick of a single proc at τ = S_p · K_e · R_p · M_tick(τ), times M_OG,p when it lands on overguard (03 §9.4, 05);
+            no "+1" and no floor of 1 (a = 0 in 03 E-3.5; OQ-413)
      HEA (Demonium, Resupply, Reconifex): the proc joins or ignites the Heat episode, and the Heat inherit rule
             overrides its tick-level elemental and faction factors (03 §10.1, §10.3; 03 OQ-332)
-  tick count: N = floor(6·(1 + SD_p) + ε), SD_p = SD + SD_e of the parent weapon (03 E-3.1); SD already contains
-            Saryn's passive +0.25 when Saryn is the frame (§5.11, D-037; it applies to every status of the build,
-            Toxic Lash procs and the weapon's own procs alike), so the passive is never added a second time here
+  tick count (03 E-3.1), SD_p = SD + SD_e of the parent weapon:
+            Toxin, and a Heat proc alone in its episode: N = floor(6·(1 + SD_p) + ε)
+            Electricity and Gas (Resupply, Gastroparesis): N = ceil(6·(1 + SD_p) − ε), flagged (03 §7.3; entry
+            tick_count of T-44)
+            SD already contains Saryn's passive +0.25 when Saryn is the frame (§5.11, D-037; it applies to every
+            status of the build, Toxic Lash procs and the weapon's own procs alike), so the passive is never added a
+            second time here
 ```
 
 Faction therefore applies twice on the extra hit and three times on its DoT (`W:Extra_Hit` §Notes, "triple-dip").
@@ -2138,9 +2208,16 @@ E-14's tick line and `08` E-8.11 ("the E-14 tick") restate this value; where a r
 ### 6.3 Expected value
 
 EV per parent pellet in scope (§6.1), of a direct or radial instance on the target or a merged beam tick (§6.2):
-`E[XH_e] = E[H_w] · p_xh,e · (1 + F)` (· E[Part] factor for Xata); the extra hit's enemy side
+`E[XH_e] = E[H_w] · p_xh,e · (1 + F)` (· E[Part] factor for Xata), times N_xh,e; the extra hit's enemy side
 uses the target-state expectations of overview section 4.2 at the parent's time. Forced-proc extra hits add `1` proc
 of `e_xh` per parent pellet to `λ_(e_xh)`; Xata adds `SC` Void procs per pellet.
+
+- Toxic Lash with Spores: direct damage `2·E[XH_TOX]`, forced Toxin procs still `1` per parent pellet, seeded by one
+  `XH_TOX` (TV-04-69). Each of the two hits counts as a hit unit (§4.1; Decision, UNVERIFIED, OQ-466).
+- Sources with `xh_sees_parent_procs = true`: every debuff function f(n_s) in the extra hit's enemy side is averaged over
+  the stacks before the shot plus the parent's own procs of s, `Σ_x P(X_s = x)·E[f(min(cap_s, n_s + x))]`, X_s = forced and
+  rolled procs of s from the parent instance alone (`02`). Crit and status of one instance are independent (CD-03), so
+  this mean multiplies E[XH_e] (TV-04-70).
 
 ### 6.4 Melee Duplicate
 
@@ -2174,18 +2251,27 @@ only if orange and red crits do not trigger (`F:melee` §7 derivation).
 
 Bug (game behaviour, implemented): with Toxic Lash or Xata's Whisper active, a tier-1 crit duplicates the **extra
 hit** of the ability in the earlier ability slot instead of the melee hit, and no duplicate of the melee hit occurs
-(`W:Melee_Duplicate` §Bugs line 41: "will duplicate the extra damage instance coming from these abilities rather than
-the original melee hit"; `W:Extra_Hit` §Bugs line 158: "a critical hit creates two Xata's Whisper or Toxic Lash
+(`W:Melee_Duplicate` §Bugs, rev 2823238: "will duplicate the extra damage instance coming from these abilities rather than
+the original melee hit"; `W:Extra_Hit` §Bugs, rev 2819537: "a critical hit creates two Xata's Whisper or Toxic Lash
 instances but no Duplicate"). The engine takes the slot order from a scenario input (default: the extra-hit ability
 listed first in the user's buff list; OQ-419). Neither page gives the duplicate's damage or proc; "two ... instances"
 is read as two equal instances of the ability, so the duplicate repeats the copied extra hit's value and status rule
-(E-4.15 bug path; Decision, UNVERIFIED, OQ-419; TV-04-28; `08` TV-08-28 uses the same value).
+(E-4.15 bug path; Decision, UNVERIFIED, OQ-419; TV-04-28; `08` TV-08-28 uses the same value). With Spores on the target
+(§6.1) the copy adds one extra hit and one proc to the pair, not two (Decision, UNVERIFIED, OQ-466).
+
+**No general ban on recursion (AC-143; holds for all of §6).** Hotfix 45.0.3 "Removed the ability for all Status Chance
+effects to trigger recursively". Hotfix 45.0.4 "Reverted the Status Chance Recursion change from Hotfix 45.0.3, as it had
+unintended side effects on Abilities and Enhancements, like Saryn's Toxic Lash and Melee Influence"
+(`W:Update_45:_Tau` rev 2839353). The rule of 45.0.3 is not in the game and must not be implemented: no rule of this section
+changes. The older restriction on Blast, which 45.0.3 names as already in force, stays.
 
 ### 6.5 Primary Debilitate
 
 When a combined status with 10 live stacks is applied again by the weapon, a 0-damage extra hit forces one proc of
-one of its two components (each with probability 1/2, Decision as inspiration JS L10621-10639). Because the proc comes
-from an extra hit, its Heat, Toxin and Electricity DoTs triple-dip faction (`W:Extra_Hit` §Weapon Effects). The seed
+one of its two components, at most once per damage instance (`W:Primary_Debilitate` §Notes, rev 2832163; trigger rule:
+`02` E-2.17b). Each component has probability 1/2: UNVERIFIED, no game source gives the odds, only the inspiration does the
+same (JS L10621-10639; `02` OQ-232). Because the proc comes from an extra hit, its Slash (from Rend), Heat, Toxin and
+Electricity DoTs triple-dip faction (`W:Primary_Debilitate` §Notes; `W:Extra_Hit` §Weapon Effects, without Slash). The seed
 of such a proc is not defined by the wiki (a 0-damage extra hit cannot be its seed); `03` owns the tick. Register row
 D-073 now says "three times" (adopted from OQ-414); the seed stays UNVERIFIED (`03` OQ-313).
 
@@ -2223,6 +2309,68 @@ includes the CO term and the `G` members of the source hit is not stated (Decisi
 included, following the page's formula literally; UNVERIFIED, OQ-441). The page carries an UpdateMe banner. In the
 default single-source scenario faction therefore applies three times to an added tick (seed, Affliction hit, tick).
 TV-04-26.
+
+### 6.7 Damage echoes
+
+An **echo** returns part of the damage that the target has already taken to the same target, as a new damage instance at a
+later time (AC-54). It is a stage of its own, after the enemy side (E-12) of the instances it repeats. It is not an extra
+hit (E-14 starts from the weapon side of one hit) and not a vulnerability (a multiplier cannot skip armor and overguard).
+Takedown is the only echo with an equation.
+
+```text
+E-4.29  Damage echo of Takedown (Brysko; input BI-05 of 10 §5.2, off by default; W:Takedown rev 2834351)
+  p_echo      = min(1, 0.50 · Str_e)                    Str_e of E-4.10, caster = self
+  pulses      : t_m = m · 1 s, m = 1, 2, ...            (field cast at t = 0: Decision)
+  D_echo,m[ℓ] = u_e · p_echo · (1 − innate_dr[ℓ]) · Σ_{ι : t_{m−1} ≤ τ_ι < t_m} D_ι[ℓ]        ℓ ∈ {SH, HP}
+  D_echo,m[OG] = 0
+  D_ι[ℓ]      = damage that instance ι dealt to layer ℓ, after its whole enemy side (05 E-5.24), armor included
+                (UNVERIFIED, flagged: OQ-467, IGT-26)
+  ι           : every damage instance of the player's weapons on the target: direct, radial, extra hit, DoT tick, Heat
+                pulse, Blast hit; never an earlier pulse
+  type        : True on HP, Shield Drain on SH, one instance per layer; innate_dr of 05 §4.5 (0 with T-28 off)
+```
+
+- **Stated by the page.** Damage to levitated enemies "is accumulated over 1 second at ... 50% of the original damage
+  instance, then pulsed to the original targets"; "capped at 100%, achievable with 200% Ability Strength"; the pulse is
+  True or Shield Drain damage "depending on whether the initial target's health or shields were damaged"; it "ignores armor,
+  but is still affected by units with innate Damage Reduction"; "Status Effects are not spread"; enemies "with Overguard,
+  cannot share or receive damage"; the target itself is included "even when only affecting a single enemy, effectively
+  causing Takedown to act as a damage multiplier".
+- **What the pulse does not get.** Armor, a status roll or forced proc, and anything on overguard (stated). Also not a second
+  time: type modifier, Viral, Magnetic, vulnerability, faction, crit, body part and every weapon-side factor; they are
+  already in D_ι. It is no hit of the weapon: it triggers no extra hit, no on-hit or on-status effect and no combo, and it
+  is not echoed itself (Decisions, UNVERIFIED, OQ-467).
+- **Before or after mitigation.** No page states the stage, so it is flagged. Default: after, the damage as displayed. The
+  best hint is the note of Hotfix 45.0.3: "Shared damage is no longer doubly mitigated by enemy armor"
+  (`W:Update_45:_Tau` rev 2839353), which reads as once, on the original hit. The alternative takes D_ι before armor.
+- **When it applies.** Brysko is the frame ("any damage dealt by Brysko's weapons and abilities"), so there is no ally caster.
+  The target can be lifted; one that cannot is the user's reason to leave BI-05 off. The field lasts 10 s × Dur_e; a gap
+  between casts is the user's u_e (default 1).
+
+```text
+E-4.30  Echo in the evaluators (r_ℓ = u_e · p_echo · (1 − innate_dr[ℓ]); linear in D and without a random draw)
+  views       : overguard: 0;  shield: ℓ = SH;  armor and health: ℓ = HP;  D_ι = the instance's damage in that view
+  EV, steady  : dps_echo[v] = r_ℓ · dps[v]              so the total is (1 + r_ℓ) · dps[v]
+  EV, window  : landed_echo[v](T_end) = r_ℓ · Σ_{ι : τ_ι < floor(T_end + ε)} D_ι[v]      whole seconds only (grid of 08 4.3)
+  MC, views   : one accumulator per view; at each t_m the pulse r_ℓ · (accumulator) lands, then the accumulator is 0
+  layered     : two accumulators, for the amounts deducted from SH and from HP. At t_m the SH part is deducted from
+                shields only, and what exceeds them is lost (Decision); the HP part goes to health as True damage, past
+                shields and without the shield gate (05 E-5.15, E-5.25). No accumulation and no pulse while OG > 0.
+  place in the event order: last in P2 of 03 §7.1 (scheduled damage due at t_m). An instance at t_m itself belongs to
+                pulse m + 1
+  credit      : a pulse is credited to the instances it repeats, in proportion to D_ι; own source line "echo"
+```
+
+In a non-depleting view the echo is one constant factor for every build with the same Strength; it moves the views against
+each other and the time to kill. TV-04-71.
+
+**Marked for Death** (Helminth) is **one event per cast**: `min(1.50, 0.75·Str)` of the next damage instance, "calculated
+after all other bonuses and reductions, except multishot", is dealt around the target, and "the marked target is also dealt
+damage from the explosion" (`W:Marked_For_Death` rev 2778646). It is no rate, so it never enters `dps_sustained` or a
+time average. It belongs **at most in the burst metric**, as a single added instance; it has no input today and is not computed.
+
+Echoes that go to **other** enemies (Collective Curse, the chains of Uriel's Catenach, Breach Surge sparks, Takedown's
+share from other lifted enemies) do nothing for a single target; they belong to the mode with several targets.
 
 ---
 
@@ -2540,16 +2688,16 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-36 | Vulnerabilities multiply each other except the additive group (Petrify, Containment Wall, Jade's Judgement, Prey of Dynar, Atomi-Barrage, Magus Accelerant, Magus Destruct, Theorem Contagion); type-restricted ones (Vast Untime Void, Hakchum Cold, Lull / Sling Stun / Savage Silence / Radiant Finish Finisher, Magus Heat / Puncture); no DoT double dip; since U37 several apply to shields and overguard. | `W:Damage_Vulnerability` |
 | EC-04-37 | Roar is faction (additive with Bane and Damage Blessing); the strongest Roar overwrites; Strength is the caster's. | `W:Roar`; §4.4 |
 | EC-04-38 | Helminth values: Roar 0.30, Eclipse 0.30 (U35.5, was 1.50), Nourish 0.45 (U35.5), Wrathful Advance 1.00 (also exalted melee), Warcry 0.30, Xata's Whisper unchanged; slot restriction is `09`'s. | `W:Helminth`; §5.6 |
-| EC-04-39 | Xata's Whisper double-dips body part and faction (`W:Xata's_Whisper` line 25: "double dips on faction damage, and body part weaknesses"); other extra hits have a forced 1× weak-point multiplier; `W:Sonar` claims Sonar applies again to extra hits (contradiction). `F:buffs` §1.3's head example (465.8) applies the body part only once and contradicts its own text; the engine follows E-14 (931.5, TV-04-11). | E-4.13; OQ-412 |
+| EC-04-39 | Xata's Whisper double-dips body part and faction (`W:Xata's_Whisper` rev 2816242: "double dips on faction damage, and body part weaknesses"); other extra hits have a forced 1× weak-point multiplier; `W:Sonar` claims Sonar applies again to extra hits (contradiction). `F:buffs` §1.3's head example (465.8) applies the body part only once and contradicts its own text; the engine follows E-14 (931.5, TV-04-11). | E-4.13; OQ-412 |
 | EC-04-40 | Xata's Whisper is triggered by Blast detonations (bug), with triple faction and elemental bonuses. | §6.2; D-071 |
-| EC-04-41 | Xata's Whisper and Toxic Lash are reduced by ability-damage reduction (Ancient Disruptor): out of scope (`05`, enemy auras). | `F:buffs` §1.3 |
-| EC-04-42 | Toxic Lash ×2 on melee; Resupply ×2 on sniper rifles, not battery weapons, not Incarnon forms, not archguns; Silken Stride ×2 while wall latching, not Incarnon forms, not archguns; Demonium, Gastroparesis and Sangodae primary and secondary normal forms only; only Xata's Whisper and Toxic Lash reach melee, Incarnon forms and archguns. | §6.1; `W:Extra_Hit` §Sources |
+| EC-04-41 | Xata's Whisper and Toxic Lash are reduced by ability-damage reduction (Ancient Disruptor): out of scope (`05`, enemy auras). | `W:Toxic_Lash` rev 2833607; `W:Xata's_Whisper` rev 2816242 |
+| EC-04-42 | Toxic Lash ×2 on melee; Resupply ×2 on sniper rifles and on Neutralizer, not battery weapons, not Incarnon forms, not archguns; Silken Stride ×2 while wall latching, not Incarnon forms, not archguns; Demonium, Gastroparesis and Sangodae primary and secondary normal forms only; only Xata's Whisper and Toxic Lash reach melee, Incarnon forms and archguns. Silken Stride, Resupply, Demonium and Reconifex share the slot `magazine_element`: one extra hit, never their sum. | §6.1; `W:Extra_Hit` §Sources; EC-04-140 |
 | EC-04-43 | Toxic Lash ticks are multiplied by every Toxin mod of the weapon, also when combined into a secondary; Nourish Viral does not count. | E-4.14 |
 | EC-04-44 | Extra hits: one per multishot pellet; Acid Shells, Concealed Explosives and Nightwatch Napalm hits and the radial damage of slams and explosions trigger them (overview E-14 as amended from OQ-412); Bursting Mass and Pathocyst maggots do not; a lethal parent prevents them. | `W:Extra_Hit` §Interactions; `W:Toxic_Lash` §Tips; D-412 |
 | EC-04-45 | Extra hits trigger on-hit effects (Secondary Enervate, Double Tap; each counts as one unit of the effect's `hit_unit`), give no melee or sniper combo; Toxic Lash gives no Incarnon charge. | `W:Extra_Hit` §Interactions, §Notes; §4.1 |
 | EC-04-46 | Melee Duplicate: tier-1 crits only, chance 0.25-1.00 by rank, own crit and status rolls, faction once, forced weapon procs repeat (not Seeking Talons), its CO count includes the parent's procs while its debuffs are those before the parent's shot (`03` §7.1), slams and Exodia Contagion (not its embed DoT) trigger it; with Toxic Lash or Xata's Whisper it duplicates the extra hit instead, with the copied extra hit's value, type and proc. | E-4.15 |
 | EC-04-47 | Primary Debilitate procs come from a 0-damage extra hit and triple-dip faction (D-073 as amended: three times). | §6.5; OQ-414 |
-| EC-04-48 | Reconifex Active Reload is a 25 % Heat extra hit with a forced Heat proc. | `W:Extra_Hit` |
+| EC-04-48 | Reconifex Active Reload is a 25 % Heat extra hit with a forced Heat proc. It is the last entry of the slot `magazine_element`: active only while its BP-28 row is on and BI-03 is `none`. | §6.1; `W:Extra_Hit`; `W:Reconifex` |
 | EC-04-49 | Nourish Viral, field elements (Electric Shield, Conductive Sphere, Energy Shell) and Valence Formation never combine; Violet shard Electricity combines (combination position `01`, D-006). | §5.6, §5.9 |
 | EC-04-50 | Electric Shield Electricity does not raise Electricity DoT; Conductive Sphere adds Electricity status damage; Valence Formation adds +2.00 to its element's DoT (not Blast). | §5.6 |
 | EC-04-51 | Electric Shield crit factor does not stack across shields, its Electricity does (+0.50 per shield); projectile, hitscan and beam shots and projectile-based melee attacks benefit; a shot takes buffs from one field source only; melee swings and glaive throws get nothing; AoE only through its main projectile. | `W:Buffing_Fields`; `W:Electric_Shield` |
@@ -2607,6 +2755,13 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-111 | A next-cast Strength source (Molt Vigor, Energy Conversion, Empower …) never counts as a time average: it raises only the Strength at cast of a snapshotting buff or exalted weapon, and only when the user marks it as used. | §4.4, §5.14 |
 | EC-04-112 | Double Tap on the Incarnon form of the Latron line raises the explosion only, not the direct hit (known bug). | §3.2; `W:Double_Tap` §Bugs |
 | EC-04-113 | Magazine-fed damage factors use the modded magazine, not its excess over the base: Tenet Plinx alt-fire × Mag_mod, Javlok's thrown explosion × (1 + 0.20·Mag_mod). | §3.2; TV-04-57 |
+| EC-04-140 | `magazine_element`: Silken Stride beats Resupply, Demonium and Reconifex; between Resupply and Demonium the latest applied wins, and a running Demonium returns when a reload clears Resupply; Reconifex only when nothing else is chosen (UNVERIFIED against Resupply and Demonium); Sangodae stays separate (UNVERIFIED). | §6.1; BI-03; OQ-465; TV-04-72 |
+| EC-04-141 | Toxic Lash on a target with Spores: two direct extra hits, one forced Toxin proc. | §6.1, §6.3; T-16; TV-04-69 |
+| EC-04-142 | Sangodae's extra hit sees its own parent's procs; no other extra hit does (UNVERIFIED for the others). | §6.2; T-44 `extra_hit_order`; TV-04-70 |
+| EC-04-143 | Gastroparesis stops at 0.75 (5 enemies); Sangodae, Demonium and Resupply can come from a squadmate, Demonium and Resupply with the caster's Strength; a Demonium replaced through the Helminth stays at 0.30. | §6.1; TV-04-72 |
+| EC-04-144 | Takedown's echo ignores armor, carries no status, does nothing on overguard and does not echo itself; Marked for Death is one event per cast, at most in the burst metric. | §6.7; BI-05; TV-04-71 |
+| EC-04-145 | The ban on recursive status effects of Hotfix 45.0.3 was reverted in 45.0.4; only the older one on Blast is live. | §6.4 |
+| EC-04-146 | Coda Bassocyst "Alt-Fire" takes no extra hit from Toxic Lash, Resupply and Silken Stride, but Xata's Whisper works (known bug). | §6.1; `W:Coda_Bassocyst` §Known Bugs |
 
 ---
 
@@ -2715,6 +2870,11 @@ Tap and the other independent multipliers are D-403.
 | OQ-445 | Zylok and Zylok Prime "Incarnon Form Radial Attack" (row 148): does CO scale from the blast's own base (600, 700) or from the direct hit's (400, 500)? The page's row says own base but mixes the two variants in its listed damage; the WFCD list and `RA38` say the direct hit's | own base, ρ_co = 1, `conflict`, flagged; alternative ratio 0.667 (Zylok) and 0.714 (Zylok Prime) | IGT-58: Zylok Prime blast on the directly hit enemy, Galvanized Shot at 3 stacks, 2 statuses, flat subtracted: 2,380 (own) or 1,900 (direct hit) |
 | OQ-450 | When do the buffs that no page describes (`str_read = unknown`, §4.4) read Ability Strength? Neither `W:Snapshotting`, whose list is "not comprehensive", nor their own page says it | `str_read = unknown`: one build Strength for the window, `guess` (§4.4) | cast each buff during Energy Conversion or Growing Power and read the arsenal or HUD value after the bonus has ended |
 | OQ-451 | Gladiator set: does the bonus count the full combo multiplier (table of 2026-12-23) or one tier less (table until rev 2723069)? | full, `0.10·N·M(c)` (E-4.19) | IGT-83; at 1× combo one Gladiator mod shows whether the bonus is +10 % or 0 |
+| OQ-465 | Slot `magazine_element`: does Reconifex Active Reload yield to Resupply and Demonium, or do both extra hits appear? Does Sangodae share the slot? | Reconifex yields; Sangodae separate (both `guess`) | IGT-27 (Sangodae with Resupply Heat); Reconifex after a perfect reload with Resupply Cold and with a Demonium rune: count the extra hits |
+| OQ-466 | Toxic Lash on a target with Spores: do both extra hits count for on-hit effects? Does Melee Duplicate copy one of them or both? | both count; one | Secondary Enervate counter on a Spore-infected target; count the Toxin numbers of a yellow melee crit |
+| OQ-467 | Takedown: is the pulse taken from the damage after or before armor? Is it multiplied by Viral or a vulnerability again, and does a pulse feed the next one? | after armor (`W:Update_45:_Tau`, Hotfix 45.0.3: "no longer doubly mitigated by enemy armor"); no; no | IGT-26, once more with 10 Viral stacks on the target, and the pulse after a second without own damage |
+| OQ-468 | Do Toxic Lash, Xata's Whisper, Resupply, Silken Stride, Demonium, Gastroparesis and Reconifex see the procs of their own parent hit, as Sangodae does? | no (`xh_sees_parent_procs = false`, `guess`) | IGT-21 |
+| OQ-469 | Resupply: does a second pack of another element, looted after the first shot, add a second extra hit ("can gain an additional bonus", `W:Resupply` rev 2823131), and how many can run together? | not modelled: one element in BI-03 | Resupply Heat, fire once, loot a Cold pack: count the extra hits and their types |
 
 ---
 
@@ -3022,6 +3182,32 @@ Sacrificial mods **1.825**; at rank 5 one mod **1.18**.
 CO. Ceramic Dagger "Spectral Dagger" (350, `universal_only`; the form's +1.00 belongs to A_m): **350.0** without Arachne,
 **875.0** with it. For B' = 100 and both arcane and mod: `two_bucket` `100 × 2.65 × 2.5` = **662.5**, `single_bucket` **415.0**,
 `universal_only` **250.0**, `melee_only` **265.0**, `no_base_mods` **100.0**.
+
+**TV-04-69: Toxic Lash on a target with Spores (§6.1, E-4.13, E-4.14, T-16).** H_w = 1000, F = 0.3, E^dot = 0, A_sd = 0.
+Gun (0.30), one pellet: each extra hit **390.0**; direct expected value without Spores **390.0** and 1 Toxin proc, with
+Spores **780.0** and still **1** proc with tick `390 × 0.5 × 1.3` = **253.5**. Three such pellets with Spores: **6** extra
+hits, **2340.0** direct, **3** procs. Melee (0.60) with Spores: 2 × 780 = **1560.0** direct, one proc with tick **507.0**.
+
+**TV-04-70: order of Sangodae's extra hit (§6.2, `xh_sees_parent_procs`; same scenario as `03` TV-03-47).** Clean target,
+neutral types, no armor, F = 0, health view. One pellet deals 100 and applies a forced Viral proc (Vir(1) = 2). Sangodae
+(0.50): XH = 50, lands as **100**. Toxic Lash (0.30): XH = 30, lands as **30**. `extra_hit_order` = every extra hit: 100 and
+**60**; = none: **50** and 30. Two such pellets: the second Sangodae hit also deals **100**, not 112.5 (Vir(2) = 2.25), because
+it sees only its own parent's proc. EV with a rolled Viral chance of 0.5 instead of the forced proc: `50 × (0.5 × 1 + 0.5
+× 2)` = **75.0**.
+
+**TV-04-71: damage echo of Takedown (E-4.29, E-4.30).** Four shots per second from t = 0, each 500 on health before armor,
+arm_t = 0.5, so 250 dealt; innate_dr = 0, u_e = 1. The second [0, 1) holds 1000 dealt.
+- Pulse at t = 1: Str 1.0 → **500.0** (alternative, before armor: 1000.0); Str 1.3 → **650.0**; Str 2.4 → **1000.0** (cap 1,
+  not 1.20). With innate_dr[HP] = 0.2 and the same 1000 dealt, Str 1.0: **400.0**. Overguard: **0**.
+- Str 1.0, armor view: steady `1000 × 1.5` = **1500.0** DPS. Window T_end = 20: 81 shots (t = 0 to 20) land 20,250, the 20
+  pulses return the 80 shots before t = 20 and add 10,000: **30,250**. T_end = 2.5: 11 shots land 2,750, the pulses at 1
+  and 2 add 1,000: **3,750**.
+- Layered: a second that took 600 from shields and 400 from health returns **300** to shields and **200** to health.
+
+**TV-04-72: slot `magazine_element`, Resupply and the cap of Gastroparesis (§6.1, E-4.14).** H_w = 1000, F = 0, E^dot = 0,
+A_sd = 0, Str 1.3, SD = 0.25. Resupply set to Electricity: XH = **325.0** (sniper rifle or Neutralizer **650.0**), tick
+**162.5**, **8** ticks (`ceil(7.5)`). Silken Stride: XH = **520.0** Toxin, tick **260.0**, **7** ticks (`floor(7.5)`). Both buffs
+up: only Silken Stride, **520.0**, not 845. Gastroparesis with 5 enemies: p_xh = 0.75, XH = **750.0**, beside the slot.
 
 ---
 

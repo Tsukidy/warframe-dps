@@ -1012,10 +1012,11 @@ E-1.14 Composition under conditional contributions
   window mode: 08 evaluates E-1.14 with the state distribution at each evaluation time τ
 ```
 
-The point value `u_e·v·m_e` that `08` uses for class (c) effects elsewhere MUST NOT be used for a combining primary:
-a value of `u·v > 0` would make the element take part in the pairing at all times (4.10.1) and give the wrong pairs and weights
-(TV-01-28: Proton Snap at u = 0.5 gives VIR 45/32 + HEA 29/32 by the point value, but VIR 30.5/32 + HEA 14.5/32 +
-BLA 29/32 in expectation). `08` §5.10 adopted this rule (section 9 note 10); OQ-121 holds the approximation threshold.
+The point value `u_e·v·m_e` that `08` uses for class (c) effects elsewhere MUST NOT be used for a combining primary: a
+value of `u·v > 0` would make the element take part in the pairing at all times (4.10.1) and give the wrong pairs and
+weights (TV-01-28: Proton Snap at u = 0.5 gives VIR 45/32 + HEA 29/32 by the point value, but VIR 30.5/32 + HEA 14.5/32
++ BLA 29/32 in expectation). `08` §5.10 adopted this rule (section 9 note 10); OQ-121 holds the approximation
+threshold.
 
 ---
 

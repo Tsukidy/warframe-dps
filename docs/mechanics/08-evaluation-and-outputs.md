@@ -15,9 +15,8 @@ Related documents: [00-overview.md](00-overview.md) (notation, evaluation decisi
 [02-crit-status-multishot.md](02-crit-status-multishot.md) (crit tiers, proc counts and their EV forms, mechanic ids),
 [03-status-effects.md](03-status-effects.md) (durations, caps, event order §7, DoT ticks, Heat, Blast),
 [04-conditional-bonuses-and-buffs.md](04-conditional-bonuses-and-buffs.md) (CO family, condition model, extra hits),
-[05-enemies.md](05-enemies.md) (enemy side, layer routing E-5.25, views §18),
-[06-ranged-firing-model.md](06-ranged-firing-model.md) (ranged schedule, steady means), `07-melee.md` (melee schedule,
-combo), `01-damage-composition.md`, `09-build-rules.md`.
+[05-enemies.md](05-enemies.md) (enemy side, layer routing E-5.25, views §18), [06-ranged-firing-model.md](06-ranged-firing-model.md)
+(ranged schedule, steady means), `07-melee.md` (melee schedule, combo), `01-damage-composition.md`, `09-build-rules.md`.
 
 Contents:
 
@@ -564,8 +563,10 @@ E-8.8  Heat pool damage, window (per-ignition decomposition; exact under A-1 and
       X̄_k = X_base,HEA of the igniter (the oldest proc, 03 E-3.5), with no crit factor: c_k is inside the seed, so
              the "+1" is not scaled by it (overview E-13, 03 E-3.4)
       stop when no entry is live
-    with S and X = K_HEA·R as in E-8.11, V_k(g) is E-13's (1 + Σ S_q)·K_HEA·R_𝒢 written out; its floor of 1 is applied as
-      in E-8.11a, when it can bind
+    with S and X = K_HEA·R as in E-8.11, V_k(g) is E-13's (1 + Σ S_q)·K_HEA·R_𝒢 written out. When its floor of 1 can bind,
+      add Σ_live P_l·E[φ(N)]·R_igniter to V_k(g): φ of E-8.11a with G_s = 1, N = 1 + the number of events j with
+      t_k < t_j < g that apply Heat (independent, probability π_j), S̄ = the mean seed sum of these events (Decision, G-5);
+      external Heat: N = the events before g that apply own Heat, φ(0) = 0
     v_k^ign, v_j^live: v of E-8.2 with the Heat presence indicator of the seeds' CO count (E-8.10) fixed at
       present_HEA = 0 for the igniting event (no Heat was live before it) and 1 for a joining event (the episode
       is live); the earlier-sibling Heat term of E-8.10 is unchanged (exact: given ignition or a live episode, the
@@ -759,6 +760,9 @@ E-8.11a The "+1" and the floor of 1 of the tick groups (overview E-13; 03 §9.5;
      that share one pulse (ELE, GAS) or one of 10 timing slots (SLA, TOX). Successive applications take successive slots
      and the procs of one shot share a slot, so N live events of a occupy min(N, G_s) groups, G_s = 1 for ELE and GAS,
      10 for SLA and TOX. Each group pays one "+1" per second
+     (for SLA and TOX exact only while a is the unit's only source of s: the 10 slots belong to the target and the status,
+     so procs of another source at other times move the counter on and a gets fewer slots; EV keeps min(N, G_s)
+     (Decision; gap G-19), MC runs the real counter)
   pulse j = the grid times in (j, j + 1] s from the start of the walk; every live proc has one tick in it (Decision; the
      game's pulse starts with the first proc of the group, 03 §9.5; gap G-19)
      p_e(u)    = π_{s,e}·R̄_s(e, u)       P(e has a live proc of s that ticks at u), with e restricted to its instances of
@@ -769,9 +773,17 @@ E-8.11a The "+1" and the floor of 1 of the tick groups (overview E-13; 03 §9.5;
                  part at u is multiplied by X_base,s·E[F_s(u)], with no crit factor
   entry dot_groups = "one group per proc": the "+1" part at u is Σ_ι η_{s,ι}·R_s(ι, u)·X_base,s·E[F_s(u)] for all four
      statuses
-  floor of 1: binds only while Σ S_p < 1 (K_s = 0.5) or Σ S_p < 1.857143 (K_s = 0.35). When the smallest seed of a proc is
-     below that bound, add p_e(u)·Σ_k P(k)·max(0, 1 − (1 + S_ι·c_k)·K_s)·R_p·E[F_s(u)] at each tick point: the floor is
-     applied per crit tier before the expectation is taken, for a group of one proc (Decision; gap G-5)
+  floor of 1: binds only while Σ S_p < 1 (K_s = 0.5) or Σ S_p < 1.857143 (K_s = 0.35), Σ over the whole group. When the
+     smallest seed of a proc is below that bound, each pulse also gets a floor part:
+     g_n(N)    = the number of groups that hold n of N live events (successive slots, so the sizes differ by at most 1):
+                 N ≤ G_s: g_1 = N;   else, with N = q·G_s + r, 0 ≤ r < G_s: g_{q+1} = r and g_q = G_s − r
+     S̄         = the mean seed sum of a live event, Σ_ι S_ι·m_{s,ι}/π_{s,e} (crit included), averaged over the events of
+                 pulse j with the weights p_e(u)
+     φ(n)      = max(0, 1 − (1 + n·S̄)·K_s), what the floor adds to a group of n events before R_𝒢; for n = 1, when an event
+                 is one instance with at most one proc, per crit tier: φ(1) = Σ_k P(k)·max(0, 1 − (1 + S_ι·c_k)·K_s)
+     floor part of pulse j = E[Σ_n g_n(N_{a,j})·φ(n)], spread over the tick points and multiplied by R_p·E[F_s(u)] like the
+                 "+1" part (Decision: mean seed for n ≥ 2; gap G-5; TV-08-36)
+     with "one group per proc" the floor part at u is Σ_ι η_{s,ι}·R_s(ι, u)·φ(1)·R_p·E[F_s(u)]
   BLA (A-9): one host hit max(1, 0.3·H) per stack at t_e + D_BLA, expected value with H per 03 E-3.9; the floor
      max(1, ·) is applied per crit tier (E-8.9 step 6)
   extra-hit DoT (E-14): forced procs of e_xh with the E-14 tick, no "+1" and no floor of 1; Toxic Lash's
@@ -788,10 +800,10 @@ the within-event form above). This is the wiki's "Avg Total Avg DoT = Modded Sta
 (CDM − 1))" (`W:Damage/Calculation` lines 739-745) generalised to tick-time target states and caps. The "+1" is no
 per-proc quantity: its rate is one per occupied group and second (E-8.11a), in the steady state `E[min(N_a, G_s)]` with
 N_a the events of a whose procs tick within one second; a constant-rate schedule has `N_s/T_per` such events, and a
-number that is not whole is the weighted mean of its floor and ceiling. L_s of E-8.14 holds the seed ticks and the
-proc's share of it (TV-08-36). The seed's CO term and the tick-time state are expanded as in E-8.11 with the steady
-distributions (the presence window W_g and the tick-time window share the events of the periodic schedule that lie in
-both). Heat is excluded (5.4).
+number that is not whole is the weighted mean of its floor and ceiling. The floor part, where it can bind, has the rate
+`E[Σ_n g_n(N_a)·φ(n)]` in the same way. L_s of E-8.14 holds the seed ticks and the proc's share of both (TV-08-36). The
+seed's CO term and the tick-time state are expanded as in E-8.11 with the steady distributions (the presence window W_g
+and the tick-time window share the events of the periodic schedule that lie in both). Heat is excluded (5.4).
 
 ### 5.8 Window walk
 
@@ -880,7 +892,8 @@ E-8.14 Steady metrics per view v
        D_per[v]   = expected direct damage of the unit's instances in one steady period (E-8.13); for a one-shot
                     period D_per/T_per = EFR·D_shot with D_shot the expected direct damage of one shot
        L_s[v]     = expected landed damage of one proc of s at the steady state (E-8.11 with R_s(m) of 5.7; BLA: the
-                    host hit of A-9), its share of the "+1" parts included: Σ_a E[min(N_a, G_s)]·X_base,s·E[F_s]/λ_s
+                    host hit of A-9), its share of the "+1" parts included: Σ_a E[min(N_a, G_s)]·X_base,s·E[F_s]/λ_s,
+                    and of the floor parts where they can bind
                     (E-8.11a, 5.7; at sustained fire p_e is thinned by ρ like π)
        H_burst[v] = (EV Heat landed in [0, t_win] on the uninterrupted schedule) / t_win, with every other state at
                     the steady state and per-shot Heat values at the steady state (overview 4.2 "Heat window mean")
@@ -1070,7 +1083,8 @@ E-8.18 One pass of one run (r)
   events: shot (from the schedule, inserted lazily), stack/DoT expiry (removes presence only; never cancels a tick,
      4.3), Frozen end, ragdoll end (03 E-3.13), Heat strip step, condition expiry or decay step, combo expiry (07),
      sniper decay (06), DoT tick (one per instance and tick, formed into the groups of E-13 at
-     processing time), Heat pulse, Heat episode end, Blast fuse expiry, Magnetic-break tick (layered only), on/off switch of a class (c)/(u) process (P1)
+     processing time), Heat pulse, Heat episode end, Blast fuse expiry, Magnetic-break tick (layered only), on/off
+      switch of a class (c)/(u) process (P1)
   loop: pop the smallest key; process per 03 §7.1:
      P1 transitions; P2 damage (ticks, pulses, fuses), each tick group one instance (03 E-3.5), routed per pass; a
         Blast host hit that detonates creates Xata's Whisper's detonation extra hit right after it (04 E-4.13a; also in
@@ -1175,7 +1189,8 @@ E-8.21 EV TTK (expected path; overview 4.2)
      multipliers (E[Z] = its expected overguard damage; default of entry overguard_break of T-44, CD-08, UNVERIFIED; with
      "is lost" the excess is dropped) (TV-08-34); a break emits the expected Magnetic-break
      proc with E[n_MAG] (03 E-3.10 is linear in n); overguard-dependent caps and the overguard ragdoll immunity follow
-     the expected path (og_present = expected OG > 0; 4.5, E-8.27); health-threshold predicates per 4.5 (simulated: from the expected HP before the consumer); attenuation and M_dps per consumer on
+     the expected path (og_present = expected OG > 0; 4.5, E-8.27); health-threshold predicates per 4.5 (simulated: from
+      the expected HP before the consumer); attenuation and M_dps per consumer on
      its expected damage; adaptation (05 E-5.23) is driven by the expected per-type health damage of the path, and
      per-hit caps apply to the expected value of each consumer (Decision: the expected path is one deterministic run
      of the 05 rules with expected inputs)
@@ -1272,7 +1287,9 @@ compare the program with the game without a test (AC-184). No other output, metr
 ```text
 E-8.29 arsenal_dmg[a] = B' · (1 + A) · Σ_t r_t · MS
   B', A, r_t   overview E-1, E-2: base damage, base-damage bonuses, and the shares before the rounding to 1/32
-  MS           overview E-10; 1 for melee; no stance multiplier
+  MS           firing attack: overview E-10. Child attack (06 E-6.23), hitscan explosions included: MS of its firing
+               attack (the root of the parent chain) · Π f over the chain (the cluster counts of 06 E-6.24; Decision,
+               UNVERIFIED, OQ-814). Melee, children included: 1. No stance multiplier
   left out     quantization, faction bonus, crit, CO term, G_F, G, everything on the enemy side
   bonuses      the unconditional ones only, as with T-02 = none (Decision, UNVERIFIED, OQ-812)
 ```
@@ -1281,9 +1298,10 @@ Source: `W:Damage/Calculation` §Total Damage (rev 2839192): "Arsenal Total Dama
 bonuses + for each physical type its unmodded share × its bonuses] × (1 + damage bonuses) × modded multishot; "the
 average non-crit damage per shot, without Faction Damage Bonus", and "For melee weapons, remove multishot from the
 equation. It does not include Stance damage multipliers." The UI labels it "arsenal value". It is per attack: an
-explosion has its own value by the same formula. Which conditional bonuses the arsenal shows is on no page: flagged
-(OQ-812). The number differs from the damage dealt, because it is not quantized: 497.458 against 490.9125 for the
-Stahlta in TV-08-35.
+explosion has its own value by the same formula. The formula multiplies by the weapon's modded multishot and makes no
+exception for explosions, so the rule that a child draws no multishot (overview E-10, `06` E-6.24), which counts damage
+instances, does not apply here. Which conditional bonuses the arsenal shows is on no page: flagged (OQ-812). The number
+differs from the damage dealt, because it is not quantized: 497.458 against 490.9125 for the Stahlta in TV-08-35.
 
 ### 8.6 TTK outputs
 
@@ -1429,10 +1447,11 @@ E-8.26 TTK ordering of two builds A, B
 ```
 
 The search window equals the scenario's t_win; the optimizer never changes the scenario it was given. MC
-confirmation of a finalist: `dps_window_mc` mean, CI95 and the deviation flag of 8.11 with the same seed for every finalist (common random numbers, E-8.16). When the metric is `dps_window` and the flag fires
-for any finalist, the optimizer reports the flag with its gap classes and re-ranks the finalists by the MC mean
-(Decision: MC is the game-faithful evaluator, overview 4.3); EV ranks stay visible next to the MC ranks. For the other
-metrics the flag is reported and the ranking is unchanged.
+confirmation of a finalist: `dps_window_mc` mean, CI95 and the deviation flag of 8.11 with the same seed for every
+finalist (common random numbers, E-8.16). When the metric is `dps_window` and the flag fires for any finalist, the
+optimizer reports the flag with its gap classes and re-ranks the finalists by the MC mean (Decision: MC is the
+game-faithful evaluator, overview 4.3); EV ranks stay visible next to the MC ranks. For the other metrics the flag is
+reported and the ranking is unchanged.
 
 ---
 
@@ -1450,9 +1469,9 @@ E-8.24 Consistency test (overview 4.4) on dps_window per view, MC with n_runs �
   pass iff |dps_window − x̄| ≤ 2.5758293035489004·SE + 0.02·|x̄|
 ```
 
-Golden scenarios are TV-08-03, TV-08-05, TV-08-06 and TV-08-20 of section 17 plus every scenario in
-`research/test-cases/` with an EV and an MC expectation. They MUST pass E-8.24 unless they belong to a listed gap class,
-in which case the expected sign and size of the gap are part of the test. Gap classes (the EV approximations of 5.1):
+Golden scenarios are TV-08-03, TV-08-05, TV-08-06 and TV-08-20 of section 17 plus every scenario in `research/test-cases/`
+with an EV and an MC expectation. They MUST pass E-8.24 unless they belong to a listed gap class, in which case the
+expected sign and size of the gap are part of the test. Gap classes (the EV approximations of 5.1):
 
 | Class | Cause | Direction and size |
 |---|---|---|
@@ -1460,7 +1479,7 @@ in which case the expected sign and size of the gap are part of the test. Gap cl
 | G-2 | Multinomial type correlation within a pellet; crit-triggered procs (A-2) | not yet measured; expected small (UNVERIFIED) |
 | G-3 | Frozen thaw and discarded Cold procs (A-8) | EV high on Frozen-dependent bonuses (Melee Careen, cold_cd 1.0) |
 | G-4 | Blast detonation timing and clearing (A-9) | window edge only; presence of BLA overstated near detonation |
-| G-5 | Minimum of 1, floor of 1 of a DoT tick group (E-8.11a) and attenuation at conditional expectations (A-7) | only when per-type damage is near 1, when seeds are below 1.857143, or on attenuated bosses |
+| G-5 | Minimum of 1, floor of 1 of a DoT tick group (E-8.11a) and attenuation at conditional expectations (A-7) | only when per-type damage is near 1, when seeds are below 1.857143, or on attenuated bosses. Floor of a tick group: exact for groups of one event and for equal seeds; EV low (the floor is convex in the seed sum) when a group holds two or more events with different crit tiers or seeds and their sum is near the bound; 0 when no group can stay below it. Example: Electricity, two events in every group, seed 0.4·c_k, CC 0.5, crit factor 4: EV 1.5 against 1.525 (−1.6 %) |
 | G-6 | Conditional stacks independent of statuses; Poisson triggers (A-6, E-8.15) | `simulated` T-02 only |
 | G-7 | Capped Heat pool (E-8.8) | status-capped targets with Heat |
 | G-8 | Mixed Heat durations in one unit (5.4) | Nightwatch Napalm with other Heat sources |
@@ -1474,7 +1493,7 @@ in which case the expected sign and size of the gap are part of the test. Gap cl
 | G-16 | The flat armor strip s_flat (E-8.9 step 5) enters at its expectation where it is random (Melee Duplicate copies, Metal Auger ticks with existence probabilities) | EV low (1 − DR is convex in A_eff, which is linear in s_flat); small |
 | G-17 | Class (c)/(u) on/off effects: EV keeps the state of the inducing instance for every tick of its DoT (perfect correlation, `04` 4.3), MC switches at the process boundaries (A-12) | EV high on products such as the Mecha Empowered and Vauban second dip when the on-time is short against the DoT duration; size not yet measured |
 | G-18 | Ragdoll mixture (A-13): RAG at an event independent of its status groups and of other events' RAG | only when 0 < ρ_RAG < 1 (random Ragdoll entries: forced Ragdoll on a fractional pellet, Lifted procs on a Lifted target); Impact presence and the CO count; size not yet measured (UNVERIFIED) |
-| G-19 | The "+1" of tick groups: EV counts occupied groups per fixed second (E-8.11a), the game and MC per pulse from the first proc of the group (`03` §9.5) | EV high on the "+1" part only: +0.6 % of it in the window and +2.4 % in the steady check of TV-08-20, below 0.001 % of the DPS; more at very low seeds |
+| G-19 | The "+1" of tick groups: EV counts occupied groups per fixed second (E-8.11a), the game and MC per pulse from the first proc of the group (`03` §9.5) | EV high on the "+1" part only: +0.6 % of it in the window and +2.4 % in the steady check of TV-08-20, below 0.001 % of the DPS; more at very low seeds. Slash and Toxin with two sources in one unit (a projectile and its delayed explosion): the sources share the 10 slots, EV gives each min(N, 10); EV high on the "+1" part: 10 against 5.00 slots per source, +100 % (two sources that alternate, 2 shots/s each, every hit a proc), 9.62 against 7.83 (4 shots/s, proc chance 0.5) and against 8.26 when both land at the same time; more when the other source applies several procs between two of a (four: 10 against 2). Against seeds of S per proc this is at most 1/S of the status's DoT |
 
 The steady metrics (`dps_burst`, `dps_sustained`) have no MC counterpart and are not tested by E-8.24; `dps_burst` is
 checked against the average of a long uninterrupted MC run over a whole number of steady periods after every stack
@@ -1605,6 +1624,7 @@ not share debuffs: E-8.10).
 | OQ-811 | Melee Duplicate. (Closed 2026-11-24: `04` E-4.15 (bug path) and OQ-419 state the CO-count and debuff reading and that the duplicated extra hit repeats the copied extra hit's value XH_e of the tier-1 parent, its type e_xh and the E-4.14 status rule; Decision, UNVERIFIED, in `04`.) Does the copy count the parent's procs, and does a duplicated extra hit (the Toxic Lash or Xata's Whisper bug, `04` 6.4) repeat the copied extra hit's value? | as `04` E-4.15 (TV-08-28) | the tests of `04` OQ-419 (Simulacrum with Toxic Lash: compare the two Toxin numbers of a tier-1 crit; forced Viral: is the duplicate Viral-amplified?) |
 | OQ-812 | Which conditional bonuses does the arsenal's damage number include (on-kill stacks, aiming, first shot, Condition Overload)? `W:Damage/Calculation` §Total Damage does not say | none: unconditional bonuses only (E-8.29); flagged | read the arsenal damage of one weapon with and without a mod of each kind, for example Galvanized Aptitude and Galvanized Chamber |
 | OQ-813 | Is the health damage of an instance with several damage types rounded once, or once per type? The page speaks of "raw Health damage" and names neither | once per instance (E-8.28) | an unarmored target of known health and a weapon whose hit has two types that end in .4 (or .7) each: many hits, compare the health lost |
+| OQ-814 | Does the arsenal value of a cluster child (data Multishot above 1, for example the Kuva Bramma's bomblets) include the cluster count? `W:Damage/Calculation` §Total Damage names only the "Base Weapon Multishot" | yes, once per chain, as `06` E-6.24 counts it (E-8.29); flagged | read the arsenal damage of the Kuva Bramma's cluster bombs without mods and compare it with the data value × 3 |
 
 ---
 
@@ -1634,14 +1654,15 @@ same block): u = **0.6150167835743386**. With CC = 1.3: tier = 1 + [0.5926 < 0.3
 (0x0, 0xf351e291, 0x0, 0xffff0000), key (0x12345678, 0xdeadbeef), output (0x5ca4ea64, 0xe2d9566b, 0xa0a1bbbc,
 0x3d345ce6), u = **0.8861288082231514**; with MS = 1.9 the shot has 1 + [u < 0.9] = **2** pellets.
 
-**TV-08-03 Crit-only scenario: EV, MC reference, MC within CI.** One attack (index 0), SEMI 2 shots/s, shots at t = 0,
-0.5, ..., 10 (21 shots, t_win = 10), MS = 1.9, per-pellet weapon damage 100 of one type, CC = 1.3, CDM = 2.5 (final, no
-quantization step in the test), SC = 0, no Vigilante, health view, neutral target, no armor. Draws: per shot
-"ms_pellets" (j = 0xFFFF), per pellet j "crit_roll". EV: E[c] = 1 + 1.3 × 1.5 = 2.95; `dps_window` = 21 × 1.9 × 295 / 10
-= **1177.05**. Analytic per-run sd = **59.414202847** (Var per shot = 1.9 × 4725 + 0.09 × 295²), SE(1000) = 1.878842. MC
-(seed 0, n_runs 1000): first runs 1115.0, 1125.0, 1235.0; mean **1174.89**; sd **57.968942532**; median **1175.0**;
-qnt(0.05) **1085.0**; qnt(0.95) **1270.0**; tier histogram over all runs: tier 1 **27,930**, tier 2 **11,916**. E-8.24:
-|1177.05 − 1174.89| = 2.16 ≤ 2.5758 × 1.8331 + 0.02 × 1174.89 → pass (and within 1.15 SE of EV).
+**TV-08-03 Crit-only scenario: EV, MC reference, MC within CI.** One attack (index 0), SEMI 2 shots/s, shots at
+t = 0, 0.5, ..., 10 (21 shots, t_win = 10), MS = 1.9, per-pellet weapon damage 100 of one type, CC = 1.3, CDM = 2.5 (final,
+no quantization step in the test), SC = 0, no Vigilante, health view, neutral target, no armor. Draws: per shot
+"ms_pellets" (j = 0xFFFF), per pellet j "crit_roll".
+EV: E[c] = 1 + 1.3 × 1.5 = 2.95; `dps_window` = 21 × 1.9 × 295 / 10 = **1177.05**. Analytic per-run sd = **59.414202847**
+(Var per shot = 1.9 × 4725 + 0.09 × 295²), SE(1000) = 1.878842.
+MC (seed 0, n_runs 1000): first runs 1115.0, 1125.0, 1235.0; mean **1174.89**; sd **57.968942532**; median **1175.0**;
+qnt(0.05) **1085.0**; qnt(0.95) **1270.0**; tier histogram over all runs: tier 1 **27,930**, tier 2 **11,916**.
+E-8.24: |1177.05 − 1174.89| = 2.16 ≤ 2.5758 × 1.8331 + 0.02 × 1174.89 → pass (and within 1.15 SE of EV).
 
 **TV-08-04 Capped Poisson expectations (E-8.3 with Z = e^{−μ}, so λ° = μ: Poisson per-event counts).** μ =
 9.254705777777776, cap 5: E[n] = **4.929175484660303**.
@@ -1651,14 +1672,14 @@ P(n = 10) = 0.9999999916927463; with A0 = 1355, E[1 − DR] = **0.71486845100012
 
 **TV-08-05 Viral window walk (E-8.3, E-8.4, E-8.12).** SEMI 1 shot/s, shots at t = 0 .. 10 (11 shots, t_win = 10), one
 pellet, pure Viral composition, weapon damage 100, CC 0, P(Viral proc) = 0.5 per shot (η = π = 0.5, no certain proc),
-D_VIR = 6, cap 10, health view, neutral. Earlier shots inside (t − 6, t): k = 0, 1, 2, 3, 4, 5, 5, 5, 5, 5, 5, so μ =
-0.5k and Z = 0.5^k; λ° = 0, 0.6058599779, 1.1957576741, 1.7699313403, 2.3294115733 for k = 1 .. 5. EV E[Vir] per shot:
-1, 1.5, 1.8124999999748, 2.0312499791073, 2.2031241199431, 2.3515515928594 (× 6). EV landed **2265.6183656182**,
-`dps_window` **226.56183656**. Exact model (Binomial): landed **2265.625**, dps **226.5625**, per-run sd of dps
-**25.079220186**; the engine's MC mean MUST lie within 2.5758·SE of 226.5625 (reference MC, 1000 runs, other generator:
-227.895, sd 24.505). Gap EV − exact = **−0.0003 %** (the zero-truncated tail above the cap; class G-1). The superseded
-plain Poisson count (P(n = 0) = e^{−μ}) gave 2213.0842542892 (−2.32 %). E-8.24 passes with probability > 1 − 1e-15 at
-every n_runs ≥ 1000.
+D_VIR = 6, cap 10, health view, neutral. Earlier shots inside (t − 6, t): k = 0, 1, 2, 3, 4, 5, 5, 5, 5, 5, 5, so μ = 0.5k
+and Z = 0.5^k; λ° = 0, 0.6058599779, 1.1957576741, 1.7699313403, 2.3294115733 for k = 1 .. 5. EV E[Vir] per shot:
+1, 1.5, 1.8124999999748, 2.0312499791073, 2.2031241199431, 2.3515515928594 (× 6).
+EV landed **2265.6183656182**, `dps_window` **226.56183656**. Exact model (Binomial): landed **2265.625**, dps
+**226.5625**, per-run sd of dps **25.079220186**; the engine's MC mean MUST lie within 2.5758·SE of 226.5625 (reference
+MC, 1000 runs, other generator: 227.895, sd 24.505). Gap EV − exact = **−0.0003 %** (the zero-truncated tail above the
+cap; class G-1). The superseded plain Poisson count (P(n = 0) = e^{−μ}) gave 2213.0842542892 (−2.32 %). E-8.24 passes
+with probability > 1 − 1e-15 at every n_runs ≥ 1000.
 
 **TV-08-06 Heat pool (E-8.8).** (a) Shots at t = 0, 0.5, ..., 10 (21 events), each one instance that applies one Heat
 proc with probability 0.3 (η_HEA = π_HEA = 0.3 per event, E-8.2), S·X = 50 per proc (v = 15 per event), X̄ = 0.5, a = 1,
@@ -1729,20 +1750,20 @@ E-8.28 changes nothing in it.
 
 **TV-08-15 Statistics (E-8.19).** x = [100, 120, 90, 300, 110, 105, 95, 130, 0, 115]: mean **116.5**, sd
 **73.825996626**, SE 23.345829987, CI95 **[70.743014036, 162.256985964]**, CI99 **[56.365127004, 176.634872996]**,
-qnt(0.05) **40.5**, qnt(0.10) **81.0**, qnt(0.25) **96.25**, median **107.5**, qnt(0.75) **118.75**, qnt(0.90)
-**147.0**, qnt(0.95) **223.5**. TTK runs [2.0, 2.5, ∞, 3.0, 2.25, ∞, 2.75, 4.0]: P_kill **0.75**, median **2.875**, mean
-of killed **2.75**, qnt(0.05) **2.0875**, qnt(0.95) **∞**; with four runs not killed out of 8 ([2.0, ∞, ∞, 3.0, 2.25, ∞,
-∞, 4.0]) the median is **∞** (g = 3.5 interpolates between 4.0 and ∞). Median CI99 ranks: R = 200 → (81, 120); R = 1000
-→ (459, 542). R = 1 (x = [42.0]): mean 42.0, sd, SE and CIs none, median and every qnt(p) 42.0 (EC-08-52).
+qnt(0.05) **40.5**, qnt(0.10) **81.0**, qnt(0.25) **96.25**, median **107.5**, qnt(0.75) **118.75**, qnt(0.90) **147.0**,
+qnt(0.95) **223.5**. TTK runs [2.0, 2.5, ∞, 3.0, 2.25, ∞, 2.75, 4.0]: P_kill **0.75**, median **2.875**, mean of killed
+**2.75**, qnt(0.05) **2.0875**, qnt(0.95) **∞**; with four runs not killed out of 8 ([2.0, ∞, ∞, 3.0, 2.25, ∞, ∞, 4.0]) the
+median is **∞** (g = 3.5 interpolates between 4.0 and ∞). Median CI99 ranks: R = 200 → (81, 120); R = 1000 → (459, 542).
+R = 1 (x = [42.0]): mean 42.0, sd, SE and CIs none, median and every qnt(p) 42.0 (EC-08-52).
 
-**TV-08-17 Steady mode at arrival times (A-10, E-8.3, E-8.13, E-8.14).** The weapon of TV-08-05 fired without end (SEMI
-1 shot/s, no reload, one pellet, Viral with probability 0.5 per shot (η = π = 0.5), D_VIR = 6, cap 10, weapon damage
+**TV-08-17 Steady mode at arrival times (A-10, E-8.3, E-8.13, E-8.14).** The weapon of TV-08-05 fired without end
+(SEMI 1 shot/s, no reload, one pellet, Viral with probability 0.5 per shot (η = π = 0.5), D_VIR = 6, cap 10, weapon damage
 100, health view, neutral). A shot sees K = #{k ≥ 1 : k·1 s < 6 s} = 5 earlier events (the one at τ − 6 expired in P1):
 μ = 2.5, Z = 0.5^5 = 0.03125, λ° = 2.3294115733; EV `dps_burst` = 100·E[Vir] = **235.1551592859**. The exact long-run
 mean (Binomial(5, 0.5) live stacks) is **235.15625** (gap −0.0005 %), which the late-window average of a long
 uninterrupted MC run MUST approach within its CI. Superseded forms: the time average μ = λD = 3.0 with a Poisson count
-gave 246.2563675003 (+4.72 %, the former gap G-13); a Poisson count at the arrival mean 2.5 gives 231.3416973248 (−1.62
-%).
+gave 246.2563675003 (+4.72 %, the former gap G-13); a Poisson count at the arrival mean 2.5 gives 231.3416973248
+(−1.62 %).
 
 **TV-08-18 A tick at the instance's expiry time (4.3, E-8.11).** One Slash proc at t = 0, SD = 0 (D_SLA = 6, N = 6,
 δ = 1), tick value 100, t_win = 20, health view: ticks at t = 1, 2, 3, 4, 5, 6; the instance's presence ends in P1 at
@@ -1890,12 +1911,13 @@ share 1/3 meets the shield with 45/3 = 15, breaks it (a_sh = 10/15), and (1/3)·
 × 0.05 gate = 0.222, deducted **0** → HP 250; then 210, ..., 10, −30 → **8.0**, 9 shots. EV (no gate): HP 245.555556,
 5.555556 at t = 7 → **8.0**, κ = (40 − 5.555556)/250 = **0.1377778**.
 
-**TV-08-35 Arsenal value (E-8.29).** Two of the ten reference values of the case studies
+**TV-08-35 Arsenal value (E-8.29).** Three of the ten reference values of the case studies
 (`research/findings/round2-2026-12-case-studies.md` §5.5). Build: Serration +1.65, Split Chamber +0.90 multishot,
-Stormbringer +0.90 Electricity (crit mods do not enter). Stahlta automatic fire (B' = 52, multishot 1): 52 × 2.65 × 1.9 ×
-1.9 = **497.458**; without mods **52**; with the shares rounded to 1/32 (Σq = 60/32) it would be 490.9125, which is what
-the shot deals on a neutral target. Acceltra rocket impact (B' = 35, multishot 1): 35 × 2.65 × 1.9 × 1.9 =
-**334.8275**; without mods **35**.
+Stormbringer +0.90 Electricity (crit mods do not enter). Stahlta automatic fire (B' = 52, multishot 1): 52 × 2.65 × 1.9
+× 1.9 = **497.458**; without mods **52**; with the shares rounded to 1/32 (Σq = 60/32) it would be 490.9125, which is
+what the shot deals on a neutral target. Acceltra rocket impact (B' = 35, multishot 1): 35 × 2.65 × 1.9 × 1.9 =
+**334.8275**; without mods **35**. Acceltra rocket explosion, a child of the impact (B' = 44; MS = 1.9 from the firing
+attack): 44 × 2.65 × 1.9 × 1.9 = **420.926**; without mods **44**. (With no multishot on the child it would be 221.54.)
 
 **TV-08-36 The "+1" per group and the floor of 1 (E-8.11, E-8.11a, 5.7).** One attack, SEMI 2 shots/s without end, each
 shot one instance that applies the status with probability 0.5 (π = η = 0.5); seed 40 (status damage included, no crit),
@@ -1904,6 +1926,11 @@ SD = 0 (6 ticks), R_p = 1, enemy factor 1, no cap: 12 events tick within one sec
 proc (`dot_groups`): **123**. Slash (K = 0.35): seeds 84, E[min(N, 10)] = **5.99658203125**, DoT DPS **86.0988037109**;
 one group per proc: **86.1**. Floor: a lone Slash proc of seed 0.5·c_k, CC 0.5, crit factor 4: tier 0 max(1, 1.5 × 0.35)
 = 1, tier 1 max(1, 3 × 0.35) = 1.05, expected tick **1.025** (0.7875 without the floor, so E-8.11a adds 0.2375).
+Floor with several procs per group (seed 0.5, no crit, same shots, N = Bin(12, 0.5)): Electricity seeds 1.5, "+1"
+0.4998779297, floor part 12 × 0.5^12 × 0.25 = 0.0007324219 (two events already reach the bound), total **2.0006103516**.
+Electricity with seed 0.1, where every group size up to 9 is below the bound: 0.3 + 0.4998779297 + 0.2000488281 =
+**0.9999267578**. Slash with seed 0.5: 1.05 + 2.0988037109 + 2.8477783203 = **5.99658203125**: every group ticks for 1,
+those of two events (N = 11, 12) too. With "one group per proc" the last is **6**.
 
 ---
 
@@ -1990,6 +2017,9 @@ SPEC-08 (2026-12-30), audit 2026-12 and the owner's decisions of 2026-12-28:
   references of TV-08-20 were simulated again with 4,000,000 runs. The earlier window reference (22,455.18 and 31,812.93,
   200,000 runs) lay 3 standard errors low: the exact expectation, computed with the true count distributions, is 31,822.55
   on the health view.
+- Review of SPEC-08: the floor part of E-8.11a acts on the whole group (it was added once per proc, +75 % in the first
+  low-seed case of TV-08-36); G-5 and G-19 state sign and size; E-8.29 gives a child attack the multishot of its firing
+  attack (OQ-814).
 - AC-184: E-8.29. AC-171: 8.5. AC-03: n_max = 20; Bind, Marrow and Rend in the table of 5.3. New output E-8.30 (8.13).
 - Inspiration parity removed: section 11 with E-8.25 and TV-08-16; pass L0; the bucket DPS and the parity TTK of 8.8 with
   TV-08-14; OQ-809; the rows of section 15 that recorded no decision about the game, and the edge cases of section 14 that

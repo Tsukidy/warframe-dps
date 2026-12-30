@@ -1207,7 +1207,7 @@ faction bonus on overguard, the odds of Primary Debilitate, the seed of its proc
 - Status: **needed**: `W:Status_Effect` and the CO page contradict each other on Stun, `W:Lifted` and `W:Melee` on Lifted; no page gives the other times.
 - Settles: OQ-216, OQ-219, OQ-309, OQ-310, OQ-326
 - Impact: one more or one less distinct status (factor 1.8 on the first) for daggers, slams and heavy slams
-- Setup: Condition Overload as the only mod, target without any other status; hit every half second after the state begins. (a) Stun by Tatsu's souls (they force nothing else; discard runs in which they also rolled a status). (b) Knockdown by a slam of Fragor Prime; Lifted by a heavy slam at combo 1× and at 4×. (c) Ragdoll by a slam of Desert Wind: film how long the enemy lies and when Impact icons appear again; the same with a shotgun with Magnetic Welt.
+- Setup: Condition Overload as the only mod, no stance, target without any other status. Discard every run in which the target shows another status icon before the hit that you read: the slam, the souls and the test hits all roll statuses of their own. In (a) and (c) hit every half second after the state begins. (a) Stun by Tatsu's souls (they force nothing else). (b) Knockdown by a slam of Fragor Prime; Lifted by a heavy slam at combo 1× and at 4×. Only one test hit per run, half a second later from run to run: Fragor Prime has 18 % status chance per hit, so after a series of six hits only 30 % of the runs would still be clean; with one hit it is the 90 % in which the slam (10 %) applied nothing. (c) Ragdoll by a slam of Desert Wind: film how long the enemy lies and when Impact icons appear again; the same with a shotgun with Magnetic Welt.
 - Expected:
   - (a) Stun does not count (spec): ×1.0; it counts: ×1.8
   - (b) Knockdown: ×1.8 falls to ×1.0 after 3 s (spec, a guess) or at another time; Lifted: after 1 and 4 s (spec) or after 2 and 5 s
@@ -1317,11 +1317,11 @@ faction bonus on overguard, the odds of Primary Debilitate, the seed of its proc
 
 - Status: **needed**: the perk texts do not say it. Run R2-T4 first: (a) builds on its result.
 - Settles: OQ-128, OQ-230
-- Impact: (a) 24 % per extra pellet, (b) 13 %, (c) up to 55 % on the last shot of one weapon
-- Setup: (a) Plain Lato in Incarnon form, Haven Foray without overshields, body hits, then the same with a multishot mod: read the number of every pellet. (b) Miter, uncharged shot (100) with Plentiful Mayhem (+20) under Eclipse at 100 % Strength (+200 %). (c) Torid with Split Chamber (+90 %) and Final Fusillade: projectiles of the last shot in the magazine, average of 20 magazines; then Plentiful Mayhem in Incarnon form: tick with against without Split Chamber.
+- Impact: (a) 24 % per extra pellet, (b) 8 % on the extra pellet, (c) up to 55 % on the last shot of one weapon
+- Setup: (a) Plain Lato in Incarnon form, Haven Foray without overshields, body hits, then the same with a multishot mod: read the number of every pellet. (b) Miter with Plentiful Mayhem and Split Chamber as the only mod, uncharged body shots under Mirage's Eclipse at 100 % Strength (+200 %). The perk raises the base damage from 100 to 157 on every pellet and gives +20 only to the pellet that multishot adds: read both numbers of a shot with two pellets, without crits. (c) Torid with Split Chamber (+90 %) and Final Fusillade: projectiles of the last shot in the magazine, average of 20 magazines; then Plentiful Mayhem in Incarnon form: tick with against without Split Chamber.
 - Expected:
   - (a) each extra pellet carries its share (spec): 84; the full flat: 104; none: 64
-  - (b) Eclipse multiplies the flat (spec): 360; it does not: 320
+  - (b) first pellet 456 in both cases; extra pellet: Eclipse multiplies the +20 (spec) 514; it does not 476
   - (c) last shot 7.6 (+3 is a base bonus, spec) or 4.9; tick ×2.44 (the bonuses grow by 60 %, spec) or ×3.04
 - Source: HUMAN-1 list of 2026-12-30, no. 6 and 7; question table of `02`
 - Result:

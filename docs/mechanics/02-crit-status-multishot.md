@@ -146,6 +146,7 @@ Symbols added (prefixed per 00 §0.3):
 | `part_body_pen` | ΣBP | fraction | bodyshot damage penalties on non-headshot hits, not on `non_body` parts (Meticulous Aim 0.45) |
 | `sc_weapon` | SC_w | fraction | weapon-side status chance per pellet (before target status-chance vulnerability) |
 | `perk_sc` | T_p | fraction | total status bonus of an evolution perk, stored per weapon variant; divided by the attack's base pellets (field BP-29, E-2.11a) |
+| `sc_mult_stance` | M_sc,st | factor | status-chance multiplier of a stance hit (`StatusMultiplier` and the stance pages, `07`), 1 elsewhere |
 | `sc_mult_w` | M_sc,w | factor | weapon-side status-chance multipliers (Mandonel field ×2) |
 | `sc_vuln` | M_sc,t | factor | target-side status-chance vulnerability (Tau stacks, custom p.k, Pageflight) |
 | `sc_roll` | SC_r | fraction | `max(0, SC)` (merged beams: `b·SC_r`) |
@@ -790,7 +791,8 @@ spot (00 E-13, D-095; `W:Sonar`, rev 2822948; OQ-202 closed), but not the factor
 
 ```text
 E-2.11  Status chance of damage instance i (per pellet)
-  SC_w   = ( (SC0 + SC0+)·(1 + ΣSC_rel) + ΣSC_abs )·M_sc,w            weapon side
+  SC_w   = ( (SC0 + SC0+)·(1 + ΣSC_rel)·M_sc,st + ΣSC_abs )·M_sc,w    weapon side
+  M_sc,st = status multiplier of the stance hit (07 §4.1), 1 on every other attack; it does not multiply ΣSC_abs
   M_sc,t = (1 + 0.1·n_TAU)·Π_v (1 + v)                                target side: Tau stacks before the instance;
                                                                       v: custom p.k, Pageflight (04)
            n_TAU counts every Tau stack if field BP-26 (`tau_self`) = on (default); if off, only the stacks that
@@ -800,6 +802,17 @@ E-2.11  Status chance of damage instance i (per pellet)
   attacks flagged sc_locked: SC = SC0                                  (record data; e.g. the Incarnon field of Furax:
                                                                       "Status Chance is not affected by ... mods")
 ```
+
+**Stance hits.** Some stance attacks multiply the status chance of single hits. `W:Tranquil_Cleave` (rev 2664952),
+`W:Blind_Justice` (rev 2664954) and `W:Decisive_Judgement` (rev 2666022), §Notes, name six hits with a "status chance
+multiplier" of 1.25 to 2; hits and values are those of the field `StatusMultiplier` in `Module:Stances/data`, which gives
+the field its meaning. "Status chance bonus is multiplicative to modded status chance" (`W:Crossing_Snakes` §Notes, rev
+2658717). The place of the factor is that of `W:Proton_Snap` §Notes (rev 2804218): "Total Status Chance = Base Status
+Chance × (1 + Normal Status Chance Mods) × (1 + Stance Status Chance Bonus) + Proton Snap", where a bonus of +100 % is the
+factor 2. That it leaves the other members of ΣSC_abs alone too, and that Melee Doughty (E-2.5a) reads the multiplied
+chance, is by analogy (UNVERIFIED). The values per hit belong to `07` §4.1. The module lacks some of them: the page of Iron
+Phoenix gives the first attack of Wings and Beak "a 2x status chance multiplier" (rev 2743660), the module nothing. `07`
+OQ-714 still ignores the field; SPEC-11c (#123, finding R3-QD-05) writes the values there. Vectors: TV-02-07.
 
 Whether a weapon's own Tau stacks raise its own status chance is a conflict between two pages: `W:Status_Effect`
 (rewritten 2026-12-23) speaks for it, `W:Damage/Tau_Damage` says "from all other status sources". Default `on`, flagged
@@ -863,6 +876,7 @@ follow the rule of section 4.2: "Increase Status Chance by +X" is SC0+ too.
 | SC0+ | evolution perks "Increase Base Status Chance by +X %" (Furis "Elemental Balance", Braton "Survivor's Edge", Boar, Strun, Kunai, Vasto, Lato, Boltor ...) and "Increase Status Chance by +X" (Despair, Sybaris "Survivor's Edge"), each with its value per pellet from E-2.11a; the cross-stat perks of Cestra, Sicarus and Vectis (E-2.11b) |
 | ΣSC_rel | status chance mods incl. dual-stat elemental mods, Galvanized Aptitude/Savvy/Shot +0.8, Galvanized Elementalist, riven Status Chance, Weeping Wounds `0.4·(M − 1)`, Empowered Blades (heavy only), Condition's Perfection (Tennokai), Crimson shard (primary), Prismatic Gem, Vazarin Initiative, Primary Crux, Catalyzer Link family, Elemental Focus (aura, +0.12, "additive with other status chance mods", `W:Elemental_Focus`), Mark of the Beast (secondary, after 6 melee kills), Proton Jet (wall latch), Coda Motovore's trait, +1.00 while Slash is its largest modded physical type (`W:Coda_Motovore`: base 30 % is shown as 60 %; that it adds to mods is UNVERIFIED, D-207, OQ-242), custom p.j |
 | ΣSC_abs | Entropy Burst (`W:Calculating_Bonuses` overview), Proton Snap +0.50 at max rank while active ("additive rather than multiplicative": Base × (1 + Normal Status Chance Mods) + Proton Snap, 96 % on a Galatine at 2.0x combo; it also gives status to attacks that have none, and a stance's status multiplier does not multiply it, `W:Proton_Snap` §Notes, rev 2804218; condition `04`), Phenmor "Survivor's Edge" +0.10, Phenmor and Laetum "Elemental Excess" +0.20 ("Bonuses are added after mods as a flat value", `W:Phenmor` L102-121, `W:Laetum` L122-127; U31.5.7 fix "Previously, the base stats were not additive", `W:Phenmor` L291-292), Felarx "Brutal Edge" (total +0.10) and "Racking Wrath" (total +0.20), per pellet by E-2.11a, Knell and Knell Prime "Death Knell" +0.20 per stack, 3 stacks ("increasing final status chance by 20%", `W:Knell`; "final" read as absolute like the crit formula of the same page; AC-87), custom p.l |
+| M_sc,st (`sc_mult_stance`) | the multiplier of the stance hit, 1.25 to 2 (`07` §4.1) |
 | M_sc,w (`sc_mult_w`) | Mandonel field ×2 ("+100 % Status Chance (multiplicative)", `W:Buffing_Fields`) |
 | M_sc,t | Tau `1 + 0.1·n_TAU` (cap from `03`), custom p.k `(1 + x)`, Dante Pageflight status chance vulnerability (combination UNVERIFIED, OQ-207) |
 
@@ -1622,8 +1636,10 @@ Status chance
 - **EC-02-51** Negative SC (kitgun loader offsets) rolls as 0. `DS:wiki` (Splat loader StatusChance −0.08).
 - **EC-02-52** Heavy-only and Tennokai-only status bonuses (Empowered Blades, Condition's Perfection) apply only to those
   hits (flags → 07). `F:buffs` §4; `F:melee` §4.2.
-- **EC-02-53** Melee stance `StatusMultiplier` (6 uses in `Module:Stances/data`) has no documented meaning; ignored
-  until `07` defines it. `F:melee` open 11.
+- **EC-02-53** Melee stance `StatusMultiplier` (6 uses in `Module:Stances/data`: 1.25, 1.5, 2) multiplies the modded
+  status chance of that hit, but not Proton Snap's flat bonus: M_sc,st of E-2.11. `W:Proton_Snap` §Notes (rev 2804218);
+  `W:Tranquil_Cleave`, `W:Blind_Justice`, `W:Decisive_Judgement` §Notes. The values, also those that only a stance page
+  has, → `07` §4.1 (OQ-714). TV-02-07.
 
 Procs
 
@@ -1677,9 +1693,9 @@ Procs
 - **EC-02-75** Heavy attacks roll normal status besides their class forced procs (Bleed on Claws, Nikanas, Rapiers,
   Scythes ...). `F:melee` §4.1; `F:status` §4.3. Data → 07.
 - **EC-02-76** Per-hit and live stack caps (status-capped enemies 4: Kuva Liches, Acolytes, Archons; other bosses Cold
-  and Blast 4 only, `03` E-3.2; overguarded units 4 Cold, VIP overguard 3 Puncture) are applied by 03 to the proc list
-  produced here (CD-07, D-053). Parts with `status_ok = false` (Juggernaut
-  outside maw and belly: "status only through weak points") and `is_object` targets deliver no procs (E-2.13).
+  and Blast 4 only, `03` E-3.2; overguarded units 4 Cold) are applied by 03 to the proc list produced here (CD-07,
+  D-053). Parts with `status_ok = false` (Juggernaut outside maw and belly: "status only through weak points") and
+  `is_object` targets deliver no procs (E-2.13).
   `05` §4.3-§4.4, E-5.24; `F:enemy` §9; `W:Damage/Object` L1.
 - **EC-02-77** Quick shots and partial charges are separate attacks with their own CC, CDM, SC (Lanka partial charge:
   reduced crit chance; bow quick shots share crit and status with charged shots since U25.7, Epitaph does not); data → 06.
@@ -2017,6 +2033,8 @@ with T-03 `part(<name>)`, 00 §6.1; P 10, h 4, CDM0 2.0 quantized, no mods, k = 
 | "Increase" without "Base": Sybaris Prime form "Survivor's Edge" | SC0 0.30, SC0+ 0.10 | 0.40 |
 | Cross-stat perk, Sicarus Prime "Wiseman's Regard" | SC0 0.20, CC0 0.25, ΣCC_rel 1.5 → CC_x 0.625 | SC0+ 0.1875, SC 0.3875; at ΣCC_rel 4.34: CC_x 1.335, SC0+ 0.40 (cap) |
 | Proton Snap active, Galatine at 2.0x combo (page example) | SC0 0.20, ΣSC_rel 0.90 + 0.40, ΣSC_abs 0.50 | 0.96 (as a relative bonus it would be 0.56); an attack with SC0 0: 0.50 |
+| Stance hit, Nikana Prime, Blind Justice "Zatōs Creed", third hit of the third attack | SC0 0.28, ΣSC_rel 0.9, M_sc,st 2 | 1.064 (without the multiplier 0.532) |
+| The same hit with Proton Snap active | ΣSC_abs 0.50 | 1.564 (if the multiplier reached Proton Snap: 2.064) |
 | Knell "Death Knell", 3 stacks | SC0 0.05, ΣSC_abs 0.60 | 0.65 |
 | Phenmor Survivor's Edge | SC0 0.30 (illustrative), ΣSC_rel 0.9, ΣSC_abs 0.10 | 0.67 |
 | Kohm intermediate spool | SC0,first 0.75, n_k 4, ΣSC_rel 1.7 | SC0 0.1875; SC 0.50625 per pellet |
@@ -2416,7 +2434,8 @@ Open questions checked (2026-12-30), ticket SPEC-11a, from research round three
   research; their pages were read again and say what the rows say.
 - Rules changed: the chance of Prototype Shock Coils scales with status chance (R3-QA-03; E-2.20, TV-02-30); Bind and
   Rend trigger Primary Debilitate, Marrow and capped bosses do not (R3-QA-10; E-2.17b, TV-02-20); Proton Snap's status
-  chance is flat (R3-QA-11; §4.6, TV-02-07); a Detect Vulnerability spot stays out of DoTs (R3-QA-01; §4.5);
+  chance is flat, and a stance's status multiplier, which E-2.11 now has as M_sc,st, does not multiply it (R3-QA-11;
+  §4.6, EC-02-53, TV-02-07); a Detect Vulnerability spot stays out of DoTs (R3-QA-01; §4.5);
   `status_dur_flat` of §4.10 (R3-QA-09).
 - Marks removed (R3-QA-15): OQ-018, OQ-204, OQ-209 (bucket and share), OQ-210, OQ-213, OQ-221, OQ-228.
 - Decisions without a question that the research looked at and that stay: Shotgun Vendetta adds to other multishot

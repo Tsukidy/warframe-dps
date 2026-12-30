@@ -84,7 +84,7 @@ OQ-734); `02` E-2.13 and E-2.13a read it.
 | proc list of each damage instance (types in roll order, forced procs, Hunter Munitions and Internal Bleeding Slash) | `02` | §6, §7 |
 | merged beam count b of a beam tick (CD-10) | `02` | seed |
 | SD sources (`sum_status_dur`, per-type `status_dur_type[s]`), status-damage sources (`sum_status_dmg`, `status_dmg_type[s]`), elemental sources with their `dot_scaling` flag, status-damage vulnerabilities (Burning Hate, Pageflight, custom `vuln_status_damage`), tick-time conditions (Mecha Empowered mark, Vauban incapacitation, Dual Coda Torxica spores), headshot bonuses ΣHS (`02`), `M_OG` (Secondary Fortifier) | `04` (catalogue and conditions), this document (buckets) | E-3.1, E-3.4, §9.4 |
-| enemy status immunities, per-enemy status cap and per-type overrides, flags `vip`, `no_freeze`, `cc_immune` (crowd-control and ragdoll immunity), scaled pools OG and SH | `05` | §6, §8.10, §13 |
+| enemy status immunities, per-enemy status cap and per-type overrides, flags `no_freeze`, `cc_immune` (crowd-control and ragdoll immunity), scaled pools OG and SH | `05` | §6, §8.10, §13 |
 | shot and hit schedule, instant-burst grouping, melee combo multiplier M(c) at each hit (before the hit's own consumption), the `dot_detonate` trait of an attack (Harmony heavy attacks) | `06`, `07` | §7, §8.9, §9.7 |
 | proc-name normalisation of weapon and stance data, the special rule `microwave` | `02` §4.7 | §4.2, §8.7 |
 | T-05 (count mode), T-43 (external statuses), T-26 (`heatInherit`, `heatInheritFaction`), entries `extra_hit_order`, `tick_count`, `dot_groups` and `health_rounding` of T-44 | `00` §6 | §6.3, §7.1, §7.3, §9.5, §10.3, §14 |
@@ -2139,9 +2139,10 @@ Open questions checked (2026-12-30), ticket SPEC-11a, from research round three
   once, by the part that is still open. OQ-337 and OQ-338 are newer than the research; their pages were read again and say
   what the rows say.
 - Rules changed: a Detect Vulnerability spot stays out of DoTs (R3-QA-01; §9.1, TV-03-50); Electricity and Gas ticks
-  take a Sonar spot twice (R3-QA-02; §9.3, TV-03-49); no Puncture cap of 3 on VIPs (R3-QA-06; E-3.2, TV-03-28);
-  Bubonico's explosion adds 9 s (R3-QA-09; E-3.1, TV-03-51); Slash from Primary Debilitate (R3-QA-10; §9.8, TV-03-40);
-  Meticulous Aim lowers DoTs twice (R3-QA-12; §9.4, TV-03-52); Point Attraction's Void status (R3-QA-14; §8.8).
+  take a Sonar spot twice (R3-QA-02; §9.3, TV-03-49); no Puncture cap of 3 on VIPs (R3-QA-06; E-3.2, TV-03-28), so no
+  formula reads the flag `vip` any more; Bubonico's explosion adds 9 s (R3-QA-09; E-3.1, TV-03-51); Slash from Primary
+  Debilitate (R3-QA-10; §9.8, TV-03-40); Meticulous Aim lowers DoTs twice (R3-QA-12; §9.4, TV-03-52); Point Attraction's
+  Void status (R3-QA-14; §8.8).
 - §5.1 rests on a revision of `W:Status_Effect` that no longer has the section; the text says so.
 - Marks removed (R3-QA-15): OQ-008, OQ-304, OQ-306, OQ-317, OQ-320, OQ-322, OQ-327, OQ-332; Sisters and Coda in §6.1.
 - Decisions without a question that the research looked at and that stay: no "+1" for the procs of extra hits (`04`

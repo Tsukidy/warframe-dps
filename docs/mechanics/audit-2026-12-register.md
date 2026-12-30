@@ -435,17 +435,17 @@ the same time. The outcome of every question stands in the question tables of th
 | Id | Finding | Spec section | Outcome | Ticket |
 |---|---|---|---|---|
 | R3-QA-01 | Detect Vulnerability must not enter DoTs | 03 §9.1 (E-3.4), §9.2; 00 E-13, D-095; 02 §4.5 | applied, flagged; alternative `Part_dot = Part`; IGT-200 (a) | SPEC-11a #120, closed 2026-12-30 |
-| R3-QA-02 | Electricity and Gas ticks take a Sonar spot a second time | 03 §9.3 (SP_p), §9.4, §12; 00 D-095 | applied; the headshot half was there (AC-119, SPEC-03); IGT-200 (b) | SPEC-11a #120, closed 2026-12-30 |
+| R3-QA-02 | Electricity and Gas ticks take a Sonar spot a second time | 03 §9.3 (SP_p), §9.4, §12; 00 E-13, D-095 | applied; the headshot half was there (AC-119, SPEC-03); IGT-200 (b) | SPEC-11a #120, closed 2026-12-30 |
 | R3-QA-03 | The 20 % of Prototype Shock Coils scales with status chance (also R3-AU-08) | 02 §4.7.2 (E-2.20), TV-02-30 | applied; the row in 04 §5.3 is left to SPEC-98b | SPEC-11a #120, closed 2026-12-30 |
 | R3-QA-04 | Extra tick of Electricity and Gas at a fractional duration | 03 §5, §7.3; 00 CD-06, §3.5, D-036 | applied: 03 by SPEC-03 (ruling R-H (a)), 00 CD-06, E-13 and D-036 here; 00 §2.4 `dot_ticks` and T-44 `tick_count` are left to SPEC-98a; IGT-34 reworded | SPEC-11a #120, closed 2026-12-30 |
 | R3-QA-05 | An inactive conditional element keeps its place in the combine order | 01 §4.10.1, E-1.8, EC-01-53, TV-01-70 | applied | SPEC-11a #120, closed 2026-12-30 |
-| R3-QA-06 | No Puncture cap of 3 on VIP enemies | 03 §6.1 (E-3.2), EC-03-16, TV-03-28; 00 CD-07, §4.1 | applied, flagged for a VIP with overguard; IGT-208 (b); 05 §4.1, §4.4 and 08 §4.5 are left to SPEC-98c | SPEC-11a #120, closed 2026-12-30 |
+| R3-QA-06 | No Puncture cap of 3 on VIP enemies | 03 §6.1 (E-3.2), EC-03-16, TV-03-28; 02 EC-02-76; 00 CD-07, §4.1 | applied, flagged for a VIP with overguard; IGT-208 (b); 05 §4.1, §4.4 and 08 §4.5 are left to SPEC-98c | SPEC-11a #120, closed 2026-12-30 |
 | R3-QA-07 | Two more enemies whose shields stop Toxin | 00 D-050, OQ-029; 05 §10.2 | applied in 00; the records of 05 are left to SPEC-13c | SPEC-11a #120, closed 2026-12-30 |
 | R3-QA-08 | The first hit of a beam lies above the start value | 06 §7.1; 00 D-078, OQ-013 | already covered by AC-78 (ruling R-H (b), SPEC-06a); IGT-77 reworded | SPEC-11a #120, closed 2026-12-30 |
 | R3-QA-09 | Bubonico's explosion adds 9 s to its statuses (also R3-FL-20, the part on the Bubonico) | 03 §5 (E-3.1), EC-03-56, TV-03-51; 02 §4.10 | applied | SPEC-11a #120, closed 2026-12-30 |
 | R3-QA-10 | Primary Debilitate reaches Bind, Rend and Slash | 02 §4.7.5 (E-2.17b), TV-02-20; 03 §9.8; 00 D-073 | applied; the wording in 04 §6.5 is left to SPEC-98b; the odds: HUMAN-1 no. 9 | SPEC-11a #120, closed 2026-12-30 |
-| R3-QA-11 | Proton Snap's status chance is flat | 02 §4.6, TV-02-07; 04 §5.3 | applied in 02; the row in 04 is left to SPEC-98b | SPEC-11a #120, closed 2026-12-30 |
-| R3-QA-12 | Meticulous Aim lowers DoTs twice (also R3-AU-13) | 03 §9.4 (BS_p), EC-03-86, TV-03-52; 02 EC-02-43 | applied; the headshot case is UNVERIFIED | SPEC-11a #120, closed 2026-12-30 |
+| R3-QA-11 | Proton Snap's status chance is flat | 02 §4.6 (E-2.11), EC-02-53, TV-02-07; 00 E-8; 04 §5.3; 07 §4.1, OQ-714 | applied in 02 and 00, with the factor M_sc,st of a stance hit, which does not multiply the flat bonus; the row in 04 is left to SPEC-98b, the values per stance hit in 07 to SPEC-11c (R3-QD-05) | SPEC-11a #120, closed 2026-12-30 |
+| R3-QA-12 | Meticulous Aim lowers DoTs twice (also R3-AU-13) | 03 §9.4 (BS_p), EC-03-86, TV-03-52; 00 E-13; 02 EC-02-43 | applied; the headshot case is UNVERIFIED | SPEC-11a #120, closed 2026-12-30 |
 | R3-QA-13 | The test proposed for OQ-004 cannot work | 00 OQ-004 | applied: IGT-210 replaces it | SPEC-11a #120, closed 2026-12-30 |
 | R3-QA-14 | The Void status of Point Attraction has a fixed duration | 03 §5, §8.8, EC-03-85 | applied for this mod only; the mod is AC-28 | SPEC-11a #120, closed 2026-12-30 |
 | R3-QA-15 | Marks that can go, and sentences that are no longer true | 00, 01, 02, 03 (review notes of each) | applied; E-6.5 and the magazine rounding of 06 §5.5 are left to SPEC-98c, and so is the level of BP-10 in 10 | SPEC-11a #120, closed 2026-12-30 |

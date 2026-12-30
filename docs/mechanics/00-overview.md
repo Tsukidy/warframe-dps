@@ -535,7 +535,8 @@ E-7  Body part (02 E-2.10)
                        headshot or weak point (M_son only from a spot that reaches radial instances, 02 E-2.10;
                        ΣBP on radial: 02 OQ-228, closed)
 E-8  Status chance (per pellet)
-     SC = ((SC0 + SC0+)·(1 + ΣSC_rel) + ΣSC_abs)·M_sc
+     SC = ((SC0 + SC0+)·(1 + ΣSC_rel)·M_sc,st + ΣSC_abs)·M_sc
+     M_sc,st = status multiplier of a stance hit, 1 otherwise (02 E-2.11)
 E-9  Proc count and type (per pellet)
      procs = floor(SC) + Bernoulli(frac(SC)) + Σ_s φ_s          (UNVERIFIED sampling rule; E[procs] is sourced)
      q⁺_t  = max(0, q_t) for every damage type with a status (IMP ... TAU, BIN, MAR, REN); TRU, FIN, CIN have no weight
@@ -723,8 +724,10 @@ E-13 DoT tick (03 E-3.4, E-3.5)
               single proc:  max(1, (1 + S_p) · K_s) · R_p · M_tick(τ)
   M_dot,s   = V_sd,p · M_tick(τ):  V_sd,p = status-damage vulnerability live on the target when p is created (Burning
               Hate, Pageflight, custom p.o; snapshotted, an exception to CD-05); M_tick(τ) = target-condition second
-              dips read at tick time (Mecha Empowered on a marked target, Vauban passive on an incapacitated target)
-              (03 §9.4); the Magnetic-break proc takes neither (03 §13)
+              dips read at tick time (Mecha Empowered on a marked target, Vauban passive on an incapacitated target,
+              Dual Coda Torxica's spores), times the factors of the tick itself: the headshot bonus HS_p = 1 + ΣHS and the
+              Sonar factor SP_p, which ELE and GAS ticks take a second time, and BS_p, the second bodyshot penalty of
+              Meticulous Aim (03 §9.3, §9.4); the Magnetic-break proc takes neither V_sd nor M_tick (03 §13)
   F_tick,p  = F of the inducing instance, except Heat procs that join an episode (Heat inherit, 03 §10.3)
   Enemy side at tick time τ:
     SLA (Cinematic): no φ, no armor;  HP: × Vir(n_VIR(τ)) · V_HP · R_HP;  SH: × Mag(n_MAG(τ)) · V_SH · R_SH;
@@ -1576,4 +1579,6 @@ Open questions checked (2026-12-30), ticket SPEC-11a, from research round three
   Electricity and Gas, R3-QA-02); CD-07 (no Puncture cap of 3 on a VIP, R3-QA-06); D-050 and OQ-029 (two more shields that
   stop Toxin, R3-QA-07); D-073 (Slash, R3-QA-10); the test of OQ-004 (R3-QA-13).
 - Marks removed (R3-QA-15): E-7 (ΣBP on radial), E-13 (M_OG), D-016, D-028, D-053, D-077, D-080, OQ-017 in §3.8.
+- `M_tick(τ)` in E-13 names all its factors, as `03` §9.4 does (R3-QA-02, R3-QA-12; Dual Coda Torxica with them); E-8 has
+  the status multiplier of a stance hit (R3-QA-11, `02` E-2.11).
 - Not changed here: §2.4 `dot_ticks` and entry `tick_count` of T-44 still show `floor`; the manager gave them to SPEC-98a.

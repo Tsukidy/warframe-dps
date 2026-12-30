@@ -326,8 +326,8 @@ become free. SPEC-10 follows when these last three and SPEC-04d, SPEC-04e and SP
    - the spec's open questions that need in-game testing (the `OQ-` items marked UNVERIFIED in `docs/mechanics`, and the
      tests of `in-game-tests-2026-12.md` that still have no result).
 
-Before starting a new phase, check whether the game has moved past Hotfix 45.0.5.1. If it has, rerun the game-changes audit
-first (section 6.3). OPS-5, OPS-6 and SPEC-14 turn this into a routine.
+Before starting a new phase, before a release and after each mainline update, check whether the game or a source has moved past the baseline in `00` §1.1, and follow
+[`game-update.md`](game-update.md). It also says what to do with a changed wiki page and with a new in-game test result. SPEC-14 is its first full run.
 
 ---
 
@@ -388,6 +388,7 @@ The result holds the history of the rounds and the issues still open.
 | `damage-audit-research.js` | Per topic, a researcher writes `research/findings/audit-2026-12-<topic>.md` and an independent verifier then checks and corrects it. All high. | `topics`: a list of topic ids (default: all eight); `date`. To audit a newer game version, run it with `topics: ["game-changes"]` after updating the versions, dates and output file name in its prompts. |
 | `damage-audit-synthesis.js` | Three agents, all high: one merges the audits into the register and the in-game test list, one writes the behaviour-profile design, one reviews and fixes the design. | `date`. It writes the existing register, test list and design files: do not rerun it unchanged. |
 | `damage-research-round2.js` | Three topics organised by weapon (CO per gun attack, Incarnon catalogue, worked case studies), each a researcher and a verifier. | Read its prompts before reuse: file names and dates are constants. |
+| `game-update-audit.js` (2026-12-30) | One researcher lists what changed in the game between two versions and writes one findings file, one verifier checks and corrects it. Use it for a newer game version, not `damage-audit-research.js`. | `from`, `to`, `date`, `pages` (the changed pages and modules of `watch.mjs`; may be empty), `output` (a new file in `research/findings/`), all required; `effort` (`high` by default; `xhigh` only as in 1.7). When to run it and what follows: [`game-update.md`](game-update.md), part 1. |
 
 Scripts that are history stand in `tools/orchestration/archive/`; do not run them. The two that moved there last: `archive/impl-phase.js`
 implemented tasks of `work-breakdown.md` in November and is replaced by `run-issues.js`; `archive/ticket-drafts.js` wrote the issue drafts of

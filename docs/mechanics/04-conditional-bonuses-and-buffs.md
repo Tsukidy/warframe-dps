@@ -1586,13 +1586,14 @@ the source does not state is a Decision (UNVERIFIED, OQ-443). Timing stats follo
 | Explode-on-death mods (Thermagnetic Shells, Vulcan Blitz, Combustion Beam, Entropy Detonation) | damage to other enemies after a kill | out of the single-target metric (kills not modelled, CD-11) | descriptions |
 
 **Mods of Update 45 and companion mods.** The weapon class of the first six mods comes from the folder in
-`InternalName` (`09` §3.1), because `Module:Mods/data` calls Overkill and Crack Shot "Rifle".
+`InternalName` (`09` §3.1), because `Module:Mods/data` calls Overkill and Crack Shot "Rifle". In this
+table `M:Mods` is the module at rev 2839401 (2026-12-30).
 
 | Mod | Bucket and value | Class, trigger, duration, stacks | Source |
 |---|---|---|---|
-| Focus Fire (rifle), Overkill (shotgun), Crack Shot (pistol) | `sum_wp_dmg` +1.80, and +0.60 of a combining element: Electricity, Toxin, Cold | –; both lines follow the text rows of §5.1; rank 5, proportional. The head weight of ΣWP: OQ-456 | `M:Mods`; `W:Focus_Fire` rev 2836896, `W:Overkill` rev 2836895, `W:Crack_Shot` rev 2836897 |
-| Exploitation (rifle), Death Sender (shotgun), Final Mercy (pistol) | `sum_wp_dmg` +3.00 on weak-point hits; that it adds to Primary Acuity and takes the head weight follows only from the wording "Weakpoint Damage" (UNVERIFIED, OQ-456, IGT-78) | (a) `target_mercy_open` (SI-03), computed as below; rank `1.50 + 0.50·r` (1.5, 2.0, 2.5, 3.0; `09` X-RANK), not proportional | `M:Mods` ("+300% Weakpoint Damage to enemies open to Mercy Kills"); `W:Exploitation` rev 2838662, `W:Death_Sender` rev 2836904, `W:Final_Mercy` rev 2836905 |
-| Point Attraction (shotgun) | no bucket: holds a Void status (Bullet Attractor) on the target, which counts in n for CO; not raised by status duration; does not reset Sentient adaptation (`05` §15.4) | (b) `on_weak_point_hit` of the gun that carries it, 2 s (`0.5·(r + 1)` s), `refresh`; no effect on Sweeper and Sweeper Prime | `W:Point_Attraction` §Notes, rev 2838230 |
+| Focus Fire (rifle), Overkill (shotgun), Crack Shot (pistol) | `sum_wp_dmg` +1.80, and +0.60 of a combining element: Electricity, Toxin, Cold | –; both lines follow the text rows of §5.1; rank 5, proportional. The head weight of ΣWP on these mods: UNVERIFIED, OQ-456 | `M:Mods`; `W:Focus_Fire` rev 2836896, `W:Overkill` rev 2836895, `W:Crack_Shot` rev 2836897 |
+| Exploitation (rifle), Death Sender (shotgun), Final Mercy (pistol) | `sum_wp_dmg` +3.00 on weak-point hits; that it adds to Primary Acuity and takes the head weight follows only from the wording "Weakpoint Damage" (UNVERIFIED, OQ-456; IGT-78 tests the adding only) | (a) `target_mercy_open` (SI-03), computed as below; rank `1.50 + 0.50·r` (1.5, 2.0, 2.5, 3.0; `09` X-RANK), not proportional | `M:Mods` ("+300% Weakpoint Damage to enemies open to Mercy Kills"); `W:Exploitation` rev 2838662, `W:Death_Sender` rev 2836904, `W:Final_Mercy` rev 2836905 |
+| Point Attraction (shotgun) | no bucket: holds a Void status (Bullet Attractor) on the target, which counts in n for CO; not raised by status duration; does not reset Sentient adaptation (`05` §15.4) | (b) `on_weak_point_hit` of the gun that carries it, 2 s (`0.5·(r + 1)` s), `refresh`; no effect on Sweeper and Sweeper Prime. Gas status of the weapon that hits a weak point triggers it too, even from Coda Bassocyst "Alt-Fire"; not modelled, because DoT ticks never count as weak-point hits here (§4.1) | `W:Point_Attraction` §Notes, rev 2838230 |
 | Ambush (Shade precept) | A +2.40 for 3 s on the weapon the player holds; no universal weapon bonus (`universal_weapon_damage` false) | (c) after breaking the invisibility of Ghost; user uptime; rank 3, proportional | `W:Ambush` §Notes, rev 2837683 ("additive to mods like Serration to the player's equipped weapon"; "not a Universal Weapon Bonus") |
 | Fired Up (Sentinel mod) | combining E[HEA] +0.05 per stack × 20 (+1.00), `dot_scaling` true; `position` after the weapon's own mods, as `warframe_arcane` (Decision, UNVERIFIED, OQ-459); scope: robotic weapons only | (b) `on_hit`, `hit_unit = instance`, 5 s, `refresh`, `shared_lose_all`. Hits of every Sentinel weapon and damaging Sentinel ability count, and so does every DoT tick of those sources; rank 5, proportional | `W:Fired_Up` §Notes, §Patch History, rev 2813480 ("will combine with elements on the weapon"; "applies the same way adding a Mod would"; statuses "build a stack each time that status deals damage") |
 
@@ -1606,7 +1607,9 @@ health is at or below the share m of its total health:
 - Only units that show the prompt (`mercy_prompt`, `05` §4.1), and never while overguard is active (`05` EC-05-101).
 - Evaluation follows SI-03 and `10` §4.3: a state the user set wins; `all_max` has it on for flagged units; the
   `layered` pass compares the actual health; the other views under `simulated` keep the target at full health, so it
-  holds there only while m = 1.00 (an Eximus with 3 Impact stacks, a Corpus unit with 5).
+  holds there only while m = 1.00: an Eximus with 3 Impact stacks, a Corpus unit without shields with 5, or with shields
+  up with 8. In these views shields count as up in the `shield` view and as gone in the `armor` and `health` views
+  (Decision, after `05` §18); in the `overguard` view the state never holds.
 
 **Uncatalogued conditional lines (data-build rule).** A stat line of `Module:Mods/data` or of a PE `levelStats` text
 whose wording carries a trigger or condition ("On …", "When …", "While …", "If …", "after …", "for N s", "Stacks up
@@ -1626,28 +1629,29 @@ perk names repeat with different effects.
 
 ### 5.4 Weapon arcanes
 
-Source: `M:Arcane` descriptions (2026-11-21) and pages cited in `F:addmul` §5, `F:melee` §7. Max rank 5 (Zaw,
-Kitgun: 3). Arcane-slot rules (primary arcanes on primaries only; on archguns the primary and secondary slots accept
-those arcanes, but class-restricted *warframe* arcanes such as Arcane Precision and Acceleration do not apply because
-archguns are neither primary nor secondary, `W:Archgun`) belong to `09`; the engine applies an arcane only to the
-weapon classes its description names. The `Type` field of `M:Arcane` is not a reliable class: Shotgun Chipflip has
-`Type` "Primary" but works on shotguns only. Which weapons cannot equip an arcane is `09`'s table X-ARCANE (§8); where
-an arcane is legal but does nothing, the row here says so.
+Source: `M:Arcane` descriptions (2026-11-21; for the arcanes of Update 45, which that copy lacks, rev 2839425 of
+2026-12-30) and pages cited in `F:addmul` §5, `F:melee` §7. Max rank 5 (Zaw, Kitgun: 3). Arcane-slot rules (primary
+arcanes on primaries only; on archguns the primary and secondary slots accept those arcanes, but class-restricted
+*warframe* arcanes such as Arcane Precision and Acceleration do not apply because archguns are neither primary nor
+secondary, `W:Archgun`) belong to `09`; the engine applies an arcane only to the weapon classes its description names.
+The `Type` field of `M:Arcane` is not a reliable class: Shotgun Chipflip has `Type` "Primary" but works on shotguns
+only. Which weapons cannot equip an arcane is `09`'s table X-ARCANE (§8); where an arcane is legal but does nothing,
+the row here says so.
 
 `stack_scope` (§4.1) is `loadout` for Primary Frostbite, Primary Blight, Conjunction Voltage and Cascadia Flare, and
-`weapon` for every other row. Ranks are proportional unless a row says otherwise (`09` E-9.13, X-RANK).
+`weapon` for every other row. Ranks are proportional unless `09` X-RANK or the row says otherwise (`09` E-9.13).
 
 | Arcane | Bucket and value | Class, trigger, duration, stacks | Notes and source |
 |---|---|---|---|
 | Primary / Secondary Merciless | A +0.30 per stack × 12 (+3.60); RL +0.30 (rank 5 only) | (c) on kill, 4 s, `shared_lose_one` | `W:Primary_Merciless` |
 | Primary / Secondary Deadhead | A +1.20 per stack × 3 (+3.60); `sum_hs_mult` +0.30 (unconditional); recoil −0.50 | (c) on weak-point kill, 24 s, `shared_lose_one` | `W:Primary_Deadhead` §Notes (HS bonus additive with Target Acquired; line 32 timer) |
 | Primary / Secondary Dexterity | A +0.60 per stack × 6 (+3.60); combo duration +7.5 s | (c) on melee kill, 20 s, `shared_lose_one` | `W:Primary_Dexterity` (line 31 timer) |
-| Primary Frostbite | CD_rel +0.03 and MS +0.0225 per stack × 40 (+1.20, +0.90) | (b) on Cold status, `hit_unit = instance`, 12 s, `shared_lose_all`; Cold procs from **any** source add stacks, even while the primary is holstered (external Cold procs, T-43 inputs and allies, enter as a class (c) proc-rate input); no stack from a Cold proc on a fully Frozen target (10 stacks), which cannot receive one | `W:Primary_Frostbite` §Notes ("does not require the Cold proc to come from the attached primary weapon. It can come from any source"; "fully Frozen enemies … do not have any interaction with Frostbite") |
-| Primary Blight | CD_rel +0.036 and MS +0.018 per stack × 40 | (b) on Toxin status from the primary weapon only, `hit_unit = instance`, 12 s, `shared_lose_all` | `M:Arcane`; `W:Primary_Blight` §Notes, rev 2797465 ("requires the Toxin proc to be inflicted by using the attached primary weapon") |
-| Conjunction Voltage (secondary) | MS +0.03 and RL +0.015 per stack × 40 (+1.20, +0.60) | (b) on Electricity status from **any** source, even while the secondary is holstered (other sources as for Primary Frostbite), `hit_unit = instance`, 12 s, `shared_lose_all`; not on Electricity procs made by a Magnetic status | `W:Conjunction_Voltage` §Note, rev 2797464 |
+| Primary Frostbite | CD_rel +0.03 and MS +0.0225 per stack × 40 (+1.20, +0.90) | (b) on Cold status, `hit_unit = instance` (by analogy with Cascadia Flare, UNVERIFIED, §4.1), 12 s, `shared_lose_all`; Cold procs from **any** source add stacks, even while the primary is holstered (external Cold procs, T-43 inputs and allies, enter as a class (c) proc-rate input); no stack from a Cold proc on a fully Frozen target (10 stacks), which cannot receive one, nor from Coda Bassocyst "Alt-Fire" (below) | `W:Primary_Frostbite` §Notes ("does not require the Cold proc to come from the attached primary weapon. It can come from any source"; "fully Frozen enemies … do not have any interaction with Frostbite") |
+| Primary Blight | CD_rel +0.036 and MS +0.018 per stack × 40 | (b) on Toxin status from the primary weapon only, `hit_unit = instance` (by analogy with Cascadia Flare, UNVERIFIED, §4.1), 12 s, `shared_lose_all`; no stack from Coda Bassocyst "Alt-Fire" (below) | `M:Arcane`; `W:Primary_Blight` §Notes, rev 2797465 ("requires the Toxin proc to be inflicted by using the attached primary weapon") |
+| Conjunction Voltage (secondary) | MS +0.03 and RL +0.015 per stack × 40 (+1.20, +0.60) | (b) on Electricity status from **any** source, even while the secondary is holstered (other sources as for Primary Frostbite), `hit_unit = instance` (by analogy with Cascadia Flare, UNVERIFIED, §4.1), 12 s, `shared_lose_all`; not on Electricity procs made by a Magnetic status | `W:Conjunction_Voltage` §Note, rev 2797464 |
 | Primary Crux | SC_rel +0.30 and AE +0.06 per stack × 10 (+3.00, +0.60) | (b) on weak-point hit of the primary weapon, `hit_unit = pellet`, 10 s, `shared_lose_all` | `W:Primary_Crux` §Notes, rev 2821074 ("additive to mods like Rifle Aptitude"; "All stacks are lost when the buff's duration expires") |
 | Primary Bulwark | A `+(0.005 + 0.001·r)·min(500, max(0, armor − 1000))`: +0.01 per armor point above 1,000 and +5.00 at most at rank 5; every rank reaches its cap at 1,500 armor | (c) `armor_level` (SI-01) | `W:Primary_Bulwark` §Notes, rev 2760947 ("additive to other base damage buffs like Serration"); rank `09` X-RANK (the card rounds the rate to 1 % at every rank); TV-04-63 |
-| Primary Overcharge | MS +0.0035·E_max, cap +3.50; 0 on Hildryn and Lavos, who have no energy (SI-06) | (c) while energy ≥ 90 % | `M:Arcane` ("35 % of Max Energy as Multishot"); `W:Primary_Overcharge` §Notes, rev 2793350 |
+| Primary Overcharge | MS +0.0035·E_max, the same rate at every rank; cap `1.00 + 0.50·r` (+3.50 at rank 5; `09` X-RANK); 0 on Hildryn and Lavos, who have no energy (SI-06) | (c) while energy ≥ 90 % | `M:Arcane` ("35 % of Max Energy as Multishot"); `W:Primary_Overcharge` §Effect (caps of 100 % to 350 %, reached at 286 to 1,000 energy), §Notes, rev 2793350 |
 | Primary Plated Round | A `+0.15·sqrt(5·Mag)·(Mag − left)/Mag` (Mag = modded magazine, left = rounds left before the reload); the value does not depend on rank, the duration does (3 / 4 / 5 / 6 / 8 / 10 s) | (b) on reload, 10 s. Never triggers on bows (they do not reload) or on battery weapons, including a kitgun with Pax Charge: A = 0 there | `W:Primary_Plated_Round` §Damage Bonus, §Notes, rev 2812592 ("additive to base damage sources such as Serration"; 25 rounds → +167.71 %; rank table); `09` X-ARCANE; D-401; TV-04-16 |
 | Primary Compression | damage by the attack's `compression_mode` and the radius it reads (§3.1, E-4.24); ammo efficiency `06` E-6.31, also where the damage bonus is 0, but not on beams | (b) while aiming | `W:Primary_Compression`, rev 2838583 |
 | Primary Darkshot | CC_rel +3.00 for 24 s | (c) a hit that damages overguard while the player is invisible (SI-02), 24 s, `refresh`; user uptime. A projectile whose shot breaks the invisibility does not trigger it, a hitscan shot does. Not on arch-guns (`09` X-ARCANE). Both values proportional: 0.50·(r + 1), 4·(r + 1) s | `W:Primary_Darkshot` §Notes, rev 2836723 ("additive to mods such as Point Strike"); `M:Arcane` |
@@ -1724,7 +1728,8 @@ CC 2.0 (CC 1.0: 1.531938 vs the page's 1.5245; equal from CC 2.0, where every hi
 E-4.27  Shotgun Chipflip (rank r; W:Shotgun_Chipflip §Effect, §Notes, rev 2837582)
   θ       = 8 − r                                     hits of one shot that are needed
   c       = pellets of the shot that hit the target (T-41); a pellet with a direct hit and an explosion counts twice;
-            a shot of Sporelacer and its bounces count once; extra hits (Resupply, Xata's Whisper) count nothing
+            a projectile of Sporelacer and its bounces count as one hit; extra hits (Resupply, Xata's Whisper) count
+            nothing
   Heads   : c ≥ θ on parts with wp_i = 1  →  CC_rel += 1.50 for 5 s
   Tails   : c ≥ θ on other parts          →  CD_rel += 1.50 for 5 s
   all_max : the buff of the T-03 location, if the mean of c over a shot is ≥ θ (overview §6.2 (v)); the other is off
@@ -1741,12 +1746,21 @@ E-4.27  Shotgun Chipflip (rank r; W:Shotgun_Chipflip §Effect, §Notes, rev 2837
   Phantasma's alternate fire; the mites of Coda Bassocyst. Hits of other weapons do not count.
 - The state input is T-02 with a per-effect override; no toggle of its own (`10` §6.1, WB-T7).
 
-**Coda Bassocyst "Alt-Fire" (attack gate).** Mods and arcanes "that activate when a status effect is applied by the
+**Coda Bassocyst "Alt-Fire" (trigger filter).** Mods and arcanes "that activate when a status effect is applied by the
 equipped weapon" do not trigger from the statuses of this attack, "even in cases where said effect can be triggered by
-other weapons or abilities". The page names Primary Blight, Primary Exhilarate, Shivering Contagion and Magnetic Welt;
-by the general sentence the gate also holds for Primary Frostbite. Exceptions: Primary Obstruct and Primary Debilitate
-do trigger, and a status made by Primary Debilitate still activates Shivering Contagion (`W:Coda_Bassocyst` §Known
-Bugs, rev 2837462; `known_bug`).
+other weapons or abilities" (`W:Coda_Bassocyst` §Known Bugs, rev 2837462; `known_bug`).
+
+- The page names Primary Blight, Primary Exhilarate, Shivering Contagion and Magnetic Welt; by the general sentence the
+  filter also holds for Primary Frostbite. Exceptions: Primary Obstruct and Primary Debilitate do trigger, and a status
+  made by Primary Debilitate still activates Shivering Contagion.
+- It limits the trigger (§4.1), not the use of a buff. Stacks of Blight or Frostbite that other hits gave raise the
+  crit damage of the alt-fire too (Decision, UNVERIFIED: the page speaks of the trigger only); their multishot does not
+  reach it (`02` E-2.1, EC-02-93).
+- Evaluated alone, the alt-fire has these stacks under `all_max` (§4.1: every trigger is assumed to have fired). Under
+  `simulated` its statuses add 0 to the trigger rate of E-4.9: Blight stays at 0 stacks, Frostbite has only those of its
+  external Cold procs, and a user override comes first (`10` E-10.2).
+- Magnetic Welt and Shivering Contagion hold no stacks: their extra effect never comes from a status of the alt-fire, in
+  any mode.
 
 ### 5.5 Warframe arcanes
 
@@ -2800,7 +2814,7 @@ Tap and the other independent multipliers are D-403.
 | OQ-450 | When do the buffs that no page describes (`str_read = unknown`, §4.4) read Ability Strength? Neither `W:Snapshotting`, whose list is "not comprehensive", nor their own page says it | `str_read = unknown`: one build Strength for the window, `guess` (§4.4) | cast each buff during Energy Conversion or Growing Power and read the arsenal or HUD value after the bonus has ended |
 | OQ-451 | Gladiator set: does the bonus count the full combo multiplier (table of 2026-12-23) or one tier less (table until rev 2723069)? | full, `0.10·N·M(c)` (E-4.19) | IGT-83; at 1× combo one Gladiator mod shows whether the bonus is +10 % or 0 |
 | OQ-455 | Shotgun Chipflip: on which side does the explosion of a pellet count (weak point or not), and how do beam shotguns with few beams (Convectrix) reach the count? | the location of the pellet; beams always meet the condition at rank 5, by their number below it (E-4.27) | Astilla with 2 pellets aimed at the head: which buff icon appears; Convectrix without multishot with the arcane at rank 0 and rank 5 |
-| OQ-456 | Weak-point mods of Update 45 (Focus Fire, Overkill, Crack Shot, Exploitation, Death Sender, Final Mercy): does the head weight 1.5 of `02` E-2.10 apply, and do they add to Primary Acuity? The pages say only "weak point damage" | bucket ΣWP with its head weight, additive (UNVERIFIED) | IGT-78 |
+| OQ-456 | Weak-point mods of Update 45 (Focus Fire, Overkill, Crack Shot, Exploitation, Death Sender, Final Mercy): (a) does the head weight 1.5 of `02` E-2.10 apply, and (b) do they add to Primary Acuity? The pages of these mods say only "weak point damage" | bucket ΣWP with its head weight, additive (UNVERIFIED for these mods), as `W:Enemy_Body_Parts` §Weak Point Hits has it for "any "weak point damage" bonuses" (rev 2839221) | (b) IGT-78. (a) has no IGT number: Focus Fire alone at rank 5, non-critical, on a MOA without shields. Head (P 1) against body (P 1): ×3.70 with the head weight, ×2.80 without; rear (P 3, weak point but no head): ×4.80 either way. Exploitation alone at rank 3, non-critical, on a Heavy Gunner below its Mercy threshold: head (P 3) against body (P 1) ×7.50 or ×6.00 |
 | OQ-457 | Is Cascadia Empowered outside every member of G? The page names damage, elements, crit, Synth Charge, Eclipse and Garuda's passive as without effect, not Secondary Surge, Mecha Empowered or Vauban's passive | outside all of G (inference) | a pistol with Cascadia Empowered: the size of the extra number with and without Secondary Surge at ×8 |
 | OQ-458 | Exodia Force: one 50 % roll per proc or per hit that applies a status, and is the falloff to 6 m linear? | per proc; linear | a zaw with a status chance above 200 %: blasts per hit; the blast number on an enemy at 0, 3 and 5 m |
 | OQ-459 | Fired Up: at which place does its Heat enter the combination order of a robotic weapon that already has two or more element mods? The page says only that it combines | after the weapon's own mods, before the innate group (position 10 of `01` §4.10.1) | Sentinel weapon with Toxin and Electricity mods, before and after 20 stacks: status types it applies |

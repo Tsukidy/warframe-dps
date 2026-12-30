@@ -1,15 +1,18 @@
 export const meta = {
   name: 'spec-converge',
-  description: 'Settle the residual cross-document items of the spec and loop recheck/fix until no issues remain (xhigh)',
+  description: 'Settle the residual cross-document items of the spec and loop recheck/fix until no issues remain or the rounds are used up',
   phases: [
     { title: 'Triage', detail: 'check every residual item against the current documents' },
-    { title: 'Fix', detail: 'one xhigh fixer per document with confirmed items' },
+    { title: 'Fix', detail: 'one fixer per document with confirmed items' },
     { title: 'Recheck', detail: 'verify the fixes landed and introduced no new contradiction; loop' },
   ],
 }
 
-// args: { input: absolute path of a file listing the residual items (JSON or Markdown), wiki_scratch?: extra directory of cached wiki pages }
+// args: { input: absolute path of a file listing the residual items (JSON or Markdown), wiki_scratch?: extra directory of cached wiki pages,
+//         effort?: the level of every agent, default 'high'; 'xhigh' only for a task the owner approved it for (docs/project/manager-log.md §2) }
+// result: { history: what each round found and fixed, open: the issues left at the end }. The agents do not commit.
 if (!args || !args.input) throw new Error('args.input is required')
+const EFFORT = args.effort || 'high'
 const ROUND2 = args.input
 const WIKI_SCRATCH = args.wiki_scratch ? ` and ${args.wiki_scratch}` : ''
 const DOCS = ['00-overview', '01-damage-composition', '02-crit-status-multishot', '03-status-effects', '04-conditional-bonuses-and-buffs', '05-enemies', '06-ranged-firing-model', '07-melee', '08-evaluation-and-outputs', '09-build-rules']
@@ -62,7 +65,7 @@ Final response: a plain-text report under 150 words: applied, rejected (why), an
 
 const history = []
 phase('Triage')
-let check = await agent(TRIAGE, { label: 'triage', phase: 'Triage', effort: 'xhigh', schema: ISSUES_SCHEMA })
+let check = await agent(TRIAGE, { label: 'triage', phase: 'Triage', model: 'opus', effort: EFFORT, schema: ISSUES_SCHEMA })
 for (let round = 1; round <= MAX_ROUNDS; round++) {
   const issues = (check && check.issues) || []
   log(`round ${round}: ${issues.length} open issues (${issues.filter((i) => i.severity !== 'minor').length} critical/major)`)
@@ -70,10 +73,10 @@ for (let round = 1; round <= MAX_ROUNDS; round++) {
   if (!issues.length) break
   if (round === MAX_ROUNDS) { log(`stopping after ${MAX_ROUNDS} rounds with ${issues.length} open issues`); break }
   const byDoc = DOCS.map((d) => ({ doc: d, issues: issues.filter((x) => x.doc === d) })).filter((g) => g.issues.length)
-  const reports = await parallel(byDoc.map((g) => () => agent(FIX(g.doc, g.issues), { label: `fix${round}:${g.doc}`, phase: 'Fix', effort: 'xhigh' })))
+  const reports = await parallel(byDoc.map((g) => () => agent(FIX(g.doc, g.issues), { label: `fix${round}:${g.doc}`, phase: 'Fix', model: 'opus', effort: EFFORT })))
   const fixReports = byDoc.map((g, i) => ({ doc: g.doc, report: reports[i] }))
   history[history.length - 1].fixes = fixReports
-  check = await agent(RECHECK(fixReports), { label: `recheck${round}`, phase: 'Recheck', effort: 'xhigh', schema: ISSUES_SCHEMA })
+  check = await agent(RECHECK(fixReports), { label: `recheck${round}`, phase: 'Recheck', model: 'opus', effort: EFFORT, schema: ISSUES_SCHEMA })
 }
 
 return { history, open: (check && check.issues) || [] }

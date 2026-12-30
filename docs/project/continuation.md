@@ -166,12 +166,12 @@ The project went through these phases (the commit history shows each):
    (`archive/spec-consistency.js`), a follow-up round (`archive/spec-followup.js`) and a converge loop
    (`spec-converge.js`).
 3. **Architecture**: `docs/architecture/*` and `docs/data/pipeline.md` (`archive/architecture.js`).
-4. **Implementation**: waves of `work-breakdown.md`, run with `impl-phase.js` (implement in a worktree, adversarial
+4. **Implementation**: waves of `work-breakdown.md`, run with `archive/impl-phase.js` (implement in a worktree, adversarial
    review, fix, merge). Started in November; paused in wave 0 (section 3).
 5. **Audit of the damage calculation** (2026-12-28): eight topics, each a researcher and an independent verifier
    (`damage-audit-research.js`); then the register, the in-game test list and the behaviour-profile design
    (`damage-audit-synthesis.js`).
-6. **Tickets** (2026-12-28): the ticket plan, then a reviewed draft per ticket (`ticket-drafts.js`).
+6. **Tickets** (2026-12-28): the ticket plan, then a reviewed draft per ticket (`archive/ticket-drafts.js`).
 7. **Research round two** (2026-12-28): the same subject organised by weapon (`damage-research-round2.js`), then the owner's rule on the
    wiki (R-F) and the round-two results worked into the register, document 10, the test list and the project documents. Then the community
    spreadsheets were read and verified, and his rule on them (R-G) was worked into the same documents.
@@ -256,7 +256,7 @@ in the plan means that no issue number is recorded for that ticket.
 4. **Node** is needed for the frontend (T12 onwards) and for the rebuild script of OPEN-2; Playwright with Chromium is
    preinstalled in Claude Code cloud containers.
 5. **Commit trailer**: each session has its own trailer lines (the system tells the session which lines to use).
-   Pass them to `impl-phase.js` as `args.trailer`.
+   Pass them to `run-issues.js` as `args.trailer`.
 
 ---
 
@@ -312,35 +312,50 @@ first (section 6.3). OPS-5, OPS-6 and SPEC-14 turn this into a routine.
 Before the first run in a session, `Read` the script: the Workflow tool runs only scripts it can read. All scripts have the
 repository path `/home/user/warframe-dps` built in.
 
-### 6.1 `tools/orchestration/impl-phase.js`
+### 6.1 `tools/orchestration/run-issues.js`
 
-Implements a set of independent `work-breakdown.md` tasks. Per task: an implementer (in its own git worktree
-`/home/user/wt/<id>` on branch `wip/<id>`, or in the main tree for `mode: "main"`), an adversarial reviewer, and a
-fixer for the confirmed issues; then one merge agent merges the branches with `--no-ff`, runs the Definition of done
-(`work-breakdown.md` §2.3) and removes the worktrees. Agents commit but never push; the manager pushes.
+Runs one round of tickets from their GitHub issues, code and documents alike. The manager chooses the issues of the round (section 5) and
+starts one run per round:
 
 ```text
-Workflow({ scriptPath: "<repo>/tools/orchestration/impl-phase.js", args: {
-  label: "W1-engine-a", trailer: "<the session's trailer lines>", mode: "worktree", merge: true,
-  tasks: [ { id: "T06", effort: "xhigh", review: true, note: "optional manager note" }, ... ] } })
+Workflow({ scriptPath: "<repo>/tools/orchestration/run-issues.js", args: {
+  branch: "<the branch checked out in the main checkout>", trailer: "<the session's trailer lines>",
+  issues: [ 119, 21 ], notes: { "119": "optional manager note" } } })
 ```
 
-Before using it for the tickets, note that it predates them:
+| Step | Agent and effort | What it does |
+|---|---|---|
+| Read | one per issue, low | Returns key, effort, labels, open blockers (GitHub's native links) and kind. The script skips an issue that is closed, blocked, `needs-human`, `deferred`, not `ready-for-agent`, without a usable effort, or that could not be read. The others go on. |
+| Implement | one per issue, the effort the issue names | Works in the worktree `/home/user/wt/<key>` on branch `wip/<key>`, which starts from `branch`. |
+| Review | a second agent, high | Runs the acceptance list itself. A code ticket also gets the Definition of done (`work-breakdown.md` §2.3), a document ticket a check of its sources, numbers and references. For a research ticket in two passes, the cross-check takes the place of review and fix. |
+| Fix | one per issue with review issues, the effort the issue names | Fixes what holds up and lists what it rejects, with the reason. |
+| Merge | one for the round, high | Merges the finished branches into `branch` one after the other, in the order of `issues`, runs the checks and removes the merged worktrees. |
 
-- The constant `DEV` still names the November branch `claude/tender-planck-bpibcq`. Set it to the current branch first.
-- Its agents read their task from `work-breakdown.md`. T42 to T58 have no section there until DES-7 is closed, and the script
-  does not read GitHub issues: pass the issue number and anything the ticket adds in `note`.
-- It does not fit the document tickets (SPEC, DES, OPEN).
-- The merge agent's effort is fixed at high; the other agents take the level of the task. It sets no model.
+All agents are Opus. An issue whose review or fix gave no result is not merged and keeps its worktree. Work with the status `partial` or
+`blocked` is merged if something was committed, and its issue stays open.
 
-Manager notes are the place for anything an agent cannot find in the documents: what changed since the plan was
-written, which files are being edited by someone else at the same time, where gitignored inputs are.
+The result has one entry per issue: `outcome` (`merged`, `not_merged`, `skipped`), the acceptance results, `closing_comment`, `open`, and `todo`, the list
+of what is left for the manager. No agent pushes or writes to GitHub, so for a finished ticket the manager:
+
+1. pushes `branch` (and merges it into `main` first, if it is the session's own branch);
+2. decides what stands under `open`;
+3. posts the comment: `gh api repos/tsukidy/warframe-dps/issues/<number>/comments -F body=@<file>`;
+4. closes the issue: `gh api -X PATCH repos/tsukidy/warframe-dps/issues/<number> -f state=closed`;
+5. takes the label off: `gh api -X DELETE repos/tsukidy/warframe-dps/issues/<number>/labels/ready-for-agent`.
+
+Put issues that own the same files into different rounds. An issue whose blocker is in the same round is skipped. Manager notes are the place for anything
+an agent cannot find in the documents or in the issue: what changed since the ticket was written, which files someone else is editing at the
+same time, where gitignored inputs are.
 
 ### 6.2 `tools/orchestration/spec-converge.js`
 
-Critic → per-document fixers → recheck loop for `docs/mechanics` (at most two fix rounds). `args.input` is a file that
-lists the residual items (the output of a previous review). Every agent in it is fixed at xhigh, which is not approved for
-the recheck tickets (they are high): change the levels before using it there.
+Critic → per-document fixers → recheck loop for `docs/mechanics` 00 to 09 (at most two fix rounds). Its agents edit the main checkout and do not commit.
+
+- `input`: absolute path of a file that lists the residual items (the output of a previous review).
+- `wiki_scratch` (optional): one more directory with cached wiki pages.
+- `effort` (optional): the level of every agent, `high` by default. Pass `xhigh` only for a task the owner has approved it for (1.7).
+
+The result holds the history of the rounds and the issues still open.
 
 ### 6.3 The scripts of 2026-12-28
 
@@ -349,7 +364,10 @@ the recheck tickets (they are high): change the levels before using it there.
 | `damage-audit-research.js` | Per topic, a researcher writes `research/findings/audit-2026-12-<topic>.md` and an independent verifier then checks and corrects it. All high. | `topics`: a list of topic ids (default: all eight); `date`. To audit a newer game version, run it with `topics: ["game-changes"]` after updating the versions, dates and output file name in its prompts. |
 | `damage-audit-synthesis.js` | Three agents, all high: one merges the audits into the register and the in-game test list, one writes the behaviour-profile design, one reviews and fixes the design. | `date`. It writes the existing register, test list and design files: do not rerun it unchanged. |
 | `damage-research-round2.js` | Three topics organised by weapon (CO per gun attack, Incarnon catalogue, worked case studies), each a researcher and a verifier. | Read its prompts before reuse: file names and dates are constants. |
-| `ticket-drafts.js` | Seven writers (medium) turn plan rows into issue drafts, two reviewers (high) check and fix them. It creates no issues. | None. The ticket keys and the output folder (a session's temporary directory) are constants. The keys are those before SPEC-98 and SPEC-99 were split. The drafts are not in the repository. |
+
+Scripts that are history stand in `tools/orchestration/archive/`; do not run them. The two that moved there last: `archive/impl-phase.js`
+implemented tasks of `work-breakdown.md` in November and is replaced by `run-issues.js`; `archive/ticket-drafts.js` wrote the issue drafts of
+2026-12-28.
 
 ### 6.4 Concurrency and safety
 
@@ -357,7 +375,7 @@ the recheck tickets (they are high): change the levels before using it there.
   workflows side by side to use more. Three at once ran without trouble for research agents, which use little CPU; builds
   share the 4 cores.
 - **Never run two merge agents on the main tree at once.** Put tasks that will finish together in one
-  `impl-phase.js` run, or start the next run after the previous merge.
+  `run-issues.js` run, or start the next run after the previous merge.
 - A container restart kills running workflows but keeps files. Resume with the same `scriptPath`, the same `args`
   (identical, or the cache misses) and `resumeFromRunId`; finished agents are replayed from cache.
 - The session has a stop hook that requires a clean, pushed tree at the end of every turn. While agents are editing,

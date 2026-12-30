@@ -92,10 +92,12 @@ function* citationsIn(line, document, resolver, sheetCodes) {
       const after = rest.slice(name.length);
       const targets = kind === 'Module' ? resolver.module(name) : resolver.shortModule(name, document, after);
       yield { targets, name: `${kind}:${name}` };
-    } else if (kind === 'D' && quoted !== null) {
+    } else if (kind === 'D') {
       // `D:<weapon>` is a weapon record, `D:Stances` and `D:Modular` are data modules (06 and 07, citation keys).
-      const special = quoted === 'Stances' || quoted === 'Modular';
-      yield { targets: resolver.module(special ? `${quoted}/data` : 'Weapons/data'), name: `D:${quoted}` };
+      // Without a closing quote on the line the first word is enough, because every weapon leads to the same module.
+      const name = quoted ?? rest.match(/^[\w<>]+/)[0];
+      const special = name === 'Stances' || name === 'Modular';
+      yield { targets: resolver.module(special ? `${name}/data` : 'Weapons/data'), name: `D:${name}` };
     } else if (kind === 'PE') {
       const name = rest.match(/^\w*/)[0];
       yield { targets: [EXPORT_KEYS[name] ?? 'ExportWeapons_en.json'], name: `PE:${name}` };

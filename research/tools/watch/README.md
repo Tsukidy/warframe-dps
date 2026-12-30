@@ -52,10 +52,11 @@ and the report then calls the result a hint. Formatting and cell notes are not c
 Which places are found:
 
 - **Pages:** `W:<Page>` with spaces or underscores, with `§`, `#`, or a line number, inside backticks or in running text.
-- **Modules:** `Module:<Name>` and the short keys that the documents define, such as `M:Mods`, `M:dt`, `D:Stances`. `X/data` stands for its
+- **Modules:** `Module:<Name>` and the short keys that the documents define, such as `M:Mods`, `M:dt`, `D:Stances`, `D:<weapon>`. `X/data` stands for its
   submodules too. `M:Weapons` counts for every weapon module unless the slot follows it, as in "`M:Weapons` primary L471".
 - **Other sources:** `DS:wfcd`, `DS:pe`, `PE:<name>`, and the sheet codes in `../sources.json`, such as `PB22` or `RA38`.
-- **Not found:** rules that rest on a source only through a finding (`F:…`, `AUD-…`), and a page named without its key.
+- **Not found:** rules that rest on a source only through a finding (`F:…`, `AUD-…`, `DS:wiki`, `SH §n`), and a page named without its key.
+  `DS:wiki` is the finding on the wiki's data modules: when a module changed, also run `grep -n 'DS:wiki' docs/mechanics/*.md`.
 
 ## After the changes were worked in
 

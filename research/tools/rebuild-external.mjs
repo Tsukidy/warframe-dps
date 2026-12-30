@@ -200,18 +200,27 @@ async function wfcdMembers({ tarball, integrity }) {
 
 // ---------------------------------------------------------------- sources without versions
 
+function hashOfCells(bytes, url) {
+  try {
+    return cellsHash(bytes);
+  } catch (error) {
+    throw new Stop(EXIT.download, `${url}: ${error.message}`);
+  }
+}
+
 /** Fetches the files of a source into target; a file that is there is kept unless replace is set. */
 async function fetchUnversioned(source, target, replace) {
   const files = [];
   const get = async (relative, url, isValid) => {
     const file = path.join(target, relative);
     let bytes = replace ? null : await readIfThere(file);
+    let cells = {};
     if (!bytes) {
       bytes = await download(url);
       if (!isValid(bytes)) throw new Stop(EXIT.download, `${url}: the answer is not the expected kind of file`);
+      if (replace && source === 'sheets') cells = { cells: hashOfCells(bytes, url) }; // for watch/watch.mjs
       await place(file, bytes);
     }
-    const cells = source === 'sheets' ? { cells: cellsHash(bytes) } : {}; // for watch/watch.mjs
     files.push({ source, path: relative, ...describe(bytes), ...cells, url, fetched: today() });
     return bytes;
   };

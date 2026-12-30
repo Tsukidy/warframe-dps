@@ -9,7 +9,7 @@ import { sideBySide } from './diff.mjs';
 import { politeClient } from './net.mjs';
 import { toMarkdown } from './report.mjs';
 import {
-  baselineOf, checkPublicExport, checkSheets, checkVersions, checkWfcd, checkWiki, rawUrl, watchedPages, wikiApi,
+  checkPublicExport, checkSheets, checkVersions, checkWfcd, checkWiki, rawUrl, watchedPages, wikiApi,
 } from './sources.mjs';
 
 export const EXIT = { same: 0, usage: 2, unreachable: 4, changed: 10 };
@@ -42,8 +42,7 @@ export async function run(args, { root, get, decompress }) {
   const cited = await collectCitations(root, manifest, Object.keys(sheets));
   if (options.diff !== undefined) return showDiff(options.diff, manifest, cited.resolver, get);
 
-  const baseline = baselineOf(await readFile(path.join(root, 'docs/mechanics/00-overview.md'), 'utf8'));
-  const versions = await checkVersions(get, baseline);
+  const versions = await checkVersions(get, await readFile(path.join(root, 'docs/mechanics/00-overview.md'), 'utf8'));
   const checks = [
     await checkWiki(get, manifest),
     await checkWfcd(get, manifest.wfcd),
@@ -74,7 +73,7 @@ export async function run(args, { root, get, decompress }) {
   const result = {
     date: new Date().toISOString().slice(0, 10),
     since,
-    baseline,
+    baseline: versions.baseline,
     watched: { wiki: count('wiki'), modules: count('modules'), sheets: Object.keys(sheets).length },
     versions: newVersions,
     changes,

@@ -6,8 +6,10 @@ import { cellsHash } from './xlsx.mjs';
 export const WIKI = 'https://wiki.warframe.com';
 const EXPORT = 'https://content.warframe.com/PublicExport';
 const BATCH = 50;
+const MAXLAG_WAIT_MS = 5000;
 const VERSIONS = 'Module:Version/data';
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const json = async (get, url) => JSON.parse((await get(url)).bytes);
 
 export async function wikiApi(get, params) {
@@ -16,6 +18,7 @@ export async function wikiApi(get, params) {
     const answer = await json(get, `${WIKI}/api.php?${query}`);
     if (!answer.error) return answer.query;
     if (answer.error.code !== 'maxlag' || attempt >= 5) throw new Error(`wiki API: ${answer.error.info}`);
+    await sleep(MAXLAG_WAIT_MS);
   }
 }
 
@@ -76,14 +79,17 @@ export async function checkWiki(get, manifest) {
 }
 
 /** The version that 00 §1.1 names, such as "45.0.5.1". */
-export function baselineOf(overview) {
+function baselineOf(overview) {
   const version = overview.match(/targets \*\*Warframe (?:Hotfix|Update) (\d+(?:\.\d+)*)/)?.[1];
   if (!version) throw new Error('docs/mechanics/00-overview.md §1.1 names no target version');
   return version;
 }
 
-export async function checkVersions(get, baseline) {
+/** overview: the text of 00-overview.md. The result also holds the baseline, unless the text names none. */
+export async function checkVersions(get, overview) {
+  let baseline;
   try {
+    baseline = baselineOf(overview);
     const { bytes } = await get(`${WIKI}/index.php?title=${VERSIONS}&action=raw`);
     const versions = bytes.toString('utf8').split(/^\s*Name\s*=\s*/m).slice(1).map((block) => ({
       name: block.match(/^"([^"]*)"/)?.[1],
@@ -99,9 +105,9 @@ export async function checkVersions(get, baseline) {
     const changes = versions.filter(({ time, date }) => time > base.time && date !== '0000-00-00')
       .sort((a, b) => a.time - b.time)
       .map(({ name, date, link }) => ({ name, date, link }));
-    return { changes, problems: [] };
+    return { baseline, changes, problems: [] };
   } catch (error) {
-    return { changes: [], problems: [{ source: 'versions', names: [VERSIONS], problem: error.message }] };
+    return { baseline, changes: [], problems: [{ source: 'versions', names: [VERSIONS], problem: error.message }] };
   }
 }
 

@@ -7,3 +7,12 @@
 ## 3. Other sources
 
 `DS:wfcd`, `PE:Upgrades`, and row PB22 r4; `TEST` of June.
+
+### 3.1 Data keys
+
+```text
+table = its D:Stances table
+```
+
+A name broken over two lines: `D:Example
+Blade` has one.

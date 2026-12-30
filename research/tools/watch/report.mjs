@@ -46,7 +46,7 @@ export function toMarkdown(result) {
   const { versions, changes, unmatched, problems, omitted } = result;
   const out = [`# Source watch, ${result.date}`, ''];
   out.push(`Compared with \`research/tools/manifest.json\`: ${result.watched.wiki} wiki pages, ${result.watched.modules} modules, `
-    + `${result.watched.sheets} spreadsheets, WFCD and the Public Export. Baseline of the spec: ${result.baseline}.`);
+    + `${result.watched.sheets} spreadsheets, WFCD and the Public Export. Baseline of the spec: ${result.baseline ?? 'not found'}.`);
   if (result.since) out.push('', `Changes before ${result.since} are left out: ${omitted}.`);
 
   out.push('', `## Versions after the baseline: ${versions.length}`, '');

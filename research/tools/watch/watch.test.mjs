@@ -7,6 +7,7 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 import { sideBySide } from './diff.mjs';
+import { wikiApi } from './sources.mjs';
 import { EXIT, run } from './watch.mjs';
 import { cellsHash } from './xlsx.mjs';
 
@@ -69,6 +70,10 @@ async function watch(args, change = () => {}, down = []) {
   const state = { ...stored, history: {}, texts: {}, sheets: { 'sheet-one': sheet(['a', 'b']), 'sheet-two': sheet(['a', 'b']) }, manifest };
   change(state);
   await writeFile(manifestFile, JSON.stringify(manifest));
+  if (state.overview) {
+    const file = path.join(root, 'docs/mechanics/00-overview.md');
+    await writeFile(file, state.overview(await readFile(file, 'utf8')));
+  }
 
   const get = async (address) => {
     const url = new URL(address);
@@ -156,10 +161,10 @@ test('modules: short keys, fields, slots and the renderer keys of 07', async () 
     return where(changes[0].spec);
   };
   assert.deepEqual(await cited('Module:Things/data'), ['00 §1.2 15', '07 §2 5']);
-  assert.deepEqual(await cited('Module:Weapons/data/primary'), ['07 §2 5']);
-  assert.deepEqual(await cited('Module:Weapons/data/melee'), []);
+  assert.deepEqual(await cited('Module:Weapons/data/primary'), ['07 §2 5', '07 §3.1 17']);
+  assert.deepEqual(await cited('Module:Weapons/data/melee'), ['07 §3.1 17']); // `D:` with a name broken over two lines
   assert.deepEqual(await cited('Module:Stances'), ['07 §2 5']);
-  assert.deepEqual(await cited('Module:Stances/data'), ['07 §2 5']);
+  assert.deepEqual(await cited('Module:Stances/data'), ['07 §2 5', '07 §3.1 14']); // the second without backticks
 });
 
 test('names that match no entry of the manifest are listed', async () => {
@@ -220,6 +225,34 @@ test('an answer that is no spreadsheet, and a baseline that the version list lac
   });
   assert.equal(code, EXIT.unreachable);
   assert.deepEqual(problems.map(({ source }) => source), ['versions', 'sheets']);
+});
+
+test('a spec that names no baseline is a problem of the versions; the other sources are still checked', async () => {
+  const { code, baseline, changes, problems } = await json((state) => {
+    alphaChanged(state);
+    state.overview = (text) => text.replace('Warframe Hotfix', 'Hotfix');
+  });
+  assert.equal(code, EXIT.unreachable);
+  assert.equal(baseline, undefined);
+  assert.deepEqual(changes.map(({ name }) => name), ['Alpha Page']);
+  assert.deepEqual(problems.map(({ source }) => source), ['versions']);
+  assert.match(problems[0].problem, /names no target version/);
+});
+
+test('after a maxlag answer the wiki is asked again five seconds later', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const answers = [{ error: { code: 'maxlag', info: 'lagged' } }, { query: { pages: [] } }];
+  let asked = 0;
+  const get = async () => ({ bytes: JSON.stringify(answers[asked++]) });
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+  const result = wikiApi(get, {});
+  await settle();
+  t.mock.timers.tick(4999);
+  await settle();
+  assert.equal(asked, 1);
+  t.mock.timers.tick(1);
+  assert.deepEqual(await result, { pages: [] });
+  assert.equal(asked, 2);
 });
 
 test('--since leaves out older changes', async () => {

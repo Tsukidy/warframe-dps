@@ -663,9 +663,9 @@ Provisional choice for each request: the spec's, as implemented. Affected: T02a,
   registry slot; UNVERIFIED); custom stat `abilityCombo` has no effect (it sets T-11, status `unmodelled`); the
   inspiration keys of custom stats are the 04 §10 key names. Affects T19, T20-T29.
 
-## 2026-12-30 · Rulings on the requests of T01b and T01c (PROPOSED, waiting for the manager)
+## 2026-12-30 · Rulings on the requests of T01b and T01c (confirmed by the manager, 2026-12-30)
 
-These rulings do not count until the manager has replaced "PROPOSED" in the heading with "confirmed".
+The manager confirmed all fourteen rulings as drafted on 2026-12-30. The two choices in C-25 that are not spec text (`used` when no layout fits; no capacity report from the optimizer under `ignore`) are confirmed as choices and may be reopened by the ticket that implements them, with an entry in this file.
 
 They were drafted by OPEN-1. As in the rulings on T01a, the spec wins over the architecture documents
 (work-breakdown.md §2.4). "Accept" means that the code stays as it is. Some T01b rulings turn a required response field

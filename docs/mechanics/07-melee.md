@@ -82,8 +82,9 @@ consumed by `08`. S_j and H_j are ST-1 base factors, not `G` members, for every 
 strike and for slams (`DS:wiki` §3: "`Multishot` … Absent on melee attacks"; the field is absent or 1 on the Normal
 Attack of every melee record, `Module:Weapons/data/melee` r2839255). Custom multishot (T-26 `p.q`) and multishot bonuses
 therefore act on gunblade pellets (9.5) and the Count copies of table 9-C projectile attacks (`Multishot` 6 to 18) only
-(D-707; `08` E-8.0, OQ-738). There is one exception: Brysko's **Blood Gambit** (buff input BI-02, off by default)
-repeats melee strikes. The copies are further sub-instances j > 0 of the strike:
+(D-707; `08` E-8.0, OQ-738). One multishot source repeats melee strikes: Brysko's **Blood Gambit** (buff input BI-02,
+off by default). The copies are further sub-instances j > 0 of the strike. (Melee Duplicate also repeats a melee hit,
+but it is not multishot: `04` E-4.15, 8.4.)
 
 ```text
 E-7.46 Copies of a melee strike under Blood Gambit (BI-02 on, its sub-switch "melee copies" on)
@@ -560,6 +561,8 @@ E-7.13 Gain of one damage instance i on the single target (applied after the ins
   gunblade shot (one Ranged stance strike):     by weapon, field BP-14 `combo_gain`: 1 per pellet or bullet that hits
                                                  (Vastilok, Sarpa, Stropha), or a fixed gain per shot that hits the
                                                  target, whatever the number of pellets: Redeemer 1, Redeemer Prime 5
+                                                 (with True Punishment installed: 5, and 10 more with the chance p_TP
+                                                 that the mod adds to p_acc, 1.00 at max rank; `known_bug`, intended: none)
   Rauta pellet:                                  g = 2 per pellet, at most 28 per shot (Rauta Prime 36)
   Exalted Blade or Desert Wind light wave:       g of its Ranged entry by the stance rule   (Decision, UNVERIFIED)
   thrown glaive or thrown-hammer direct hit:     g = 1                                      (Decision, UNVERIFIED)
@@ -574,7 +577,7 @@ E-7.13 Gain of one damage instance i on the single target (applied after the ins
   Melee Duplicate copy:                          g = 0                                      (Decision, UNVERIFIED, OQ-735)
   extra points: an instance with g > 0 makes n_x rolls, each adding x_cb = floor(p_acc) + Bernoulli(frac(p_acc)):
                 n_x = 1 in general;  one per pellet that hits for the per-pellet gunblades and Rauta;  one per shot for
-                Redeemer;  5 (one per point) for a Redeemer Prime shot;  1 + 4 for a normal slam with Shockwave
+                Redeemer;  5 (one per base point) for a Redeemer Prime shot;  1 + 4 for a normal slam with Shockwave
                 Synergy (one per point);  n_x = 0 when g = 0
   expected gain of the instance:  p_gain · (g + p_acc · n_x)
   Relentless Combination: E-7.13b
@@ -648,9 +651,15 @@ because that page is about a mod. A shot counts as a hit when at least one pelle
 Toxic Lash and Xata's Whisper "can award bonus combo independently for a total of 15 bonus combo when both are active"),
 `W:Okina_Incarnon_Genesis` (r2823917), `W:Sibear_Incarnon_Genesis` (r2773653), `W:Thalys` (r2817401), `W:Praedos`
 (r2817314) and `W:Ruvox` (r2833484), each in §Evolutions (AC-148). Two pages show the chance acting per point: with True
-Punishment the four points of Shockwave Synergy become 8 (`W:Praedos` §Tips) and the five of the Redeemer Prime are
-doubled (§Notes; the page reports that the game gives 20 instead of 10 there at present, a bug that is not modelled
-because it is known for p_acc = 1 only, OQ-704). Every other gain follows the one-roll rule below. TV-07-34.
+Punishment the four points of Shockwave Synergy become 8 (`W:Praedos` §Tips), and the five of the Redeemer Prime are
+meant to double (`W:Redeemer_Prime` §Notes). Every other gain follows the one-roll rule below. TV-07-34.
+
+**True Punishment on the Redeemer Prime.** The mod "is currently bugged to do 4x the base combo, resulting in 20 combo
+per enemy hit instead of the supposed 10" (`W:Redeemer_Prime` §Notes, r2699700 of 2025-10-17; the note is at least as
+old as January 2021). A `known_bug` value follows the game (`10` §3.3), so a shot gains 5 + 10 + 5 = 20 with the mod at
+max rank; the intended value is 10 (without the 10 extra points). The page speaks of True Punishment at full chance
+only. That the extra points come with the chance p_TP at lower ranks, and that other sources of p_acc keep their one
+roll per base point beside the mod (Quickening 0.20: 21), is a Decision, UNVERIFIED (OQ-704).
 
 **Projectiles of light inputs.** Nepheri's "Fireballs do not build or sustain combo count" (`W:Nepheri` §Notes,
 r2817960) and Verdilac's "Projectiles do not build combo on hit" (`W:Verdilac` §Notes, r2804985). The rule covers every
@@ -837,10 +846,13 @@ E-7.44 Ability combo of Shadow Clones, Landslide Fists, Shattered Lash and Whipc
               M_ab = clamp(floor(c_ab⁻ / 20) + 1, 1, 12)      c_ab⁻ = the count just before the cast's own gain
     gain      after its damage: c_ab ← min(c_ab⁻ + 20 + x_cb, max(220, IC)) when the cast hits at least one enemy, the
               first cast included; one x_cb roll per cast (E-7.13)
+              plus, on Shadow Clones, Shattered Lash and Whipclaw, the Relentless Combination events of E-7.13b (Slash
+              procs of the casts and their ticks) on c_ab, under the same cap
     timer     every gain sets t_x = τ_k + D_cb, D_cb from E-7.12 with D0_cb = 5; expiry and Power Spike as in E-7.14
               (the count returns to IC, or loses δ_PS, never below IC)
     nothing spends the count (these weapons have no heavies), so no regeneration
-    steady state: M_ab = 12 when T_cyc < D_cb;  M_ab = M(IC) when T_cyc ≥ D_cb and Power Spike is off
+    steady state without Relentless Combination events: M_ab = 12 when T_cyc < D_cb;  M_ab = M(IC) when T_cyc ≥ D_cb
+              and Power Spike is off.  With them every tick adds a point and restarts the timer: walk the events (E-7.30)
   T-11 = V (1 … 12): M_ab = V on every cast
   M_ab is a G member. Combo-scaled bonuses read M_b = min(M_ab, 12).
 ```
@@ -859,6 +871,12 @@ by 1x"; "Ability Damage now scales 1:1 with this new Ability Combo Counter". `W:
 (b)). Of the melee combo mods only those on the ability's own configuration count (same page); an arcane on
 another weapon that lengthens combos (Primary Dexterity) counts too (`W:Whipclaw_(Weapon)`). Rauta adds nothing to this
 count, and Amalgam Furax Body Count does not extend its duration (the three weapon pages).
+
+Relentless Combination: "Pseado-Exalted Weapons (Blade Storm, Shattered Lash, Whipclaw) can equip the mod and benefit
+from it" (`W:Relentless_Combination` §Notes, r2794702), and the pages of these three name the mod as a source for their
+combo count; `W:Landslide_Fists` does not. On Shadow Clones it works on every cast, because each hit has "a guaranteed
+Bleed status effect" (`W:Blade_Storm`, r2822096). The weapon pages list it beside Quickening as an additional combo
+count chance; its own page describes points per Slash proc and per tick, and that description is used (E-7.13b).
 
 Open points (OQ-745, IGT-45):
 
@@ -902,9 +920,12 @@ combo is such an input too, but its page gives the damage: `flat_slam`, below.) 
 not such an input: E-7.0 pads its one-element `Types`, so only its first entry (100 %, Knockback) is a Slam and the 200
 % (Knockback), 100 % (Bleed) and 300 % entries are direct strikes. The Hysteria opening heavy is the one Slam entry
 modelled as scaling damage (9.8). For a target that a direct strike of the same input hits, the exclusion is settled by
-the module's sentence (ruling R-F). For the Slam-only inputs it is UNVERIFIED: the wiki says only that such hits "deal
-minimal damage as they are unaffected by mods other than Seismic Wave" and gives no number (`W:Paracesis` §Notes,
-r2824200; OQ-710).
+the module's sentence (ruling R-F). For the Slam-only inputs "no damage" is UNVERIFIED and probably wrong: the wiki
+pages opened for this section give no amount, but the tested sheet PB23 has readings for two of them, Primal Fury
+Forward input 4 = 4.0 × base with the full CO term and Block input 3 = 3.0 × base, and for the stances whose loops the
+stanceless Hammer and Heavy Blade use (finding R3-QD-04 in `research/findings/round3-open-questions-07-10.md`: a
+stanceless Hammer loop of 14 instead of 3). Ticket SPEC-11c applies these readings; until then this rule must not be
+implemented for Slam-only inputs (OQ-710).
 
 **Field BP-13 `slam_extras`** (`10` §2.2) selects per weapon what a combo slam or unique shockwave does to the target:
 
@@ -919,7 +940,7 @@ r2824200; OQ-710).
 | Gram Prime, Masseter, Masseter Prime, Paracesis | the `Slam` entries of light combos ("mini-slams") | `off`, `stated`, not flagged | `scaled`; counts for other enemies |
 | Korumm, Block combo | `Tactical Combo Slam Attack`: 1,040 Electricity, status chance 0.5 locked, forced Impact, g = 0 | `off`, `stated`, not flagged | `flat` |
 | Azothane, Block combo | 85 Heat, forced Impact, g = 4 per enemy hit, no status chance of its own | `flat`, `stated`; the value is flagged as a `conflict` | B_fs = 170; `off` |
-| Jat Kusar, each heavy | 218 Blast centred on the player, forced Ragdoll (crowd control only), g = 0 | `flat`, `stated`; needs the target within its range | `off` |
+| Jat Kusar, each heavy | 218 Blast centred on the player, status chance 0.19 locked (Decision, UNVERIFIED, OQ-746), forced Ragdoll (crowd control only), g = 0 | `flat`, `stated`; needs the target within its range | `off` |
 | every other weapon | `Slam` entries | `off` | – |
 
 - *Mini-slams* (AC-99). "Melee Stance slams without the full slam visual, such as those from Cleaving Whirlwind's
@@ -939,7 +960,9 @@ r2824200; OQ-710).
 - *Jat Kusar* (AC-100). "Heavy Attacks cause an explosion dealing 218 Blast damage … treated as Slam Radial Damage and
   its damage can only be increased with Seismic Wave" (`W:Jat_Kusar` §Characteristics, r2813919); "centered on the
   player, like a Slam Attack" (§Bugs). It is emitted once per heavy, at the first strike's time and after it (Decision),
-  and does not use M_h.
+  and does not use M_h. No source gives its status chance. It is "treated as Slam Radial Damage", which "has a small
+  chance to inflict the Heat status effect, but is unaffected by status chance mods" (§Notes), so it takes the locked
+  0.19 of the `Slam Attack` record (`D:Jat Kusar`, r2839255) and rolls Blast (Decision, UNVERIFIED, OQ-746).
 - That faction bonuses reach the shockwaves of Azothane and Jat Kusar is taken over from Korumm's page; their own pages
   name slam damage only (Decision, UNVERIFIED, OQ-746).
 
@@ -1166,7 +1189,10 @@ comes from the inspiration's one-hit tables alone (`JS L6545-6579`, L10137-10216
 give new charges ("Killing an enemy with the Tatsu will add a Soul Swarm charge … a slide attack will consume all
 charges", `W:Tatsu` §Notes, r2680005). `slide_loop` reads the number of stored charges from the weapon's BP-28 row (0 to
 5, up to 9 with Revenant). The first slide emits that many instances in place of the `Hits` of the `Ranged` entry; every
-later slide emits none, because the single target does not die.
+later slide emits none, because the single target does not die. The number of projectiles does not change the loop time:
+N_K and the duration of this slide count only the blade strike (N_K = 1, D_K = τ_class · f_K by the fallback of E-7.3,
+because the table has no `Duration`), and the projectiles are emitted at that strike's time, after it (Decision,
+UNVERIFIED, OQ-701; "All charges are launched at once", same section).
 
 **Parameter `zenistar_disc`** (Zenistar only): `in` or `out`, whether the disc is deployed. Default `in` for
 `light_loop` and the light phase before the first heavy; under a heavy-type plan the first heavy sends the disc `out`,
@@ -1374,8 +1400,9 @@ field wins; the page gives no multipliers for glaives, the row is kept from its 
 The last column (from `D:Stances`, r2827815) shows that the stance data and the class table agree except for Sparring
 (heavy 1: one direct strike scaled to 1200 %; heavy 2: the table breakdown, five strikes of 300 % of which the last two
 carry Bleed). Machete heavy 1 is 5× since the page's edit of 2026-12-07 (6× before), which equals the stance data, so
-σ_1 = 1 (AC-98, ruling R-F; the edit names no test, IGT-54 is a check). The Bayonet and Gunblade breakdowns came with
-the same edit.
+σ_1 = 1 (AC-98, ruling R-F). The tested sheet PB23 confirms it: heavy 1 reads 4 × 1.25 (row 1327, April 2023; finding
+table 3.1 of `research/findings/round3-open-questions-07-10.md`), which answers IGT-54. The Bayonet and Gunblade
+breakdowns came with the same edit.
 
 **Azothane (AC-155).** "The second Heavy Attack only hits one time instead of two with half of the expected damage",
 "still exists in game as of Update 39.1.3" (`W:Azothane` §Bugs, r2794721; note renewed 2025-10-04, state since then
@@ -1782,7 +1809,7 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 | EC-07-33 | Non-hitscan heavy projectiles (Destreza Incarnon, Syam) often miss heavy-only bonuses unless still in wind-up: table 9-C rows default to `heavy_bonus = no`. | `W:Melee` line 750; OQ-717 |
 | EC-07-34 | Stance physical bonuses multiply with physical mods (`(1 + S^phys)(1 + P)`), per strike; composition and quantization per strike. | `W:Stance` lines 87-88; `01` EC-01-34 |
 | EC-07-35 | Forced stance procs are guaranteed regardless of status chance and damage types; crowd-control names (Ragdoll, Stagger, Big Stagger, Stun, Impair, Disarmed, Finisher) create no status. | `W:Stance` line 84; `03` 4.2; OQ-715 |
-| EC-07-36 | Combo-embedded `Slam` entries do not hit the target that a direct strike of the same input hits (settled), and give no procs and no gain (Decision, UNVERIFIED). The mini-slams of Gram Prime, Masseter, Masseter Prime and Paracesis scale with the combo multiplier and can crit, but on other enemies only: BP-13 is `off` on the single target, `scaled` is the alternative. Slam-only inputs after E-7.0 (stanceless Hammer inputs 1 and 3, stanceless Heavy Blade input 3, Primal Fury Block 3 and Forward 4) deal no modelled damage, because no source gives the amount (UNVERIFIED); Azothane Block 1 deals its `flat_slam` (EC-07-69). Galeforce Dawn Forward Block input 2 is not Slam-only (padding); the Hysteria opening heavy is the exception (9.8); gunblade `[Ranged, Slam]` pairs are the shot's AoE child, excluded the same way. | `M:Stances` lines 276-294, 313-349; `W:Paracesis` §Characteristics, §Notes (r2824200); `W:Melee` line 1104; `R:Stances`; 7.1; OQ-710, OQ-730 |
+| EC-07-36 | Combo-embedded `Slam` entries do not hit the target that a direct strike of the same input hits (settled), and give no procs and no gain (Decision, UNVERIFIED). The mini-slams of Gram Prime, Masseter, Masseter Prime and Paracesis scale with the combo multiplier and can crit, but on other enemies only: BP-13 is `off` on the single target, `scaled` is the alternative. Slam-only inputs after E-7.0 (stanceless Hammer inputs 1 and 3, stanceless Heavy Blade input 3, Primal Fury Block 3 and Forward 4) deal no modelled damage for now (UNVERIFIED; the wiki pages give no amount, but PB23 readings contradict it: R3-QD-04, applied by SPEC-11c); Azothane Block 1 deals its `flat_slam` (EC-07-69). Galeforce Dawn Forward Block input 2 is not Slam-only (padding); the Hysteria opening heavy is the exception (9.8); gunblade `[Ranged, Slam]` pairs are the shot's AoE child, excluded the same way. | `M:Stances` lines 276-294, 313-349; `W:Paracesis` §Characteristics (r2824200); `W:Melee` line 1104; `R:Stances`; 7.1; OQ-710, OQ-730 |
 | EC-07-37 | Slams: 2× (heavy 3×) weapon damage already in the data, one type, radial, falloff to 50 % (70 %), own status chance, forced procs from data `ForcedProcs` (Impact on 205 of 240 slams, Lifted on 232 of 240 heavy slams; Fragor Prime slams force Knockdown), radius 50-150 % by drop height; no CO; Slam Damage ×(1 + ΣSlam) multiplicative with Pressure Point (Nira's double application fixed U39); Arca Titron's Slam Capacitor is base damage. | `W:Melee` lines 63-183, 1092-1104; 9.2 |
 | EC-07-38 | Lifted from heavy attacks and heavy slams lasts by combo tier and is not extended by status duration (rule and the `1 + M` vs `M` conflict owned by `03` 8.9); Heavy Blade heavies always Lift survivors; Lifted and Knockdown forced by melee count as statuses for CO and cancel each other (`03` 8.9). | `W:Melee` lines 690, 795-799; `03` OQ-309 |
 | EC-07-39 | Slide attacks: stance Slide combo multipliers (the `SlideAttack` field is a cross-check only), Pressure Point and elementals apply, slide-only crit mods gate on `slide`. | `W:Melee` line 47; 9.3 |
@@ -1828,7 +1855,7 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 | EC-07-79 | Combo tier increases (also during Initial Combo regeneration) are output events for Tonkkatt-type effects; Pennant reads M_h of a heavy kill. | `W:Tonkkatt` lines 10, 22-33; `W:Pennant` line 25; 6.9 |
 | EC-07-80 | Without a stance mod, Paracesis and Galatine Prime use Tempo Royale, Broken War Vengeful Revenant, Tatsu (Prime) Wise Razor, and Sarpa Bullet Dance's Samba Slash for every light input, not the class's stanceless combos. | 4.2; OQ-743; TV-07-36 |
 | EC-07-81 | Lesion's attack-speed buff and the Ruvox Incarnon form's −35 % multiply the attack-speed bucket instead of joining it. | E-7.2; TV-07-33 |
-| EC-07-82 | Gunblade combo gain is a weapon's own rule: Redeemer 1 and Redeemer Prime 5 per shot that hits, Vastilok, Sarpa and Stropha 1 per pellet or bullet. | E-7.13; BP-14; OQ-704; TV-07-34 |
+| EC-07-82 | Gunblade combo gain is a weapon's own rule: Redeemer 1 and Redeemer Prime 5 per shot that hits (20 with True Punishment at max rank, `known_bug`, intended 10), Vastilok, Sarpa and Stropha 1 per pellet or bullet. | E-7.13; BP-14; OQ-704; TV-07-34 |
 
 ---
 
@@ -1850,7 +1877,7 @@ Rows of the overview register that this document owns or co-owns, restated, and 
 | D-704 | Volatile glaive explosions | `glaive_explode`: +0.5 × the throw hit without its combo factor, inside the hit (JS L10370, L11376; mods L2310-2321) | a separate radial explosion at 50 % of the heavy explosion, own rolls, no combo multiplier, no spending, crit doubling always (`W:Volatile_Rebound` lines 28-31, `W:Glaive_(Weapon_Type)` line 45) | data attack `(Charged) Throw Bounce Explosion` (9.4) | — |
 | D-705 | Initial Combo cap | IC capped at `20 · combo_counter` (220) (JS L12162-12166) | no documented cap (Melee Crescendo unbounded, `F:melee` §3.4) | uncapped (E-7.15) | Compat |
 | D-706 | Dreamer's Wrath gating | `heavy_crit_mult` (Dreamer's Wrath +0.32, JS L825) is applied to every heavy (`isNeedCalcHeavy`, no Tennokai test) and is added after the multiplication in the displayed crit multiplier but to the relative bucket per hit (JS L8270-8273, L8878-8880; `I:stat` Q9) | +32 % critical damage on Tennokai heavies only, additive with Organ Shatter (`F:melee` §4.1-4.2) | `04` value gated by the `tennokai` flag (7.5) | Compat |
-| D-707 | Melee multishot | melee hits are expanded by the attack's multishot, so a custom multishot stat adds copies of every melee hit (JS L12458-12525) | melee strikes have no multishot (`DS:wiki` §3; data field absent or 1 on every Normal Attack); the one source that repeats a melee strike is Blood Gambit, at FollowThrough^i (`W:Blood_Gambit`, r2838498) | MS ≡ 1 for melee strikes; pellets only for gunblade shots and 9-C Count attacks (1); copies only from BI-02 (E-7.46) | — |
+| D-707 | Melee multishot | melee hits are expanded by the attack's multishot, so a custom multishot stat adds copies of every melee hit (JS L12458-12525) | melee strikes have no multishot (`DS:wiki` §3; data field absent or 1 on every Normal Attack); the one multishot source that repeats a melee strike is Blood Gambit, at FollowThrough^i (`W:Blood_Gambit`, r2838498); Melee Duplicate is a separate mechanic (`04` E-4.15) | MS ≡ 1 for melee strikes; pellets only for gunblade shots and 9-C Count attacks (1); copies only from BI-02 (E-7.46) | — |
 | D-708 | Stanceless durations and heavy timing | own `default_MeleeStances` table (`JS L6302-6585`): light `total` per class within 0.05 s of the wiki's stanceless Neutral Duration for 10 of the 11 classes that have one (Dual Nikanas 2.0 vs 2.37 s), and values for the 16 classes the wiki lacks (Claws 1.85, Polearm 2.15, Tonfa 1.6, Nikana 1.77, Hammer 4.0 s …); heavy `total` per class covering both heavies (per heavy 1.2-1.9 s, median about 1.45 s) | no wiki duration for 16 stanceless loops and 38 of 44 heavy combos (`M:Stances` data; revision 2594921 of 2023 has the same gaps, `R:Stances`) | wiki durations; fallback E-7.3 with f_sl (geometric-mean gap to the inspiration 1.51× unscaled, 1.30× with f_sl) and τ_heavy 1.95 s (E-7.5); the inspiration table is an oracle cross-check, not data (CLAUDE.md) | — (Compat path of D-065, OQ-739) |
 
 **Compatibility paths for D-064 and D-065 (OQ-739, adopted 2026-11-24).** The overview register marks both rows
@@ -1888,13 +1915,13 @@ checks can also be read from the inspiration's "More details" log, `08`).
 | OQ-701 | Heavy swing time per class and weapon; does `Duration` exclude the wind-up; when is the first damage frame; can the next heavy be started at the damage frame (`heavy_cancel`, `W:Melee` line 954) and after what time t_dmg; stanceless loop durations (overview OQ-021), including the f_sl-scaled fallback and the gap to the inspiration's table (D-708) | T_sw from data or 1.95 s median; Duration excludes wind-up; damage at the end of the wind-up; `heavy_cancel` off; τ_class · f_sl fallback | frame-timed recordings (60 fps) of two heavies per class at known attack speed and wind-up, with and without pressing heavy at the damage frame; stanceless Neutral loops of Claws, Polearm, Tonfa, Nikana and Hammer at AS 1.0; the u/GoldPhos "true attack speed" dataset linked from `W:Attack_Speed` |
 | OQ-702 | Which heavy comes next: strict alternation (`W:Melee` line 574), the model's facing direction (`W:Stance` line 52), reset after idle or after light attacks; which heavy a Dual Swords heavy slide uses (`W:Stance` line 54) | strict alternation from heavy 1, never reset | alternate heavies with a pause of 5 s, with light attacks in between and with the camera turned left and right, on a Dual Nikana (12× vs 6× damage numbers); Dual Swords heavy slide damage |
 | OQ-703 | Strike spacing inside a combo; restart of the light loop at input 1 after a heavy | uniform per strike; restart | frame timing of Guiding Light at AS 1.0; combo continuation after a heavy |
-| OQ-704 | Combo gain rounding; Additional Combo Count Chance per hit or per point and above 100 %; the riven curse "Chance to Gain Combo Count" (probability per gain event, clamp at 0 for curses above 100 %); gain of thrown hits and waves; gain from combo-embedded Slam entries. **Closed** for the gunblades (2026-12-30, AC-149): the weapon pages decide (E-7.13, BP-14) | half-up per strike; +1 per gaining hit, per point only for Redeemer Prime shots and Shockwave Synergy; floor + Bernoulli; curse = probability max(0, 1 − x_cur) per gain event; 1 per thrown hit; waves as their entry; Slam entries 0 (OQ-710). True Punishment on a Redeemer Prime shot: 10 (the page reports 20 as a bug) | count the combo counter after single strikes of 50 %, 125 %, 250 % hits; True Punishment on a 300 % hit (expect 4 or 6) and on a Redeemer Prime shot (10 or 20); a −103.8 % curse riven (expect no gain); stanceless Hammer Neutral combo count per loop (3 vs 14). A check only: one Redeemer, Sarpa and Stropha shot (IGT-46) |
+| OQ-704 | Combo gain rounding; Additional Combo Count Chance per hit or per point and above 100 %; the riven curse "Chance to Gain Combo Count" (probability per gain event, clamp at 0 for curses above 100 %); gain of thrown hits and waves; gain from combo-embedded Slam entries. **Closed** for the gunblades (2026-12-30, AC-149): the weapon pages decide (E-7.13, BP-14) | half-up per strike; +1 per gaining hit, per point only for Redeemer Prime shots and Shockwave Synergy; floor + Bernoulli; curse = probability max(0, 1 − x_cur) per gain event; 1 per thrown hit; waves as their entry; Slam entries 0 (OQ-710). True Punishment on a Redeemer Prime shot: 20 (`known_bug`, r2699700; intended 10); together with other sources, or below max rank: E-7.13, UNVERIFIED | count the combo counter after single strikes of 50 %, 125 %, 250 % hits; True Punishment on a 300 % hit (expect 4 or 6) and on a Redeemer Prime shot (expect 20; 10 if the bug is fixed), the same with Quickening added; a −103.8 % curse riven (expect no gain); stanceless Hammer Neutral combo count per loop (3 vs 14). A check only: one Redeemer, Sarpa and Stropha shot (IGT-46) |
 | OQ-705 | Is the raw combo count capped? | no cap | build past 400 on Xoris, heavy with η 0.5, read the remaining count |
 | OQ-706 | Order of percent and flat combo-duration terms | percent on base, then flat | True Punishment + Body Count combo bar timing (14.5 s expected) |
 | OQ-707 | Wind-up formula `WU0/(1 + ΣWU)` (`W:Swift_Momentum` line 32, marked {{Cite}}); regeneration during wind-up | yes; yes | frame timing with Killing Blow and with Killing Blow + Swift Momentum; regeneration wait test with IC 140 |
 | OQ-708 | Tennokai wind-up: its own bonus s_tk (`W:Melee` line 722) and the exclusion of other wind-up bonuses (line 723) | WU_tk = WU0/(1 + s_tk), s_tk = 0 | frame timing of Tennokai heavies with and without Killing Blow on one weapon (equal times confirm the exclusion; the ratio to WU0 gives s_tk) |
 | OQ-709 | Deterministic Tennokai spacing ceil(1/p) instead of a geometric wait | ceil(1/p) | none needed for game truth; compare EV with a stochastic-window MC variant |
-| OQ-710 | **Closed** (2026-12-30, AC-99) for the target that a direct strike of the same input hits: it does not take the combo slam (`M:Stances` r2806748, ruling R-F; IGT-49 is a check). Still open: what do Slam-only inputs deal (stanceless Hammer Neutral)? Do Slam entries award combo and apply their forced procs (the module's `calcTotalComboGain` and `calcTotalSlashProcMulti` count them)? Is the Serene Storm 400 % heavy Slam entry a slam instance like Hysteria's? | Slam-only inputs: no damage; no gain, no procs; Serene Storm entry excluded | stanceless Hammer neutral damage numbers on a single target; combo count after one loop (3 vs 14); Bleed procs from Bullet Dance Neutral input 1 at 0 % weapon status chance (forced procs only) |
+| OQ-710 | **Closed** (2026-12-30, AC-99) for the target that a direct strike of the same input hits: it does not take the combo slam (`M:Stances` r2806748, ruling R-F; IGT-49 is a check). Still open: what do Slam-only inputs deal (stanceless Hammer Neutral)? Do Slam entries award combo and apply their forced procs (the module's `calcTotalComboGain` and `calcTotalSlashProcMulti` count them)? Is the Serene Storm 400 % heavy Slam entry a slam instance like Hysteria's? | Slam-only inputs: no damage, no gain, no procs, until SPEC-11c applies the PB23 readings of R3-QD-04 (Primal Fury Forward 4 = 4.0 ×, Block 3 = 3.0 ×; stanceless Hammer loop 14); Serene Storm entry excluded | stanceless Hammer neutral damage numbers on a single target; combo count after one loop (3 vs 14); Bleed procs from Bullet Dance Neutral input 1 at 0 % weapon status chance (forced procs only) |
 | OQ-711 | Glaive cycle (flight, detonation, catch); does the charge pause the combo timer and the release refresh it; one hit and one Volatile explosion per throw on a single target; throw gain before the detonation; slam and heavy slam loop period | data ChargeTime / FireRate; yes; yes; one each; gain first; T_slam 1.0 s | timed glaive throw-detonate loops with the combo bar visible; Volatile explosion count per throw on a lone target; slam loop timing at minimum height |
 | OQ-712 | Heavy crit doubling on heavy slams | doubled | heavy slam crit rate with True Steel at a CC between 0.5 and 1 |
 | OQ-713 | Exact internal base attack speed (k/60 or its f32 neighbour) | k/60 in f64 | none needed (< 1e-6) |
@@ -1930,7 +1957,7 @@ checks can also be read from the inspiration's "More details" log, `08`).
 | OQ-743 | Which combos does the Galatine Prime use without a stance ("an unranked Tempo Royale")? | all four combos of Tempo Royale, flagged | Galatine Prime without a stance: the first two inputs of each of the four combos |
 | OQ-744 | Flat extra combo points (E-7.13a): per strike or once per input? | per strike | Dual Ichor with Alchemist's Wrath on a Toxin target, one two-strike input: 12 or 7 points at 100 % per strike |
 | OQ-745 | Ability combo: points of one Blade Storm hit (20 on `W:Blade_Storm`, 3 on `W:Shadow_Clones`); does Ability Duration extend the 5 s? | 20 per cast, flagged; no | IGT-45: read the counter after one enemy hit; the ability combo timer at 200 % Ability Duration |
-| OQ-746 | Unique shockwaves: Azothane's Block shockwave 85 or 170; do faction bonuses reach it and Jat Kusar's explosion; are the 400 % `Ragdoll` entries of Jat Kusar's heavies in the stance data direct strikes, or the explosion itself (its page: "direct hits only knock enemies down, while the explosions ragdoll"; class heavy 1 is 4×, the entries sum to 8×)? | 85; yes; direct strikes, as E-7.40 rule 1 takes them, with the explosion added | IGT-52; Azothane and Jat Kusar with and without a Bane mod; the number of damage numbers of Jat Kusar's first heavy and their size without mods (218 × 4 = 872 once or twice, and 218) |
+| OQ-746 | Unique shockwaves: Azothane's Block shockwave 85 or 170; do faction bonuses reach it and Jat Kusar's explosion; the status chance of that explosion; are the 400 % `Ragdoll` entries of Jat Kusar's heavies in the stance data direct strikes, or the explosion itself (its page: "direct hits only knock enemies down, while the explosions ragdoll"; class heavy 1 is 4×, the entries sum to 8×)? | 85; yes; 0.19 locked, as the weapon's `Slam Attack` (alternative 0); direct strikes, as E-7.40 rule 1 takes them, with the explosion added | IGT-52; Azothane and Jat Kusar with and without a Bane mod; the number of damage numbers of Jat Kusar's first heavy and their size without mods (218 × 4 = 872 once or twice, and 218); Blast procs in 50 heavies without mods (9.5 expected, or none) |
 
 ---
 
@@ -2197,7 +2224,8 @@ A slam, a thrown glaive hit and a `flat_slam` instance: 1.00 at every Str.
 | Instance | g | n_x | expected gain at p_acc 0 / 0.20 / 1.00 |
 |---|---|---|---|
 | Redeemer shot (10 pellets) | 1 | 1 | 1 / 1.2 / 2 |
-| Redeemer Prime shot (10 pellets) | 5 | 5 | 5 / 6 / 10 |
+| Redeemer Prime shot (10 pellets), no True Punishment | 5 | 5 | 5 / 6 / – |
+| Redeemer Prime shot (10 pellets), True Punishment at max rank | 5 + 10 | 5 | – / – / **20** (`known_bug`; intended 10); with Quickening, p_acc 1.20: 21 (UNVERIFIED) |
 | Vastilok shot (9 pellets) | 9 × 1 | 9 | 9 / 10.8 / 18 |
 | Normal slam, Praedos with Shockwave Synergy | 1 + 4 | 5 | 5 / 6 / 10 |
 | Dual Ichor with Alchemist's Wrath, Toxin target, 300 % strike | 3 + 5 | 1 | 8 / 8.2 / 9 |
@@ -2224,6 +2252,9 @@ casts are 30, 45, 60, 75 and M_ab = 2, 3, 4, 4. Cycle times: Landslide Fists wit
 Shattered Lash and Whipclaw: 0.666667 s; Shadow Clones with ΣAS 0.85: min(1.5, 1.85) → 0.666667 s (31 casts in the
 window, ΣM_ab = 306 from IC 0). Alternative for Blade Storm, 3 points per hit (OQ-745): 21 casts at 1.0 s from IC 0
 reach a count of 60 before the last one (4×), ΣM_ab = 43.
+Shadow Clones with Relentless Combination at max rank (one Bleed per cast, π = 1; N_SLA = 6, δ_SLA = 1, ticks before a
+cast at the same time; T_cyc = 1.0 s, IC 0): the counts before casts 1 to 10 are 0, 22, 45, 69, 94, 120, 147, 174, 201,
+220 and M_ab = 1, 2, 3, 4, 5, 7, 8, 9, 11, **12**; 12× comes with the 10th cast instead of the 12th, ΣM_ab = **194**.
 
 **TV-07-36 Borrowed stances (E-7.0b).** No stance mod equipped, AS 1.0, single target:
 

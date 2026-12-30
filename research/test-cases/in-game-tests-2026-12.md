@@ -1,4 +1,4 @@
-Status: draft (tests proposed 2026-12-28, revised the same day after the owner's two rules on sources, R-F and R-G; no results of our own yet)
+Status: draft (tests proposed 2026-12-28, revised the same day after the owner's two rules on sources, R-F and R-G; session 21 added 2026-12-30; no results of our own yet)
 
 # In-game tests proposed by the 2026-12 audits and research round two
 
@@ -21,10 +21,11 @@ other readings need a fresh look before they are trusted.
 
 | | Tests | Needed | Partly open | Settled by the wiki | Answered by a reading | Answered by a verdict |
 |---|---|---|---|---|---|---|
-| First round, IGT-01 to IGT-83 | 83 | 33 | 10 | 35 | 2 | 3 |
+| First round, IGT-01 to IGT-83 | 83 | 33 | 11 | 34 | 2 | 3 |
 | Round two (T-A to T-10, R2-T1 to R2-T12, CS-T01 to CS-T15) | 39 | 6 | 3 | 12 | 14 | 4 |
 | Spreadsheets (SH-T1 to SH-T3) | 3 | 2 | 1 | 0 | 0 | 0 |
-| Total | 125 | 41 | 14 | 47 | 16 | 7 |
+| Session 21, IGT-200 to IGT-219 | 20 | 20 | 0 | 0 | 0 | 0 |
+| Total | 145 | 61 | 15 | 46 | 16 | 7 |
 
 **Why the needed ones matter.** They cover the points where our numbers rest on an assumption. Rules that had only the inspiration as a
 source will be added here by the spec tickets (sessions 16 to 18). Where an "Expected" line below names the inspiration, it is one possible
@@ -40,7 +41,8 @@ numbers, before display rounding. "2 statuses" means two different statuses appl
 Condition Overload sum. "Spec" is what the damage spec does today, "page" is a wiki page.
 
 The first 83 tests are in 15 sessions, merged from the 96 proposals in section 6 of the eight audit files; the 39 tests of round two
-and three tests from the spreadsheets (SH-T1 to SH-T3) follow after session 15 under their own ids. Sessions, and tests inside a session, are
+and three tests from the spreadsheets (SH-T1 to SH-T3) follow after the sessions under their own ids. Session 21 holds 20 tests for the
+open questions of documents 00 to 03 (research round three and round 2 of the tickets). Sessions, and tests inside a session, are
 ordered roughly by how much the answer changes damage numbers and how many weapons it affects; each session groups tests that
 share weapons or targets. `AC-nn` is a cluster of the
 [register](../../docs/mechanics/audit-2026-12-register.md). "Source" names the audit and the number of the proposal in its section 6
@@ -140,27 +142,28 @@ Needs: A melee weapon with all three physical types (Lesion, also used for the a
 
 ### IGT-08 How do riven physical traits, positive and negative, take part in the Tau combination?
 
-- Status: **partly settled by the wiki (R-F)**: (b) by `W:Damage/Bind_Damage` §Tips: combines only above −100 %. Still needed for: (a) and (c).
-- Settles: AC-02
+- Status: **partly settled by the wiki (R-F)**: (b) by `W:Damage/Bind_Damage` §Tips: combines only above −100 %. Still needed for: (a) and (c). A first type that is absent from the weapon is not part of (c): the next type takes over (`W:Deconstructor`).
+- Settles: AC-02; OQ-126
 - Impact: damage type of every riven build with a Tau mod
-- Setup: (a) Riven with two physical traits plus a Sensate mod. (b) Riven with a −146 % to −178 % physical curse plus a Sensate mod, then with an offsetting physical mod that lifts the total above −100 %. (c) Two physical types with the first one below −100 %. Read the arsenal.
+- Setup: (a) Riven with two physical traits plus a Sensate mod. (b) Riven with a −146 % to −178 % physical curse plus a Sensate mod, then with an offsetting physical mod that lifts the total above −100 %. (c) Two physical mods; the first named type is present on the weapon, but its total bonus is at or below −100 %. Read the arsenal.
 - Expected:
   - (a) the last displayed trait wins, as for riven elements, or the first
   - (b) plain Tau with the curse alone; the combined type with the offsetting mod
-  - (c) the second type combines, or none does
+  - (c) the second type combines (spec), or none does and Tau stays plain
 - Source: GC 3; DP Q-3
 - Result:
 
 ### IGT-09 What is left of Phoenix Talons when its type is merged into Bind?
 
 - Status: **needed**: the wiki is silent on this point.
-- Settles: AC-21
+- Settles: AC-21; OQ-127
 - Impact: up to 30 % of base on physical melee builds with Phoenix Talons and Tau
 - Setup: Fragor Prime (IMP 189, PUN 40.5, SLA 40.5), Heavy Trauma + Sensate Strike, Phoenix Talons on and off, neutral target.
 - Expected:
-  - the +30 % is lost completely
-  - only the Impact-weighted share is lost
-  - it is spread over Puncture and Slash
+  - the Impact share stays as a separate Impact number beside Bind (spec): total 885.9
+  - only the Impact-weighted share is lost: 818.4
+  - the +30 % is lost completely: 801.6
+  - no Impact number, but the total stays near 886: the share is spread over Puncture and Slash
 - Source: GC 4
 - Result:
 
@@ -479,15 +482,15 @@ Needs: A weapon with one Electricity source, a Slash weapon, a Toxin source, a m
 
 ### IGT-34 How many ticks do Electricity and Gas deal at a fractional duration?
 
-- Status: **needed**: Electricity only: for Gas `W:Lasting_Sting` settles rounding down.
-- Settles: AUD-DE-04 (register section 4.1); OQ-307
+- Status: **needed**, for Electricity **and Gas**: `W:Damage_over_Time` (sentence of 2026-12-28, and its older example of 7 ticks at 2 per second in 3.4 s) speaks for the extra tick, `W:Lasting_Sting` (2021) against it for Gas; no page has a fractional example for either status (ruling R-H (a)).
+- Settles: AUD-DE-04 (register section 4.1), R3-QA-04; OQ-307, OQ-005
 - Impact: up to one extra tick per Electricity or Gas proc (9 instead of 8 at +45 %), also the Magnetic break proc
-- Setup: Weapon with one Electricity source, no crit, Fanged Fusillade (+45 % status duration), one proc. Count the ticks. Repeat with Slash.
+- Setup: Weapon with one Electricity source, no crit, Fanged Fusillade (+45 % status duration), one proc. Count the ticks. Repeat with a Gas proc, and with Slash as the control.
 - Expected:
-  - Electricity 9 (ceil; inspiration)
-  - Electricity 8 (floor; spec)
-  - Slash 8 in both cases
-- Source: DE 4
+  - Electricity 9, Gas 9 (rounded up; spec, default)
+  - Electricity 8, Gas 8 (rounded down; the other reading)
+  - Slash 8 in both cases (control)
+- Source: DE 4; R3-QA-04
 - Result:
 
 ### IGT-35 Do the Slash procs of one shot share one tick and one "+1"?
@@ -1037,16 +1040,17 @@ Needs: Ignis, Ignis Wraith, Embolist.
 - Source: DP Q-7
 - Result:
 
-### IGT-77 At what share does a beam start its ramp?
+### IGT-77 Is the value that a weapon page prints for its beam ramp the level of the first tick?
 
-- Status: **settled by the wiki (R-F)**: `W:Ignis_Wraith`, `W:Embolist` and the pages of 19 more beams: 0.35 and 0.45. Not needed; a check only.
-- Settles: AC-78; OQ-013
-- Impact: below 0.5 % of window DPS, up to 12.5 % in the first 0.6 s; 13 weapons
-- Setup: Ignis Wraith and Embolist on a fresh unarmored target; first damage number against the plateau.
+- Status: **partly settled by the wiki (R-F)**: the values stand on `W:Ignis_Wraith`, `W:Embolist` and the pages of 19 more beams, and on `W:Convectrix` and `W:Phage`. Still needed for: whether the printed value is the first tick itself (ruling R-H (b), inferred) or the start of a ramp whose first tick lies one interval higher.
+- Settles: AC-78, R3-QA-08; OQ-013, OQ-629
+- Impact: below 0.5 % of window DPS, up to 12.5 % in the first 0.6 s; 22 beams
+- Setup: Ignis Wraith, Embolist, Convectrix (primary fire) and Phage on a fresh unarmored target; first damage number divided by the number on the plateau.
 - Expected:
-  - 0.20 (patch note)
-  - Ignis Wraith 0.35, Embolist 0.45 (pages)
-- Source: RG 4
+  - the printed value is the first tick (spec): Ignis Wraith 0.35, Embolist 0.45, Convectrix 0.60, Phage 0.70
+  - the printed value plus one ramp interval: Ignis Wraith 0.485, Embolist 0.565, Convectrix 0.656, Phage 0.742
+  - the general start, 0.20 (patch note U22.14)
+- Source: RG 4; R3-QA-08
 - Result:
 
 ## Session 15: Conditional mods and perks
@@ -1105,12 +1109,13 @@ Needs: Flux Rifle, Sporothrix, Cestra, Dual Toxocyst, a rifle with Primary Acuit
 ### IGT-82 Does Neurotoxin's Toxin combine with modded elements?
 
 - Status: **needed**: the wiki is silent on this point.
-- Settles: AC-34
+- Settles: AC-34; OQ-104, OQ-024
 - Impact: damage and status types of one weapon for 3 s after a headshot
-- Setup: Dual Toxocyst with a Cold mod: headshot, then a body shot within 3 s.
+- Setup: Dual Toxocyst with one Cold mod (+90 %): headshot, then a body shot within 3 s, once with Neurotoxin and once without it. The passive Frenzy is active in both and adds +1.00 Toxin that combines, so a growing Viral share alone proves nothing. Shares are fractions of the base damage.
 - Expected:
-  - combines: the Viral share grows
-  - separate: a Toxin number or Toxin procs appear
+  - without the perk: Viral 61/32
+  - with it, combines (spec): Viral 83/32
+  - with it, separate: Viral 61/32 and a Toxin number of 22/32
 - Source: WB 8
 - Result:
 
@@ -1124,6 +1129,262 @@ Needs: Flux Rifle, Sporothrix, Cestra, Dual Toxocyst, a rifle with Primary Acuit
   - 52.5 % (25 % × 2.10; spec)
   - 55 % (25 % × 2.20; edited page)
 - Source: WB 7
+- Result:
+
+## Session 21: open questions of documents 00 to 03
+
+Needs: Helios with Detect Vulnerability, Banshee, Mirage, Dante, Baruuk, Volt, a Smeeta Kavat; Furis, Lato,
+Cestra, Sicarus, Torid and Miter with their Incarnon Genesis; Braton Prime, Tonkor, Zymos, Coda Bassocyst, Ruvox, Fragor Prime, Tatsu, Desert Wind,
+Venato, Furax, Coda Motovore, Galariak Prime.
+
+`research/findings/round3-open-questions-00-03.md` §6 proposed most of these tests; the others come from the list on issue #108 (HUMAN-1). "Spec" is
+the default of the documents since 2026-12-30. Tests of the same questions that SPEC-98a words (session 16) are not here: the position of Frenzy, the
+faction bonus on overguard, the odds of Primary Debilitate, the seed of its proc, the Heat pulse grid, Burning Hate with Pageflight.
+
+### IGT-200 What does a marked weak spot give to status damage and explosions?
+
+- Status: **needed**: two pages say no for both abilities, the Sonar page says yes for its own; no page has a test since Update 44.
+- Settles: R3-QA-01, R3-QA-02; OQ-312, OQ-224, OQ-202
+- Impact: factor 2.75 on every DoT from a Detect Vulnerability spot; factor 5 on the Electricity and Gas ticks from a Sonar spot
+- Setup: (a) Helios with Detect Vulnerability at rank 5; weapon with base 100 that applies Slash; hit the marked part (1× multiplier) and read the ticks. (b) Sonar at rank 3, 100 % Strength, one node on the body part; base 100; one Electricity proc; read the ticks on that same enemy, then a Slash proc of the same kind. (c) Launcher with explosion damage 100 on a target whose torso carries the Detect Vulnerability mark.
+- Expected:
+  - (a) not in the DoT (spec): hit 275, ticks 35; in the DoT: hit 275, ticks 97
+  - (b) Electricity: spot counted twice (spec) 1,253; once 251; not at all 51. Slash: 175 (spec) or 35
+  - (c) the explosion takes the mark (spec): 275; it does not: 100
+- Source: round three, T01 and T02
+- Result:
+
+### IGT-201 Do elements scale with the Incarnon flat, and how does it split over the damage types?
+
+- Status: **needed**: no page gives a number for either point.
+- Settles: OQ-101, OQ-102, OQ-030
+- Impact: up to factor 1.57 on a small pistol; damage types and proc weights of every weapon with a flat perk
+- Setup: Furis Normal Attack (Impact 3, Puncture 14, Slash 3) with the +28 perk. (a) Primed Heated Charge as the only mod, neutral target. (b) No mods, on unarmored Corpus flesh (Puncture ×1.5).
+- Expected:
+  - (a) elements on the base with the flat (spec): 127.5; on the original base: 81.1
+  - (b) flat in proportion to the types (spec): 64.5; split evenly: 60; all of it Puncture: 69
+- Source: round three, T03 (high priority)
+- Result:
+
+### IGT-202 Does a crit on a marked head keep the head-crit factor?
+
+- Status: **needed**: `W:Sonar` ("will not become headcrits") and `W:Enemy_Body_Parts` (nodes "retain their original body/head designation") allow both readings.
+- Settles: OQ-227
+- Impact: factor 2 on critical hits on a head that Sonar marks
+- Setup: Grineer head (3×) marked by Sonar ×5, weapon with base 100 and crit multiplier 2.0×; one yellow crit.
+- Expected:
+  - head-crit factor kept (spec): 6,000
+  - lost: 3,000
+- Source: round three, T08
+- Result:
+
+### IGT-203 Do base damage mods multiply the flat part of Phoenix Talons?
+
+- Status: **needed**: `W:Focus/Madurai` says only "added as a flat bonus after physical mods".
+- Settles: OQ-020, OQ-108
+- Impact: 15 % on a purely physical melee build with one base damage mod
+- Setup: Ruvox (170 Impact), Madurai with Phoenix Talons, neutral target, first hit of the same input each time: without mods, then with Pressure Point (+120 %), each with and without Phoenix Talons. Compare the ratio with and without the talons.
+- Expected:
+  - scaled (spec): ratio 1.3125 with and without Pressure Point (490.9 against 374.0 before the stance multiplier)
+  - flat: ratio 1.3125 without the mod, 1.142 with it (427.1 against 374.0)
+- Source: round three, T06
+- Result:
+
+### IGT-204 Does weapon range falloff lower the DoT of the hit?
+
+- Status: **needed**: stated for the explosion of Larva Burst only.
+- Settles: OQ-330
+- Impact: up to factor 2 on DoTs at range
+- Setup: Any hitscan gun with a damage falloff to 50 % and a Slash proc; hit of 100 at point-blank and one beyond the end of the falloff (hit of 50); read the Slash ticks.
+- Expected:
+  - falloff is in the DoT (spec): ticks 35 and 18
+  - it is not: ticks 35 and 35
+- Source: round three, T05
+- Result:
+
+### IGT-205 Which crowd-control states count for Condition Overload, and how long do they last?
+
+- Status: **needed**: `W:Status_Effect` and the CO page contradict each other on Stun, `W:Lifted` and `W:Melee` on Lifted; no page gives the other times.
+- Settles: OQ-216, OQ-219, OQ-309, OQ-310, OQ-326
+- Impact: one more or one less distinct status (factor 1.8 on the first) for daggers, slams and heavy slams
+- Setup: Condition Overload as the only mod, target without any other status; hit every half second after the state begins. (a) Stun by Tatsu's souls (they force nothing else; discard runs in which they also rolled a status). (b) Knockdown by a slam of Fragor Prime; Lifted by a heavy slam at combo 1× and at 4×. (c) Ragdoll by a slam of Desert Wind: film how long the enemy lies and when Impact icons appear again; the same with a shotgun with Magnetic Welt.
+- Expected:
+  - (a) Stun does not count (spec): ×1.0; it counts: ×1.8
+  - (b) Knockdown: ×1.8 falls to ×1.0 after 3 s (spec, a guess) or at another time; Lifted: after 1 and 4 s (spec) or after 2 and 5 s
+  - (c) no Impact status for 3 s (spec, a guess) or for another time; Magnetic procs during it (spec) or none
+- Source: round three, T07 and T11
+- Result:
+
+### IGT-206 Do Tau stacks and Pageflight multiply or add?
+
+- Status: **needed**: `W:Status_Effect` names both as one "Status Vulnerability" without an example.
+- Settles: OQ-207
+- Impact: 20 % on the number of procs with both
+- Setup: Weapon with exactly 100 % status chance and one element, target held at 10 Tau stacks from another weapon and made vulnerable by Pageflight at 50 %; count the procs over 50 hits.
+- Expected:
+  - multiplied (spec): 3.0 per hit, 150 in 50 hits
+  - added: 2.5 per hit, 125 in 50 hits
+- Source: round three, T09
+- Result:
+
+### IGT-207 Where does the ×2 of Electric Shield enter an orange crit?
+
+- Status: **needed**: the page says "multiplicative to all other sources" and "doubling the damage of critical hits", which differ from tier 2 up.
+- Settles: OQ-016
+- Impact: 17 % on tier 2 crits, more above
+- Setup: Weapon with crit multiplier 2.0× and 100 to 200 % critical chance, fired through one Electric Shield; compare orange crits with white hits through the same shield (its +50 % Electricity is in both; the white hit needs a build with less critical chance).
+- Expected:
+  - factor on the multiplier (spec): orange = 7× the white number
+  - factor on the whole crit: 6×
+- Source: round three, T10
+- Result:
+
+### IGT-208 What do special enemies do with full Cold and Puncture stacks?
+
+- Status: **needed**: the Cold table stops at 9 stacks; the wiki editor tested an enemy with overguard and a VIP, not a VIP with overguard.
+- Settles: R3-QA-06; OQ-305, OQ-314, OQ-321
+- Impact: 17 % of a crit on Demolishers; up to 10 points of critical chance on a VIP with overguard
+- Setup: (a) Demolisher with 10 Cold stacks, weapon with crit multiplier 2.0×; one yellow crit against a white hit. (b) A VIP, for example Lieutenant Lech Kril, while he has overguard (from an Ancient Protector, if he can receive it); count the Puncture stacks after many procs without a cap mod. Control: an ordinary enemy with overguard.
+- Expected:
+  - (a) +0.50 (spec): 2.50× the white number; +0.55: 2.55×; +1.0: 3.00×
+  - (b) VIP with overguard 5 (spec) or 3; control 5
+- Source: round three, T16 and the note of its verifier
+- Result:
+
+### IGT-209 Does the Heat armor strip go on from its current step when Heat starts again?
+
+- Status: **needed**: the pages describe strip and recovery, not a new proc during the recovery.
+- Settles: OQ-303
+- Impact: armor in the 6 s after a Heat proc ends
+- Setup: Level-locked armored target; ignite it, wait until the burn ends, ignite it again 3.2 s later without status duration mods; film the armor.
+- Expected:
+  - goes on (spec): 71 % of the full armor at re-ignition, 50 % after 1 s
+  - starts over: the armor jumps to 100 % first and reaches 50 % after 2 s
+- Source: round three, T13
+- Result:
+
+### IGT-210 Do proc weights use the rounded damage shares?
+
+- Status: **needed**: no page says which values the weights use.
+- Settles: R3-QA-13; OQ-004
+- Impact: at most 2.3 percentage points of proc share
+- Setup: Braton Prime Normal Attack (Impact is 5 % of its base; no forced procs) with a riven that lowers Impact, ranked so that the arsenal shows about −80 %, and no other mod; 500 procs on one target without immunities.
+- Expected:
+  - weights from the unrounded shares: about 5 Impact procs
+  - from the rounded shares (spec): none
+- Source: round three, T14; it replaces the test with Nagantaka Prime, whose shots force Impact
+- Result:
+
+### IGT-211 Do the pellets of one shot profit from each other's Corrosive procs?
+
+- Status: **needed**: stated for Viral only (`W:Damage/Viral_Damage`: no).
+- Settles: OQ-028
+- Impact: the first shot of a shotgun on armored targets
+- Setup: Armored target (1,355 armor), shotgun with certain Corrosive procs, all pellets on the target; read the numbers of the first shot one by one. The same with Heat, Cold and Puncture if time allows.
+- Expected:
+  - no benefit (spec): every pellet shows the same number
+  - benefit: the second pellet shows 1.25 times the first, later ones more
+- Source: round three, T17
+- Result:
+
+### IGT-212 Does holding fire on a Tonkor add a delay before the reload?
+
+- Status: **needed**: `W:Reload` and `W:Tonkor` differ.
+- Settles: OQ-015
+- Impact: 16 % of the fire rate for a player who only holds the trigger; none for one who presses reload
+- Setup: Tonkor without mods; hold fire for 10 shots without touching the reload key; film it.
+- Expected:
+  - no delay (spec): 1.70 s per shot
+  - delay of one shot interval: 2.02 s per shot
+- Source: round three, T18 (low priority)
+- Result:
+
+### IGT-213 What do Reactive Storm and Sentient Incision do against the new factions and against enemies without a health type?
+
+- Status: **needed**: the Reactive Storm page has no entry for Update 45, the Sentient Incision page none for enemies without a health type, and neither speaks of these points.
+- Settles: OQ-110, OQ-122, OQ-125
+- Impact: damage type of two weapons; factor 1.85 in (b), 2.2 in (c), 3.75 on Heat ticks in (d)
+- Setup: (a) Desert Wind with Reactive Storm and no other mod against a Drowner and against a Sump Bushi; read the damage type and the procs. (b) Venato with Sentient Incision (rank 5) against a Sump Bushi, first without other mods, then with Heavy Trauma (+150 % Impact). (c) Venato with Sentient Incision against a Specter. (d) Desert Wind with Reactive Storm against an Infested, Heat ticks without and with Primed Heavy Trauma (+275 % Impact).
+- Expected:
+  - (a) Drowner: Electricity (spec) or Cold; Sump Bushi: Impact (spec) or Tau
+  - (b) with Heavy Trauma, Impact ×1.5: Incision's Impact not scaled by the mod (spec) 701; scaled 1,299 (first hit, before the stance multiplier)
+  - (c) nothing added (spec): 220; a fallback element: 481
+  - (d) the tick stays the same (spec); it grows by the factor 3.75
+- Source: HUMAN-1 list of 2026-12-30, no. 4 and 5; question tables of `01`
+- Result:
+
+### IGT-214 How do flat damage and multishot perks of Incarnon weapons work with multishot, and does Eclipse reach the flat?
+
+- Status: **needed**: the perk texts do not say it. Run R2-T4 first: (a) builds on its result.
+- Settles: OQ-128, OQ-230
+- Impact: (a) 24 % per extra pellet, (b) 13 %, (c) up to 55 % on the last shot of one weapon
+- Setup: (a) Plain Lato in Incarnon form, Haven Foray without overshields, body hits, then the same with a multishot mod: read the number of every pellet. (b) Miter, uncharged shot (100) with Plentiful Mayhem (+20) under Eclipse at 100 % Strength (+200 %). (c) Torid with Split Chamber (+90 %) and Final Fusillade: projectiles of the last shot in the magazine, average of 20 magazines; then Plentiful Mayhem in Incarnon form: tick with against without Split Chamber.
+- Expected:
+  - (a) each extra pellet carries its share (spec): 84; the full flat: 104; none: 64
+  - (b) Eclipse multiplies the flat (spec): 360; it does not: 320
+  - (c) last shot 7.6 (+3 is a base bonus, spec) or 4.9; tick ×2.44 (the bonuses grow by 60 %, spec) or ×3.04
+- Source: HUMAN-1 list of 2026-12-30, no. 6 and 7; question table of `02`
+- Result:
+
+### IGT-215 What do two Incarnon perks of pistols do with other sources of critical chance?
+
+- Status: **needed**: the Cestra page has no list of sources; the Sicarus page names only Crystallize as an exception. The manager confirmed the default of (b) on 2026-12-30 (R-F (b)) and asks for the test.
+- Settles: OQ-220, OQ-243
+- Impact: (a) status chance 0.33 to 0.58 on Cestra; (b) factor 3 on bodyshots of Sicarus under one buff
+- Setup: (a) Cestra in Incarnon form with Wiseman's Regard and no mods, 200 body hits each: without a buff, with Cascadia Accuracy (+300 % weak-point critical chance) active, and with 5 Puncture stacks held on the target; count the procs. (b) Sicarus in Incarnon form with King's Gambit while Smeeta's Charm gives its critical chance buff (minimum 200 %); hit the body.
+- Expected:
+  - (a) neither counts (spec): 66 procs in each run; Cascadia counts: 116; Puncture counts: 81
+  - (b) white hits, critical chance 0 (spec); orange hits, 2.0
+- Source: HUMAN-1 list of 2026-12-30, no. 8 and 14
+- Result:
+
+### IGT-216 How often do critical bonuses apply to the homing spores of Zymos?
+
+- Status: **needed**: the page has both wordings.
+- Settles: NF-5; OQ-239
+- Impact: factor 1.4 to 1.6 on the crit multiplier of one weapon's spores
+- Setup: Zymos, homing spores only, 200 of them each: Pistol Gambit (+120 %) with Arcane Avenger (+45 %) active; then Target Cracker (+60 %), one yellow crit against a white hit.
+- Expected:
+  - critical chance 1.01 (the flat bonus twice, spec): every spore crits; 1.55 (the first flat bonus also multiplied) or 1.68 (formula of the page): 55 % or 68 % of them are orange
+  - crit multiplier 3.68 (mod once, spec); 5.05 (twice, added); 5.88 (squared)
+- Source: HUMAN-1 list of 2026-12-30, no. 10
+- Result:
+
+### IGT-217 When do Flashing Bleed and Melee Scourge trigger?
+
+- Status: **needed**: the rule of (a) is stated for Magistar only; the arcane's page is silent on (b) and names no chance for (c).
+- Settles: OQ-241
+- Impact: (a) up to factor 1.6 on the Bleeds of two weapons; (b), (c) number of statuses from one arcane
+- Setup: (a) Furax with Flashing Bleed (40 %): hits without a Slash proc, 100 with one Impact proc and 100 with two. (b) Melee Scourge at rank 5 on a weapon without status chance, combo below 6×: count the different new statuses per trigger on fresh targets, 50 triggers. (c) The same weapon, 300 hits with Xata's Whisper and 300 without: share of hits that trigger.
+- Expected:
+  - (a) Slash on 40 % of both groups (one roll per hit, spec); 64 % of the hits with two Impact procs (one roll per proc)
+  - (b) 5.6 on average (types can repeat, spec); always 7
+  - (c) 0.15 in both runs (not modelled, spec); 0.28 with Xata's Whisper
+- Source: HUMAN-1 list of 2026-12-30, no. 11 and 12
+- Result:
+
+### IGT-218 How do the status bonus of Coda Motovore and the critical bonus of Galariak Prime count?
+
+- Status: **needed**: the Motovore page does not name the bucket; the Galariak Prime page lists 14 valid statuses and does not mention Blast.
+- Settles: OQ-242, OQ-245
+- Impact: 23 % on the status chance of one weapon; 10 points of critical chance on another
+- Setup: (a) Coda Motovore with a Slash mod and one +60 % status chance mod; read the arsenal. (b) Galariak Prime without crit mods on a target that has only a Blast status, 200 hits.
+- Expected:
+  - (a) added to status mods (spec): 0.78; a factor of its own: 0.96
+  - (b) Blast does not count (spec): 19 %, 38 crits; it counts: 29 %, 58 crits
+- Source: HUMAN-1 list of 2026-12-30, no. 13 and 16
+- Result:
+
+### IGT-219 Can several mites of one Coda Bassocyst shot sit on the same enemy?
+
+- Status: **needed**: the page says "latches up to 6 enemies".
+- Settles: OQ-244
+- Impact: factor 6 on the alternate fire against a lone target
+- Setup: Coda Bassocyst alternate fire (303 per mite) on a lone enemy, no mods; count the damage numbers per second for 10 s.
+- Expected:
+  - one per second (spec)
+  - six per second
+- Source: HUMAN-1 list of 2026-12-30, no. 15
 - Result:
 
 ## Round two, part 1: Condition Overload on single guns (T-A to T-10)

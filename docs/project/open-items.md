@@ -180,9 +180,9 @@ A later task (T07, T08b, T14) that needs more rule rows would have to edit the T
 
 ## 5. Spec
 
-Since 2026-12-28 tickets carry both points. The spec work has 37 open tickets of the 142 open in all; eight of them are in progress in round 3 (`continuation.md` §5
-has the list and says what can start). The recheck of the first point is part of SPEC-98a to SPEC-99c, which come after the topic tickets, SPEC-13, SPEC-11a to SPEC-11c and SPEC-12.
-SPEC-11a to SPEC-11c check the open questions of the second point against the wiki; what they leave open goes to HUMAN-1. The gap analysis, which found that nobody had
+Since 2026-12-28 tickets carry both points. The spec work has 29 open tickets of the 133 open in all (`continuation.md` §5
+says which can start). The recheck of the first point is part of SPEC-98a to SPEC-99c, which come after the topic tickets, SPEC-13, SPEC-11b, SPEC-11c and SPEC-12.
+SPEC-11a has checked the open questions of `00` to `03` against the wiki (done on 2026-12-30), SPEC-11b and SPEC-11c do the same for the other documents; what they leave open goes to HUMAN-1. The gap analysis, which found that nobody had
 that second task, is [`gap-analysis-2026-12.md`](gap-analysis-2026-12.md).
 
 - The converge loop ran two fix rounds; its final recheck was stopped, so the last round's fixes are unverified. Run

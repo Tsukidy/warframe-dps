@@ -9,6 +9,7 @@ Finished, reviewed documentation. Unfinished findings live in `research/`.
 - `data/` — game-data sources and build pipeline.
 - `project/` — living documents, not part of the reviewed set.
   - `decisions.md` — what the owner decided about the product, the sources of truth (with the source order in full) and the scope.
+  - `game-update.md` — what to do for a new game version, a changed wiki page and a new in-game test result.
   - `continuation.md`, `manager-log.md`, `ticket-plan.md`, `open-items.md` — how the project is run, the log, the tickets, the open items of November.
 
 **To look up one weapon**, use the four files of research round two in `../research/findings/`. They are cross-checked findings, not specification:
@@ -18,11 +19,12 @@ Finished, reviewed documentation. Unfinished findings live in `research/`.
 - `round2-2026-12-incarnon-catalogue.md` — every Incarnon weapon, form and perk.
 - `round2-2026-12-case-studies.md` — Stahlta and Acceltra worked end to end.
 
-**Research round three** (2026-12-29) has thirteen cross-checked files. Their results are not in the spec yet; `project/ticket-plan.md` section 11 says which ticket carries each.
+**Research round three** (2026-12-29) has fourteen cross-checked files. Of their results only those on `00` to `03` are in the spec yet; `project/ticket-plan.md` section 11 says which ticket carries each.
 
 - By weapon: `round3-kitgun-zaw.md`, `round3-companion-weapons.md` (robotic companions), `round3-beast-companions.md` (claws), `round3-amps.md`, `round3-archmelee-necramech.md`.
 - By bonus: `round3-augments.md` (every augment and weapon-specific mod), `round3-flat-and-excluded-bonuses.md` (flat damage, decrees, copies of the weapon, damage to several enemies).
 - `round3-energy-cost-and-breakable-parts.md` — what exalted and ability weapons cost, and enemy parts that break or change.
+- `round3-warframe-stats.md` — warframe stats worked out from the build.
 - `round3-enemies.md` — enemies without a module record, and the units of Fornax and Perita.
 - `round3-sheet-notes-crosscheck.md` — the testers' cell notes, each with its place.
 - `round3-open-questions-00-03.md`, `-04-06.md`, `-07-10.md` — the open questions of the spec, checked against the wiki.

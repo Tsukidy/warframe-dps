@@ -224,13 +224,18 @@ of such a chamber record:
 |---|---|
 | `attacks[]` | per attack: `AttackName`, `AttackParentIndex`, `ShotType`, `Range`, `Falloff`, `ForcedProcs`, `Multishot` |
 | `damage[attack][grip]` | per-type map of this attack for each grip; the direct hit and the explosion are separate maps |
+| `FireRate[grip]` | one fire rate per grip, as in the parts data (Tombfinger secondary 2.17 to 4.5, Sporelacer primary 3 to 5.67); every attack of the chamber takes the value of the chosen grip (FR0 of E-6.30) |
 | `variant` | Tombfinger (Primary) only: `quick` or `charged`. Each variant is a firing attack with the same direct hit and its own explosion; `charged` has CT0 = `ChargeTime[grip]`, `quick` has no `ChargeTime` (CT0 = 0 by the rule for absent fields) |
 
 Attack lists: Sporelacer (Primary) "Normal Attack" and "Explosion"; Sporelacer (Secondary) the same plus "Bomblet
 Impact" and "Bomblet Explosion"; Tombfinger (Secondary) "Normal Attack" and "Explosion"; Tombfinger (Primary) "Normal
-Attack", "Quick Shot Explosion" and "Charged Shot Explosion". The parts data hold one crit chance, crit multiplier,
-status chance and fire rate per chamber, and every attack of the chamber takes them. The values and the split rule are
-E-6.30's (11.1).
+Attack", "Quick Shot Explosion" and "Charged Shot Explosion". The parts data hold one crit chance, crit multiplier and
+status chance per chamber and one fire rate per grip (`FireRate[grip]`, `Module:Modular/data` rev 2826491); every
+attack of the chamber takes them. The values and the split rule are E-6.30's (11.1).
+
+One parent link is not taken from the module: at rev 2838304 Sporelacer (Secondary) "Bomblet Impact" has the
+"Explosion" as its parent. Its CO contribution is relative to the direct hit (57 / 9 = 6.3333, `04` §2.14 row 137), so
+the record sets its parent to "Normal Attack" (4.3, AC-23).
 
 **Gilded kitguns only** (AC-198). The kitgun model assumes a gilded weapon. An ungilded kitgun scales base damage mods
 and CO from the gilded base value (PB22 Primaries r110, Secondaries r13, readings of February 2022); this case has no
@@ -279,9 +284,9 @@ three). The class of a firing attack is resolved in this order; the first step t
    given in string order to the remaining firing attacks in `AttackIndex` order; a surplus attack takes the last
    component.
 
-At the pinned revisions 30 more attacks than in 2026-11 carry their own `Trigger`, so steps 5 and 6 decide no attack
-and step 7 decides two, Stug "Blob Embed" and "Incarnon Form Blob Embed" (neither has a `ChargeTime`, so the class
-does not change their timing). The steps stay for new weapons.
+At the pinned revisions 32 attacks that had no `Trigger` of their own in 2026-11 (revisions 2824271, 2820918, 2822807
+and 2820921) carry one, so steps 5 and 6 decide no attack and step 7 decides two, Stug "Blob Embed" and "Incarnon Form
+Blob Embed" (neither has a `ChargeTime`, so the class does not change their timing). The steps stay for new weapons.
 
 An Incarnon form attack (6.6) without its own `Trigger` that inherits `Auto-Spool` is AUTO (Decision: no source gives
 a spooling form of these weapons; Soma and Soma Prime "Incarnon Form"; OQ-624). The one form with a changing rate,
@@ -325,7 +330,7 @@ Fields the engine needs that no module carries (`DS:wiki` §10, `F:weapon` §4.3
 | fixed burst delay | `burst_fixed`: Burst Laser; Prisma Burst Laser and Burst Laser Prime by analogy (UNVERIFIED) | `W:Burst_Laser` (5.4) |
 | ammo cost | Enkaus "Alt-Fire" 15 (data 1); the resolutions of `AmmoCost = 0` | 5.6 |
 | exalted ammo mode | infinite, magazine or battery (11.3) | `W:Exalted_Weapon` L8, `W:Razorwing` L38 |
-| parent overrides that stay | the cluster contacts of Phantasma, Phantasma Prime, Kuva Bramma, Kulstar, Zarr and Kuva Zarr, and Stug "Incarnon Form Bounce Explosion": the data now links them to an explosion, but the rules on CO need the nearest non-AoE ancestor (AC-23; register, reconciliation note on AC-23). Komorex, Zymos, Paracyst and the Quanta cubes still have no link. Battacor, Onos and Stug "Blob Explosion" are right in the data now: check only | 9.1 |
+| parent overrides that stay | the cluster contacts of Phantasma, Phantasma Prime, Kuva Bramma, Kulstar, Zarr and Kuva Zarr, Sporelacer (Secondary) "Bomblet Impact" (parent "Normal Attack"), and Stug "Incarnon Form Bounce Explosion": the data now links them to an explosion, but the rules on CO need the nearest non-AoE ancestor (AC-23; register, reconciliation note on AC-23). Komorex, Zymos, Paracyst and the Quanta cubes still have no link. Battacor, Onos and Stug "Blob Explosion" are right in the data now: check only | 9.1 |
 | trigger overrides, headshot-only children | 4.2, 9.2 | data-build report |
 | `radial_parent_part` and `torso_only` attack flags (Zymos "Headshot Explosion"; Regulators) | `02` §4.10 records, read here by 9.6 and 7.5 | `02` §4.10 |
 | `aim_state` (BP-21) | the attacks that exist only aimed or only from the hip | table in 5.9 |
@@ -342,7 +347,12 @@ Fields the engine needs that no module carries (`DS:wiki` §10, `F:weapon` §4.3
 
 **Gauge records** (AC-73). The rule that reads them is E-6.14a (6.7); the fill is field BP-20. Sizes and rates are in
 the units of the page: Noctua and Grimoire count seconds, the others hits, charges or kills. "Per hit" means a hit of
-the weapon's primary fire. No attack of this table spends magazine ammo.
+the weapon's primary fire.
+
+Magazine cost of these attacks: **0** for Vondar, the Trumna pair, Sepulcrum, Mausolon and Cortege (their pages say that
+the attack uses no ammo), for Morgha and Higasa (data `AmmoCost` 0) and for Battacor (no `AmmoCost` in the data; its page
+names only the charges as the cost). Noctua, Grimoire and Glory have no magazine. **Lizzie's waves cost 2 each** (page and
+data agree). **Nunchasa's alternate fire costs 1**: that is the data `AmmoCost`, and the page says nothing about ammo.
 
 | Weapon, attack | Size | Per second | Per hit | Per weak-point hit | Per kill | BP-20 | Source |
 |---|---|---|---|---|---|---|---|
@@ -351,7 +361,7 @@ the weapon's primary fire. No attack of this table spends magazine ammo.
 | Nunchasa "Alt-Fire" | 5 | – | 0.5, multishot counts | 1 | – | `computed` | `W:Nunchasa` §Characteristics (rev 2825420); procs of Blast count too |
 | Vondar "Alternate Fire" | 18 | – | 1 | 1 | – | `computed`, level `guess` | `W:Vondar` §Characteristics (rev 2838130): "Requires 18 primary fire hits", "Does not use ammo" (the data `AmmoCost` 1 is wrong). Whether each of the 6 projectiles of a shot counts as a hit is UNVERIFIED (IGT-65) |
 | Glory "Alternate Fire" | – | – | – | – | – | `single_use`, level `guess` | detonates Judgments, which each shot applies with 10 % chance (`W:Glory` §Characteristics, rev 2783428); no fill model |
-| Lizzie "Viral Wave", "Magnetic Wave", "Cold Wave", "Corrosive Wave" | – | – | – | – | – | `single_use` | one wave per ability cast while aiming, 2 ammo each (`W:Lizzie` §Characteristics, rev 2837409); further casts by T-42 |
+| Lizzie "Viral Wave", "Magnetic Wave", "Cold Wave", "Corrosive Wave" | – | – | – | – | – | `single_use` | one wave per ability cast while aiming; "Cost 2 ammo to fire" (`W:Lizzie` §Characteristics, rev 2837409); further casts by T-42 |
 | Trumna, Trumna Prime "Grenade Impact"; Sepulcrum "Lock-On Mode"; Mausolon "Charged Shot Laser", Morgha "Charged Shot", Cortege "Grenade Impact" (space and atmosphere) | 5 | – | – | – | 1 | `single_use` | "Requires 5 primary fire kills to charge a gauge" on each weapon page (revs 2832653, 2777545, 2825371, 2817559, 2817557, 2817549) |
 | Higasa "Charged Shot" | 10 | – | – | – | 1 | `single_use` | a kill fills 10 % (`W:Higasa` §Characteristics, rev 2831405); blocked attacks fill it too, not modelled |
 | Battacor "Secondary Fire" | 3 | – | – | – | 1 | `single_use` | up to 3 charges; fires from 1 charge on, damage × charges (`W:Battacor` §Characteristics, §Notes, rev 2814677; `04` §5.12) |
@@ -1063,9 +1073,12 @@ The ramp is per target since U22.13.4 (same page, patch history). The time of Ba
 
 - Kuva Nukor, 2026-12-29: "The first hit already deals more than that: 12 of 34 damage with an unmodded Kuva Nukor,
   which fits one tick into the ramp-up" (`W:Continuous_Weapon` §Characteristics, rev 2839259, edit comment "tested").
+  This is close, not exact: a shown 12 of 33.6 means 34.2 % to 37.2 %, and the rule gives 33.3 %, that is 11.2, shown
+  as 11. The full tick 33.6 = 21 × 1.6 assumes a progenitor bonus of 60 % (R3-QA-08, R3-OQ-10).
 - Klamora Prism: "first tick is at 31.111....%" (WF r496); 0.2 + 0.8 / (0.6 · 12) = 0.31111 (R3-AMP-12).
 
-Both readings also fit a linear ramp.
+The Klamora reading fits a linear ramp from 20 % exactly. The Kuva Nukor reading rules out a first hit at 20 % or 30 %
+itself (7 or 10 of 34).
 
 **Printed values** (rulings R-F and R-H, AC-78). The pages of 21 weapons print a low value other than 20 % ("Damage
 ramps up from 35% to 100% over 0.6 seconds when firing", `W:Ignis` §Characteristics, rev 2824604; table 3.B of the
@@ -1082,15 +1095,17 @@ same effect twice. That is an inference (IGT-77 can check it; OQ-629). Two readi
 
 **Kuva Nukor, the one exception.** Its page prints 30 % (`W:Kuva_Nukor` §Characteristics, rev 2785512), which would
 show 10 of 34 on the first hit. The dated reading (12 of 34) beats the printed value (R-G): s_rmp 0.20 with ω = 1
-gives 11.2 of 33.6 (R3-QA-08, R3-OQ-10). Alternative: 0.30 with ω = 0.
+gives 11.2 of 33.6, the nearest of the candidates (0.30 with ω = 0 gives 10.1, 0.30 with ω = 1 gives 14.0; R3-QA-08,
+R3-OQ-10). Alternative: 0.30 with ω = 0.
 
 **Field BP-23.** E-6.15 reads s_rmp from BP-23 (`beam_ramp_start`); its automatic value is the table's. ω and t_rmp
 are record data without a control: when the user changes BP-23, the weapon keeps its ω.
 
 Not settled: *when* the first tick falls. "Damage ticks are instantaneous upon holding trigger" (`W:Continuous_Weapon`
 §Characteristics) stands against "after ~0.11s of firing" (WF r496). The schedule keeps the first tick at t = 0 (6.4);
-only its level is tested (OQ-629). Taking the page values instead of 0.20 changes the DPS of a 20 s window by less than
-0.5 %, and the damage in the first 0.6 s by up to 12.5 %.
+only its level is tested (OQ-629). Size of the choice, for the 20 weapons that use their page value: against the ramp
+formula (0.20, ω = 1) the page value with ω = 0 lowers the mean level of the unmodded ticks in the first 0.6 s
+by 2.0 % (Embolist) to 18.2 % (Phantasma), and that of a 20 s window of continuous fire by less than 0.5 %.
 
 The ramp scales the additive CO term too (`F:addmul` §1.6: "beam ramp-up is included"), which
 follows from its membership in `G` (overview 3.3). Decision: the ramp also multiplies the AoE child of a HELD attack
@@ -1107,15 +1122,19 @@ its damage rises from 100 % to 250 %:
 ```text
 E-6.32 M_ons(t) = min(2.5, 1 + 1.5 · t / T_chg)       t = time since the trigger was pressed or since the last charged shot
        T_chg = 1 / FR of "Incarnon Form Charge Attack"  (data FireRate 0.25: 4 s; UNVERIFIED)
+       the tick due at t = T_chg is replaced by the charged shot, so the last beam tick is the one before it
        reset to t = 0 when the trigger is released or the charged shot is fired; no idle time, no decay
        M_ons replaces L of E-6.15 for this attack (BP-23 is not read) and is a member of G in its place
 ```
 
 Sources: "Beam damage scales linearly up to 2.5x damage. Resets after releasing the trigger or firing a charged shot"
 (`W:Onos` §Evolutions, rev 2816914). There is no separate 20 % start: the WFCD list says "starting at 100% and ending
-at 250%" (WF r269), and a reputable sheet beats a silent page (R3-OQ-10). The page gives no charge time; 4 s follows
-from the data `FireRate` of the charge attack and stays flagged (IGT-68, OQ-616), as does whether fire-rate bonuses
-shorten it. The cycle of beam ticks and charged shot, with its ammo, is 6.6's.
+at 250% (though it never actually ticks at 250% warm.)" (WF r269), and a reputable sheet beats a silent page
+(R3-OQ-10). The qualifier fits a charged shot that takes the place of the tick at T_chg: at 2 ticks per second and
+T_chg = 4 s the last beam tick falls at 3.5 s, so the highest level that ticks is 2.3125. As long as fire rate
+shortens the tick interval and T_chg alike (OQ-616), that level does not change with it. The page gives no charge
+time; 4 s follows from the data `FireRate` of the charge attack and stays flagged (IGT-68, OQ-616), as does whether
+fire-rate bonuses shorten it. The cycle of beam ticks and charged shot, with its ammo, is 6.6's.
 
 **Boar's form** (AC-179) is a held beam that "can fire up to 3 beams that automatically target enemies"
 (`W:Boar_Incarnon_Genesis` §Evolutions, rev 2834840); the data have one beam with multishot 1. How many beams hit a
@@ -1256,8 +1275,9 @@ is our reading of the pages; whether the game treats them so is an open question
 With BP-22 = short bursts of N shots, k starts again at 0 with every burst. N = 1 models tapping: every shot is
 unspooled, with one pellet, cost 1 and the starting fire rate, so a Kohmak fires "its maximum of 40 shots" per
 magazine (`W:Kohmak` §Notes, rev 2790019); for the Twin Kohmak the page says that a tap fires "a single, unspooled
-shot even when fully spooled" (`W:Twin_Kohmak` §Notes, rev 2789992). How long a pause resets the pellets is not given; the
-interval 1/r_k is kept (Decision, UNVERIFIED, OQ-636).
+shot even when fully spooled", but goes on: "this may be unintended as rapidly tapping the fire button seems to fire
+spooled shots instead" (`W:Twin_Kohmak` §Notes, rev 2789992). So N = 1 may hold only for slow taps. How long a pause
+resets the pellets is not given; the interval 1/r_k is kept (Decision, UNVERIFIED, OQ-636).
 
 ### 7.5 Peacemaker (Regulators)
 
@@ -1287,8 +1307,8 @@ E-6.20 Φ(d) = 1                                    d ≤ d_s
             = 1 − r_f                              d > d_s and d ≥ d_e
        attacks without Falloff: Φ = 1
        falloff unknown: Reduction absent, or Reduction = 0 on a non-AoE attack with EndRange > StartRange:
-         Φ = 1 at every distance, and the attack counts as one without Falloff (E-6.21 too); the outputs flag it
-         "falloff unknown" when T-27 > d_s
+         Φ = 1 at every distance; the outputs flag it "falloff unknown" when T-27 > d_s. Φ_v of E-6.21 needs no
+         Reduction and still uses StartRange and EndRange
        non-AoE attacks: d = distance (T-27, default 0); d_s, d_e × (1 + ΣPS) (projectile-speed bonuses)
        AoE attacks: d = d_aoe; d_e × (1 + ΣRadius) × k_cmp
          k_cmp = 0.2 while Primary Compression is active (aiming, 5.9) and reduces the radius of this attack
@@ -1309,7 +1329,8 @@ non-AoE attacks a `Reduction` of 0 with a real range is a placeholder: Vondar "P
 300 m), Sweeper Prime (20 to 30 m) and Mutalist Quanta "Infested Orb" (0 to 2 m, a radius). The zeros of the kitgun
 Sporelacer in `Module:Weapons/data/modular` are superseded by the parts data (0.922 primary, 0.90 secondary). On AoE
 attacks 0 is a value like any other. That such an attack has no falloff is a default for missing data (UNVERIFIED,
-OQ-637).
+OQ-637). It concerns Φ only: the progenitor bonus of Kuva Grattler and Kuva Ayanga falls off over their data range
+whatever the `Reduction` is (8.3).
 
 **Page against module on Incarnon forms** (AC-180). Two differences matter on one target; both take the page value,
 flagged, because no test dates either side (test R2-T7, OQ-634):
@@ -1822,11 +1843,11 @@ scope" rows name the owner or the reason.
 | EC-06-89 | T-22 "combine attack effects" groups of firing attacks: each firing attack keeps its own schedule (as if fired alone, no shared magazine); only the target status timeline is shared (CD-12) (Decision, UNVERIFIED, OQ-628). | overview T-22, CD-12 |
 | EC-06-90 | Larkspur and Larkspur Prime alternate fire is a charged grenade (CT 0.5) under the weapon string `Held`: CHARGE, no ramp. Lizzie's four waves are ability-triggered projectiles, not beams. | 4.2, 4.3; `W:Larkspur` (rev 2817548), `W:Lizzie` (rev 2837409) §Characteristics; AC-71 |
 | EC-06-91 | Phenmor's form spools down from 100 % to 60 % over 51 shots; short bursts avoid it (BP-22). The linear shape is UNVERIFIED (OQ-630). | 7.3; `W:Phenmor` §Evolutions (rev 2823078); AC-76 |
-| EC-06-92 | Onos' held beam rises from 100 % to 250 % during the charge and has no ordinary beam ramp (E-6.32); the charge time of 4 s is UNVERIFIED (OQ-616). | 7.1; `W:Onos` §Evolutions (rev 2816914); WF r269; AC-79 |
+| EC-06-92 | Onos' held beam rises from 100 % towards 250 % during the charge (the highest tick is 231.25 %) and has no ordinary beam ramp (E-6.32); the charge time of 4 s is UNVERIFIED (OQ-616). | 7.1; `W:Onos` §Evolutions (rev 2816914); WF r269; AC-79 |
 | EC-06-93 | Fire modes that exist only aimed or only from the hip ignore T-38 (BP-21): no `while_aiming` buff on, for example, the automatic fire of Quatz or the burst of Pandero. | table in 5.9; AC-91 |
 | EC-06-94 | Fire rate changes neither the charge time of Phantasma and Aeolak "Alt-Fire" nor the burst delay of the Burst Laser family (its Prisma and Prime variants UNVERIFIED, OQ-632); the 1/FR gap still shrinks. | 5.3, 5.4; `W:Aeolak` (rev 2813572) §Characteristics, `W:Burst_Laser` (rev 2682842) §Notes; AC-159 |
 | EC-06-95 | Rockets of the Acceltra pair do not explode when they hit nearer than 7 m; at T-27 = 0 (no distance given) they do. | E-6.33; `W:Acceltra` (rev 2774017), `W:Acceltra_Prime` (rev 2789297) §Notes; AC-182 |
-| EC-06-96 | Falloff ranges without a `Reduction`, or with a zero placeholder on a non-AoE attack: no falloff, flagged beyond the start range. | 8.1; AC-163 |
+| EC-06-96 | Falloff ranges without a `Reduction`, or with a zero placeholder on a non-AoE attack: no falloff, flagged beyond the start range; the progenitor bonus still falls off over that range (E-6.21). | 8.1, 8.3; AC-163 |
 
 ---
 
@@ -1909,7 +1930,7 @@ Overview questions owned here, restated with the evidence that would settle them
 | OQ-633 | Primary Compression: does the end of the radial falloff shrink with the radius | yes, factor 0.2 (k_cmp, E-6.20) | Stahlta alternate fire, second enemy 0.5 m from the impact, aimed: 75.7 % or 95.1 % of the explosion |
 | OQ-634 | Furis form falloff (page to 80 %, module to 52 %, Mk1 78.3 %) and Despair form blast (page 150 and 4.9 m, module 160 and 4 m) | the page values, flagged | R2-T7 for Furis; Despair form without mods: blast number 150 or 160 |
 | OQ-635 | Tenet Plinx: recharge delay after the alternate fire, 2 s (page and module) or 3 s (WF r345, a note without a reading) | 2 s | time from the alternate shot to the first regenerated round |
-| OQ-636 | Kohm family: does the game treat the weapon as one attack whose pellets and fire rate spool together, so that the data records "Single Pellet" and "Fully Spooled" are its two ends (E-6.18) | yes | Kohm fired from rest: pellet count and magazine counter of each of the first 12 shots (as for OQ-604), then single taps from a spooled state |
+| OQ-636 | Kohm family: does the game treat the weapon as one attack whose pellets and fire rate spool together, so that the data records "Single Pellet" and "Fully Spooled" are its two ends (E-6.18). Does rapid tapping keep the pellets spooled, as `W:Twin_Kohmak` §Notes suspects, and how long a pause resets them | yes; every tap is unspooled, at the interval 1/r_k | Kohm fired from rest: pellet count and magazine counter of each of the first 12 shots (as for OQ-604), then single taps from a spooled state, slow and as fast as possible |
 | OQ-637 | Real falloff of the attacks whose data have ranges but no `Reduction` (Corvas, Grattler, Kuva Grattler, Kuva Ayanga in space; Vondar, Sweeper, Sweeper Prime) | none, flagged beyond the start range | damage at the end range against point-blank; Vondar at 30 m is part of IGT-65 |
 
 ---
@@ -2189,7 +2210,8 @@ count 36. (c) Haalvu "Normal Attack": FR0 13, Mag 150, T_e 2.0: reload [11.53846
 0.852273.
 
 **TV-06-52 Onos held beam (E-6.32).** Ticks at 2/s from the trigger press, T_chg 4 s: M_ons = 1, 1.1875, 1.375,
-1.5625, 1.75, 1.9375, 2.125, 2.3125 at t = 0, 0.5, ..., 3.5, and 2.5 from t = 4 on.
+1.5625, 1.75, 1.9375, 2.125, 2.3125 at t = 0, 0.5, ..., 3.5. At t = 4 the charged shot takes the place of the tick; no
+tick has 2.5.
 
 **TV-06-53 Falling spool (Phenmor "Incarnon Form").** FR0 13.33, Mag_inc 408, c 1, s_sp 1, Δ_sp −0.008, s_end 0.60.
 Shots 0, 0.075019, 0.150642, 0.226881, ...; the 51st shot (k = 50, rate 7.998) at 4.765270; count in 20 s: 172 (267 at
@@ -2209,7 +2231,8 @@ magazine 2 holds 58; count 175 (169 without the arcane). Rank 0: AE_cmp 0.096. W
 **TV-06-56 Falloff cases.** (a) Furis form at 16 m, r_f 0.20 from 10 to 16 m: Φ 0.8; at 13 m 0.9 (module r_f 0.48:
 0.52 and 0.76; Mk1-Furis 0.2167: 0.7833 at 16 m). (b) Stahlta explosion 7.2 m, r_f 0.7, d_aoe 0.5: Φ 0.951389; with
 Primary Compression d_e = 1.44 m, Φ 0.756944. (c) Grattler space record (1000 to 2000 m, no `Reduction`) at 1500 m: Φ
-1, flagged. (d) Acceltra: explosion children per rocket 1 at T-27 = 0, 0 at 5 m, 1 at 7 m.
+1, flagged; the same record of Kuva Grattler has Φ_v 0.5 for its progenitor bonus (E-6.21). (d) Acceltra: explosion
+children per rocket 1 at T-27 = 0, 0 at 5 m, 1 at 7 m.
 
 ---
 

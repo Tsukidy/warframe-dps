@@ -102,12 +102,12 @@ in force since 2026-12-29; the owner can change it later.
 
 One unregistered wiki account changed 29 pages in about an hour in the night of 28 to 29 December 2026, many of them on exactly our open points, and edited the data modules on 26 and 27 December. The account's name and the
 questions that rest on its edits are in `research/findings/round3-open-questions-00-03.md` §1. If the editor works from this project's own notes, these edits are our reasoning and no independent evidence. The owner has
-been asked whether he knows the editor and has not answered.
+answered on 2026-12-30: "No i don't know wiki editors personally." So the editor is a stranger and the edits are independent.
 
-Until he does:
+What follows:
 
 - such edits stand like any other, by 2.1 and 2.3;
-- an answer that rests only on them is flagged, and the page and its history are opened again when the spec is written. The tickets that carry the third research round into the spec have this as a step;
+- because so many pages changed in one burst, an answer that rests only on them stays flagged, and the page and its history are opened again when the spec is written, to see that the edit was not reverted. The tickets that carry the third research round into the spec have this as a step;
 - the largest known case is ruling R-H (a) in the register, section 5 (extra tick of Electricity and Gas).
 
 ## 3. Scope

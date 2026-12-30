@@ -1,0 +1,11 @@
+{
+  "name": "research-tools",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.18.1" },
+  "dependencies": {
+    "lzma": "2.3.2",
+    "nanotar": "0.3.0",
+    "undici": "7.30.5"
+  }
+}

@@ -424,7 +424,7 @@ T01b creates `crates/wfd-model/src/{api,message}/**`, `xtask/src/{gen_ts,gen_sch
 adds to `docs/architecture/server-api.md`, `engine.md` §7.7-§9 and `optimizer.md` §1, §9. A test
 (`api::tests::shapes`) compares the generated TypeScript with every type of server-api.md §5-§9, `Message` and the
 route-table shapes (optionality and nullability per field, inline objects recursively, union arms by tag); its
-`KNOWN_DIFFERENCES` list holds exactly the spec-driven differences below (C-17, C-18).
+`KNOWN_DIFFERENCES` list holds exactly the spec-driven differences below (C-26, C-27).
 
 ### Modules and conventions
 
@@ -517,11 +517,11 @@ Provisional choice for each: the spec's, as implemented. Affected: T02a, T12, T1
 
 | # | Conflict | Spec | Provisional choice |
 |---|---|---|---|
-| C-17 | `ViewEv.per_shot`, `.per_magazine` | 08 §8.5: none for N_mag = ∞, not available for gauge-gated attacks; server-api §6.1: required numbers; engine.md §7.7: `per_magazine: Option` | both optional |
-| C-18 | `Summary.sd`, `.ci95` | 08 E-8.19: R = 1 gives no sd (and no SE, so no CI); server-api §6.1: required | `number \| null`; `ci99?` added (E-8.19, used by E-8.24; engine.md §8.4 lists it) |
-| C-19 | Optimizer metric `ttk_noarmor` | 08 §10 defines it; server-api §8.1 and optimizer.md §1 omit it | `Metric::TtkNoarmor` |
-| C-20 | MC crit histogram | 08 §8.4: "normalised" histogram; engine.md §8.4: `[u64; N_TIER_BINS]` counts | `[f64; 8]` fractions |
-| C-21 | Outputs the spec lists and the DTOs lacked | 08 §8.2/§8.6 TTK breakdown, §8.10 EFR and caps in the panels, §8.9 Debilitate's added procs, §10 EV rank and gap classes of re-ranked finalists | optional additions: `TtkEv.breakdown`, `TtkDist.breakdown`, `StatBlock.efr`, `EnemyPanel.caps`, `TimelineHit.statuses_added`, `RankedBuild.gap_classes`, `.ev_rank`; `OptResult.capacity` (optimizer.md §7 step 4, 09 E-9.16) |
+| C-26 | `ViewEv.per_shot`, `.per_magazine` | 08 §8.5: none for N_mag = ∞, not available for gauge-gated attacks; server-api §6.1: required numbers; engine.md §7.7: `per_magazine: Option` | both optional |
+| C-27 | `Summary.sd`, `.ci95` | 08 E-8.19: R = 1 gives no sd (and no SE, so no CI); server-api §6.1: required | `number \| null`; `ci99?` added (E-8.19, used by E-8.24; engine.md §8.4 lists it) |
+| C-28 | Optimizer metric `ttk_noarmor` | 08 §10 defines it; server-api §8.1 and optimizer.md §1 omit it | `Metric::TtkNoarmor` |
+| C-29 | MC crit histogram | 08 §8.4: "normalised" histogram; engine.md §8.4: `[u64; N_TIER_BINS]` counts | `[f64; 8]` fractions |
+| C-30 | Outputs the spec lists and the DTOs lacked | 08 §8.2/§8.6 TTK breakdown, §8.10 EFR and caps in the panels, §8.9 Debilitate's added procs, §10 EV rank and gap classes of re-ranked finalists | optional additions: `TtkEv.breakdown`, `TtkDist.breakdown`, `StatBlock.efr`, `EnemyPanel.caps`, `TimelineHit.statuses_added`, `RankedBuild.gap_classes`, `.ev_rank`; `OptResult.capacity` (optimizer.md §7 step 4, 09 E-9.16) |
 
 ## 2026-11-24 · T01b · Review fixes (before acceptance)
 
@@ -554,13 +554,13 @@ T12, T31, T35 (frontend types).
 
 - `ViewEv` gains the EV window curves of 08 §8.3 (`uptime[s][k]`, `stacks_mean[s][k]`, listed as outputs in 08 §3):
   `uptime: StatusSeries[]` (optional, omitted when empty), bins as `series`, the counterpart of `ViewMc.uptime`.
-  `StatusSeries` documents both evaluators. (C-21 addition.)
+  `StatusSeries` documents both evaluators. (C-30 addition.)
 - 08 §8.4 defines two EV crit-tier distributions. `ViewEv.crit_tiers` is the EV **window** distribution (the
   counterpart of `ViewMc.crit_hist`, which already said "bins as `ViewEv.crit_tiers`"); the steady distribution is the
   new optional `crit_tiers_steady` (absent for gauge-gated attacks, which have no steady state). engine.md §7.7 does
-  not say which one `crit_tiers` is. (C-21 addition.)
+  not say which one `crit_tiers` is. (C-30 addition.)
 - `ViewEv.dps_burst`, `.dps_sustained` and `.hit_infight` are optional: 08 E-8.14 reports them, like `dmg_per_shot`
-  and `dmg_per_mag` (C-17), as "not available" for gauge-gated attacks (request C-23; found while checking §8 for
+  and `dmg_per_mag` (C-26), as "not available" for gauge-gated attacks (request C-23; found while checking §8 for
   this fix, not raised by the review).
 - `CapacityReport` (09 E-9.14-E-9.19): `forma` and `umbra_forma` are `number | null`, `null` when no layout reaches
   U ≤ C_cap (E-9.19 "No layout ⇒ cap.exceeded"); `used` is the U of the minimum-Forma layout (ties by the smaller U),
@@ -622,14 +622,25 @@ CI gate `cargo xtask gen-ts --check` exits 2 on a tree that has T01c's `main.rs`
 
 ### Requests to the manager (spec conflicts, work-breakdown.md §2.4)
 
-Numbering: T01b's initial entry and T01c's entry (parallel branches) both used C-17 to C-21 for different requests,
-and T01c also C-22; the manager renumbers one set on merge. "C-21" below is T01b's C-21; the new requests start at
-C-23 to avoid a further collision. Provisional choice for each: the spec's, as implemented. Affected: T02a, T09, T12,
-T15a-T17, T30-T35.
+Numbering: T01b and T01c worked in parallel and both used C-17 to C-21, for different requests. OPEN-1 renumbered T01b's
+five on 2026-12-30; T01c keeps C-17 to C-22, and C-23 to C-25 (the new requests below) never clashed.
+
+| T01b's old number | New number | Subject |
+|---|---|---|
+| C-17 | C-26 | `ViewEv.per_shot`, `.per_magazine` |
+| C-18 | C-27 | `Summary.sd`, `.ci95` |
+| C-19 | C-28 | Optimizer metric `ttk_noarmor` |
+| C-20 | C-29 | MC crit histogram |
+| C-21, with its addition | C-30 | Extra outputs, EV window curves, crit-tier distributions |
+
+Note for T01d: `crates/wfd-model/src/api/tests/shapes.rs` line 92 still cites the old number in a string, "request C-19";
+it means C-28.
+
+Provisional choice for each request: the spec's, as implemented. Affected: T02a, T09, T12, T15a-T17, T30-T35.
 
 | # | Conflict | Spec | Provisional choice |
 |---|---|---|---|
-| C-21 (T01b, addition) | EV window curves and the two EV crit-tier distributions | 08 §3 output ids `uptime[s][k]`, `stacks_mean[s][k]`; 08 §8.3, §8.4 | `ViewEv.uptime?`; `crit_tiers` = window, `crit_tiers_steady?` |
+| C-30 (addition) | EV window curves and the two EV crit-tier distributions | 08 §3 output ids `uptime[s][k]`, `stacks_mean[s][k]`; 08 §8.3, §8.4 | `ViewEv.uptime?`; `crit_tiers` = window, `crit_tiers_steady?` |
 | C-23 | `ViewEv.dps_burst`, `.dps_sustained`, `.hit_infight` | 08 E-8.14: "not available" for gauge-gated attacks; server-api §6.1 and engine.md §7.7: required numbers | optional |
 | C-24 | `TtkEv.kappa` | 08 E-8.21: κ at T_EV; E-8.26 uses it in band 0 only; server-api §6.1 `kappa: number`, engine.md §7.7 `kappa: f64` | optional, present exactly in band `killed` |
 | C-25 | Capacity report | 09 E-9.19: no layout possible, overlevel Forma bound, report in every mode; E-9.17/E-9.18 warframe capacity; server-api §6.1 `forma: number`, no warframe; optimizer.md §7 step 4 omits it under `ignore` | `forma: number \| null`, `forma_applied_min?`, `warframe?`; calc report in every mode, optimizer report as optimizer.md |
@@ -651,3 +662,40 @@ T15a-T17, T30-T35.
   custom stat `vuln_status_damage` targets `dot_vuln` (04 §10 puts it in the V_sd group of 03 §9.4, which has no
   registry slot; UNVERIFIED); custom stat `abilityCombo` has no effect (it sets T-11, status `unmodelled`); the
   inspiration keys of custom stats are the 04 §10 key names. Affects T19, T20-T29.
+
+## 2026-12-30 · Rulings on the requests of T01b and T01c (PROPOSED, waiting for the manager)
+
+These rulings do not count until the manager has replaced "PROPOSED" in the heading with "confirmed".
+
+They were drafted by OPEN-1. As in the rulings on T01a, the spec wins over the architecture documents
+(work-breakdown.md §2.4). "Accept" means that the code stays as it is. Some T01b rulings turn a required response field
+into an optional one, which is more than work-breakdown.md §2.1 calls backward compatible; no code outside `wfd-model`
+reads these types yet, so nothing breaks. "R-E" is the ruling in §5 of `docs/mechanics/audit-2026-12-register.md`: the
+game is the only standard, and the `Compat` switches go.
+
+### Requests of T01c
+
+| Id | Proposed ruling | Reason | Documents and tasks that follow |
+|---|---|---|---|
+| C-17 | Moot. D-028 gets no compat flag; its Toggle cell reads `User (T-26)` in both registers. `D028_HEAT_INHERIT` goes with all other flags. | R-E (register §5). The disagreement was only about the compat switch: 00 §5.2 has it, 03 §17 proposes it. | SPEC-00 (00 §5.2), SPEC-03 (03 §17); T01d removes the flags and their generator |
+| C-18 | (a) `crates/wfd-engine/benches/resolve.rs`: keep, owner T13. (b) `crates/wfd-engine/tests/measured.rs`: keep, owner T40. (c) `research/test-cases/ingame/*.toml`: keep, owner T40. (d) `DocIssue`: drop the name; the documents say `DocKey::ItemUnknown` and `DocKey::ItemRetired`. | (a) engine.md §13 sets a target for "L2 + L3 compile and resolve" that no other bench measures, and T13 provides `Engine::resolve` (work-breakdown.md T13). (b), (c) testing.md §5.3: these are the cases that come from the game, and T40 runs them. (d) pipeline.md §9.2 names a type that does not exist; the two keys exist in `crates/wfd-model/src/message/doc.rs` with the same meaning. | DES-7 (work-breakdown.md §8, sections T13 and T40), DES-5 (pipeline.md §9.2), T01d (comments in `message/doc.rs`) |
+| C-19 | No waiver. The spec-sync line of the definition of done stands and applies from T01d on: "once T01c is accepted" becomes "from T01d on". T01d must make the check pass. | work-breakdown.md §2.3 needed a waiver only for code tasks that run before T01d. In ticket-plan.md §2 (column "Blocked by") every other code task waits for T01d, directly or through T42 or T43, so there is none. | DES-7 (work-breakdown.md §2.3), T01d |
+| C-20 | Moot. The flag rule and its count are deleted, not reworded. `spec-sync` checks only `TOGGLE_MAP` against 00 §6.1. | R-E (register §5): without `Compat` switches there is nothing to generate or count. | DES-1 (domain-model.md §9.5), DES-6 (overview.md AD-20, testing.md §2.5), DES-7 (work-breakdown.md T01c), T01d (`spec_sync.rs`, `compat_generated.rs`) |
+| C-21 | (a) The task that owns a command's module may add its two wiring lines to `xtask/src/main.rs`: `mod <module>;` and `run: Some(<module>::run)`. The rest of the file stays with T01c. (b) A new command changes the frozen command list: its owner adds the row and the name in the list test, with an entry in this file. (c) T01c owns `xtask/Cargo.toml`; another task changes it only with an entry in this file. | work-breakdown.md §2.2 gives each subcommand's module to its own task, and such a module cannot run without the two lines. §2.1 freezes the command list and asks for an entry per new dependency. §8 has no row for `xtask/Cargo.toml`. | DES-7 (work-breakdown.md §2.2, §8), T01d (header comment of `main.rs`); used by T09, T19, T37, T39, T40, T61 |
+| C-22 | Accept, with one change to the exempt names. In the non-test sources of `wfd-engine` and `wfd-opt`: (a) `/Lotus/` is banned everywhere, comments included. (b) A display name of a mini-fixture item is banned inside one string literal and across an identifier path, ignoring case and separators. (c) Comments may name items. (d) An identifier is exempt only if the whole of it is a stat-registry row or variant, a resolved-stat name or a `MechanicKind` variant; an identifier that merely contains such a name is not. (e) Custom-stat records are not items. The `CompatFlags` exemption goes. Another exempt list needs an entry in this file. | overview.md §6.1 I-2 forbids "item-specific branches". A comment is not a branch, and the exempt names are closed lists of the model (domain-model.md §10, §11.2), which the literal wording of I-2 and testing.md §2.5 would ban. The flags go by R-E. | DES-6 (overview.md §6.1 I-2, testing.md §2.5), T01d (`lint_engine.rs`: `MechanicKind` in, `CompatFlags` out) |
+
+### Requests of T01b
+
+`ParityOut` and `CalcWant.parity`, the import and export of the inspiration's links, and `Preset` are not part of any
+request below. They served parity only and are moot by R-E; T01d removes or renames them.
+
+| Id | Proposed ruling | Reason | Documents and tasks that follow |
+|---|---|---|---|
+| C-26 | Accept: `ViewEv.per_shot` and `.per_magazine` are optional. Absent means "not available". | 08 §8.5: `dmg_per_mag` is "none for N_mag = ∞", and both are "not available for gauge-gated attacks". | DES-2 (server-api.md §6.1), DES-3 (engine.md §7.7: `per_shot` too); T15a, T17, T31 |
+| C-27 | Accept: `Summary.sd` and `.ci95` are `null` for one run; `ci99?` is added and absent for one run. | 08 E-8.19 (§6.5): for R = 1 the sd is "undefined, reported as none", and both intervals are built from it. EC-08-52 (08 §14) says the same. E-8.24 (08 §12) uses the 99 % factor. | DES-2 (server-api.md §6.1), DES-3 (engine.md §8.4: `sd`, `ci95`, `ci99` optional); T16, T31 |
+| C-28 | Accept: `Metric::TtkNoarmor` stays, as our own metric "time to kill if the armor were gone". | 08 §10 defines `ttk_noarmor` as E-8.21 with `arm_t = 1`. That needs no pass L0 and no comparison with the inspiration, so R-E does not remove it; SPEC-08 keeps it and rewrites its definition. | DES-2 (server-api.md §8.1), DES-3 (engine.md §7.9 `Metric`), DES-9 (optimizer.md §1, §11; parked); T01d (doc comment in `api/opt.rs` without L0 and D-802, and the request number in `shapes.rs`) |
+| C-29 | Accept: `ViewMc.crit_hist` holds 8 fractions, not counts. | 08 §8.4: the MC histogram is "normalised" and is the counterpart of the EV window distribution, so both need one unit. | DES-3 (engine.md §8.4: `[f64; N_TIER_BINS]`), DES-2 (server-api.md §6.1: say "fractions"); T16, T31 |
+| C-30 | Accept all additions: `TtkEv.breakdown`, `TtkDist.breakdown`, `StatBlock.efr`, `EnemyPanel.caps`, `TimelineHit.statuses_added`, `RankedBuild.gap_classes`, `.ev_rank`, `OptResult.capacity`, `ViewEv.uptime`, `.crit_tiers_steady`. `ViewEv.crit_tiers` is the window distribution. | The spec lists each as an output: TTK breakdown 08 §8.2, §8.6; EFR and caps §8.10; Debilitate's added procs §8.9; gap classes and EV ranks §10; window curves §3, §8.3; both crit-tier distributions §8.4; capacity report 09 §1.4, E-9.19. The new fields are all optional, the smallest change of work-breakdown.md §2.1. | DES-2 (server-api.md §6.1, §6.2), DES-3 (engine.md §7.7, §8.4, §9), DES-9 (optimizer.md §1; §7 step 3 must follow the re-ranking of 08 §10; parked); T15a to T17, T31, T33 |
+| C-23 | Accept: `ViewEv.dps_burst`, `.dps_sustained` and `.hit_infight` are optional. | 08 E-8.14 (§5.9): gauge-gated attacks have "no steady metrics"; the three are reported as "not available". | DES-2 (server-api.md §6.1), DES-3 (engine.md §7.7); T15a, T17, T31 |
+| C-24 | Accept: `TtkEv.kappa` is optional and present exactly in band `killed`. | 08 E-8.21 (§7.2) defines κ from the consumers at T_EV on the walked path. An extrapolated or infinite T_EV has none, and E-8.26 (08 §10) uses κ in band 0 only. | DES-2 (server-api.md §6.1), DES-3 (engine.md §7.7); T15c, T31 |
+| C-25 | Accept: `forma` and `umbra_forma` are `null` when no layout fits, and `used` is then the smallest U any layout reaches; `forma_applied_min?` and `warframe?` are added. The calculation reports capacity in every mode; the optimizer omits the report under `ignore`. | 09 E-9.19 (§6.6) is a "report" in every mode, knows the case "no layout" and asks for the lower bound of E-9.16 above rank 30; E-9.17 and E-9.18 (§6.5) define the warframe form, checked only with `frame_complete`. Two points are choices, not spec text: `used` when nothing fits, and the omission under `ignore` (optimizer.md §7 step 4). | DES-2 (server-api.md §6.1), DES-9 (optimizer.md §7 step 4: cite E-9.19 instead of E-9.16; parked); T04, T17, T30, T33 |

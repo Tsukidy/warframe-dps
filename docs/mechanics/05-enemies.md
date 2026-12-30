@@ -595,8 +595,10 @@ invulnerable and summon Sentient reinforcements" (`W:Jeldrin_&_Zoff` §Phase 2).
 
 Two magnitudes exist: vulnerable ×1.5, resistant ×0.5 (`W:Damage/Overview_Table`, lead: "As of Update 36, Vulnerable
 + = x1.5 and Resistant - = x0.5"). The table below equals the `Positives` and `Negatives` of the damage types in `M:dt`, cell by
-cell (checked with `python3`; `F:enemy` §2; `DS:wiki` §7). Empty cell = ×1.0. Types not shown are ×1.0 for every faction: True,
-Cinematic and Finisher, and the combined types BIN, MAR and REN of Update 45.
+cell, without the entries `Shield` (on Heat) and `Tenno Shield` (on 14 types). These name a legacy health class and the shields of the
+Tenno, no faction of 4.2, and the data build MUST skip them (4.6). Checked with `python3`; `F:enemy` §2; `DS:wiki` §7. Empty
+cell = ×1.0. Types not shown are ×1.0 for every faction: True, Cinematic and Finisher, and the combined types BIN, MAR and REN of
+Update 45.
 
 | damage_faction | IMP | PUN | SLA | HEA | COL | ELE | TOX | BLA | RAD | GAS | MAG | VIR | COR | VOI | TAU | Update |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -770,7 +772,8 @@ The vectors of section 24 print f1, f2 and s_lvl as reference values; no step of
 ### 6.5 Domain
 
 L is the final enemy level including the Steel Path offset (the SP level bonus is part of the displayed level;
-`F:enemy` §8.1). The engine requires `L0_eff ≤ L ≤ 9999`, with L0_eff = 1 for an Eximus and L0 for every other unit (E-5.4; AC-11).
+`F:enemy` §8.1; the inspiration's level box works the same way, `I:enemy` §1.2). The engine requires
+`L0_eff ≤ L ≤ 9999`, with L0_eff = 1 for an Eximus and L0 for every other unit (E-5.4; AC-11).
 The cap is 9999 for regular and Eximus enemies since U25.0.7; Void Fissures can exceed it (`W:Enemy_Level_Scaling`, lead and §Patch
 History). A scenario below the lower bound is rejected with an error; the gadget sets the base level of an Eximus to 1 first and
 ignores a lower level after that (`G:slider`, `scaler.update`). A unit with base level 8 is therefore valid from level 1 on when it is an
@@ -1240,8 +1243,8 @@ E-5.18 D^HP_t = W_t · φ'_t · Vir(n_VIR) · V_HP,t · arm_t
 Physical/Elemental Damage ("Damage Type Dealt × ... × Total Damage Multiplier from Armor × Total Damage Multiplier from Damage Type
 Modifiers", with an example) and `W:Damage_Type_Modifier` §Mechanics ("Damage type modifiers are independent of sources of Damage
 Reduction and Damage Vulnerability"). Against them, the armor formula of `W:Damage/Calculation` §Armored Enemies left the type modifier
-out until revision 2831612 (`DM = 1 − 0.9·sqrt(AR/2700)`), up to 50 % less on Impact against Grineer. By R-F the pages about the
-point beat that simplification, and the formula does not change. Since revision 2839192 (2026-12-28) that page writes the product as
+out until revision 2831612 (`DM = 1 − 0.9·sqrt(AR/2700)`). On Impact against Grineer that gives a third less than the product, which is
+1.5 times as much. By R-F the pages about the point beat that simplification, and the formula does not change. Since revision 2839192 (2026-12-28) that page writes the product as
 well; the edit belongs to the burst of `docs/project/decisions.md` §2.5 and is not needed for the decision. CS-T13 is a check only.
 
 Sources: `W:Damage/Calculation` §Armored Enemies; `W:Damage/Viral_Damage` (Viral multiplies health damage
@@ -1356,7 +1359,8 @@ E-5.21  For an enemy with a known or typed p_att, on a layer ℓ ∈ layers, per
 Sources: `W:Hemocyte` L23-35 (formula and worked example: 12,000 incoming, multishot 2, max health 2,472,207,
 p = 5 % → 10,049); U40 patch notes on `W:Damage_Reduction` L391-412 ("Damage Attenuation values are now proportional
 to Max Health", "Max Health for this calculation only uses the Health value", MDPS per player); U34 "Modifiers now
-apply before Damage Attenuation" (CD-09).
+apply before Damage Attenuation" (CD-09). The inspiration's disabled `getArchonDR` has the same form with a shotgun
+factor (`JS L13265-13268`: `x/(x + 1)·460000/ms` with `x = dmg·ms/460000`).
 
 `p_att` is known only for Hemocyte (0.05), Lephantis (0.05) and Eidolons (2.00) (4.5). Every other attenuated enemy
 gets no attenuation and the result carries the flag `attenuation_unknown` (OQ-510, OQ-022).
@@ -1414,8 +1418,9 @@ E-5.22  M_dps(X) = 1                     X ≤ 1000
 ```
 
 Source: `W:Orphix` L30-44 ("DPS excluding Critical Hits ... Critical Hits are applied after DR is calculated ... the
-average DPS is calculated using Health Modifiers and is quantized"). Choices: `fire_rate` is the modded fire rate (not the
-reload-averaged rate), and the multiplier also applies to DoT ticks and extra hits of the attack (Decision, UNVERIFIED, OQ-512). Condrix has "DR like Orphix" with no
+average DPS is calculated using Health Modifiers and is quantized"); the inspiration's disabled `orphixDR` is identical
+(`JS L13118-13124`). Choices: `fire_rate` is the modded fire rate (not the reload-averaged rate), and the multiplier also
+applies to DoT ticks and extra hits of the attack (Decision, UNVERIFIED, OQ-512). Condrix has "DR like Orphix" with no
 published formula (`F:enemy` §9.2): not modelled, flagged.
 
 ### 15.4 Adaptation (Sentients, Shadow Stalker, Hokra Brothers)
@@ -1433,8 +1438,9 @@ Data per kind (fields of `adaptation`, 4.1):
 ```text
 E-5.23  State: adapted list a[1..4] (types), dmg_by_type[t] (health damage taken after all modifiers), gates g_1..g_4, each
         crossed once.
-  Gate edges: e_j = (1 − g_j)·HP_max + 0.5;  gate j counts as reached when HP ≤ e_j. The half point absorbs the whole-number
-        deduction of E-5.25, which can leave a capped hit less than half a point above the exact edge (Decision).
+  Gate edges: e_j = (1 − g_j)·HP_max + 0.5·j;  gate j counts as reached when HP ≤ e_j. The tolerance absorbs the whole-number
+        deduction of E-5.25: each capped hit can remove up to half a point less than its cap, and these errors add up, so after
+        j capped hits HP can stand up to j half points above the exact edge (Decision).
   After an instance is applied: for each gate newly reached, append to a the type with the largest dmg_by_type > 0 among
   types not yet in a and not in {TRU, FIN, CIN, BIN, MAR, REN}; ties: lowest DamageType enum index (Decision); no such type
   left: the gate passes without an adaptation.
@@ -1465,8 +1471,11 @@ Brachiolysts, Tyro units, Fornax civilians and all Drowners but the Hokra do not
 (UNVERIFIED, OQ-511). adapt_res enters φ' (E-5.1) on SH and HP.
 
 - **Edges of the caps.** At an exact edge the lower band applies: the pages give the first value "at full health" and the next one
-  "between 75% & 55%" (Hokra: "between 90% & 75%"), and in both tables each cap is the distance from one gate to the next, so that no
-  single hit passes a gate. Until this revision the upper band applied at an edge (OQ-511).
+  "between 75% & 55%" (Hokra: "between 90% & 75%"), and in both tables each cap is the distance from one gate to the next. A hit that
+  takes the full cap from e_(j−1) or below therefore always reaches gate j, and from full health hits at the cap reach the four gates
+  one by one (TV-05-48). The cap is a share of HP_max and no stop at the gate: a hit that starts inside a band can pass its gate, and
+  even reach two gates at once (Sentient at 76 %: 25 % leads to 51 %, below the gates at 75 % and 55 %); then both adapt, in order.
+  Until this revision the upper band applied at an edge (OQ-511).
 - **Hokra Brothers.** No permanent 40 % part: the page does not mention one although it says the brothers "use Sentient
   adaptation mechanics" (silence only, UNVERIFIED, OQ-540). Their resistances reset like those of the Sentients; the page's "Void damage
   from any source" is wider than the Void status proc used here (UNVERIFIED, OQ-540). The drone of Hokra-Zef adapts on its own health.
@@ -1603,7 +1612,7 @@ Sources and decisions:
 - Per-type shares (`dmg_by_type`, the damage breakdown): each type's `h_t` after its own gate factor, overflow fraction,
   attenuation and the proportional adaptation cap.
 - Toxin while shields are up: direct Toxin and Toxin ticks go to health with full damage; health can reach 0 with
-  shields up (`F:enemy` §4.2; `W:Enemy_Level_Scaling` EHP section).
+  shields up (`F:enemy` §4.2; `W:Enemy_Level_Scaling` EHP section; the inspiration does the same, `I:enemy` §9.2).
 - DoT ticks route by the same function with their single type: Cinematic ticks hit OG, then SH, then HP; Toxin ticks
   skip SH but not OG (CD-08 "status ticks are not gated"; `F:status` §5).
 - The EV evaluator walks the same routing with expected damage, without the gate (`g = g' = 1`, 00 section 4.2) and without the
@@ -1617,7 +1626,7 @@ The four non-depleting views of 00 section 4.1, enemy side:
 | View | Exists when | Instance damage |
 |---|---|---|
 | `overguard` | OG_max > 0 | Σ_t D^OG_t (every type) |
-| `shield` | SH_max > 0 | Σ_{t ∉ B_SH} D^SH_t (bypass types excluded); "immune" when `shield_weapon_immune = all` (E-5.26) |
+| `shield` | SH_max > 0 | Σ_{t ∉ B_SH} D^SH_t (bypass types excluded; the inspiration's Shield panel tooltip says the same, `I:feat` §12); "immune" when `shield_weapon_immune = all` (E-5.26) |
 | `armor` | A0 > 0 | Σ_t D^HP_t with E-5.18 (armor, minimum of 1) for every type, as if shields and overguard were gone |
 | `health` | always | Σ_t D^HP_t with arm_t = 1 and no minimum of 1 ("100 % armor stripped") |
 
@@ -1650,7 +1659,7 @@ views use every type of the attack, not only the types that bypass shields (OQ-5
 ## 20. Worked example
 
 Corrupted Heavy Gunner (`M:enemies/orokin`: Faction Orokin, Health 700, EximusHealth 700, Armor 500, no
-shield, BaseLevel 8, head 3.0×), level 1000, Steel Path, not Eximus. `F:enemy` §10.
+shield, BaseLevel 8, head 3.0×), level 1000, Steel Path, not Eximus. `F:enemy` §10; `I:enemy` §11.
 
 1. q = 1000 − 8 = 992 (the SP offset is inside the 1000). Health class Orokin.
 2. E-5.4: B_H = 700 (no SP flat bonus) × 2.5 = 1750. B_A = 500.
@@ -1676,7 +1685,7 @@ Each item is specified above (section in brackets) or marked out of scope with t
 | ID | Rule | Source |
 |---|---|---|
 | EC-05-01 | Scaling uses q = L − L0, and the 70-80 smoothstep is in q: a base-level-8 enemy blends between levels 78 and 88. Every Eximus has base level 1, so its blend sits at levels 71 to 81 [6.1, 7.1] | `W:Enemy_Level_Scaling` §Common Features of Stat Scaling; `G:slider`, `scaler.update`; `F:enemy` §7.1; AC-11 |
-| EC-05-02 | Base level comes from data for every enemy; missing → 1 [4.1] | `M:infobox`, variable `baseLevel` |
+| EC-05-02 | Base level comes from data for every enemy; missing → 1 [4.1] | `M:infobox`, variable `baseLevel`; `I:enemy` §1.1 |
 | EC-05-03 | Overguard uses q = L − 1 for every unit. For an Eximus that is its base level 1; for another unit with L0 > 1 the gadget's L − L0 would give less (Kuva Trokarian, L0 15) [8] | D-042; OQ-009 (closed) |
 | EC-05-04 | Binary32 order changes results: the growth terms are blended and the 1 is added last; no f1(1 − s) + f2·s rewrite, no pre-grouped s, no endpoint substitution; overguard at L 9999 is 1.3 % off f64 [6.3] | `W:Enemy_Level_Scaling` §Scaling of Fundamental Stats; AC-122 |
 | EC-05-05 | Level cap 9999 (Eximus too since U25.0.7); Void Fissures can exceed it, outside the engine domain [6.5] | `W:Enemy_Level_Scaling` L8 |
@@ -1780,7 +1789,8 @@ Each item is specified above (section in brackets) or marked out of scope with t
 ## 22. Inspiration differences
 
 Decisions about the game that this document owns, each with its game source. The game is the only standard (`00` §1.4); what
-another calculator does is no source, so the column kept for it holds "—" until ticket SPEC-99c renames the heading and the columns.
+another calculator does is no source. The cited texts in the inspiration's column stand there as history only; the other cells hold
+"—". Ticket SPEC-99c renames the heading and the columns.
 Rows of `00` §5.2 that only describe the inspiration are not restated here (D-013, D-026, D-030, D-031, D-038, D-039, D-040, D-052):
 their rules stand in 4.3, E-5.1, E-5.10, E-5.14, E-5.20 and in `03`. Every row that cites a patch number was checked again on
 2026-12-30 against `W:Update_45:_Tau` (revision 2839353, up to Hotfix 45.0.5.1): Update 45 changes D-046 (two new factions,
@@ -1788,24 +1798,24 @@ Tau) and no other row.
 
 | ID | Topic | Inspiration (source) | Engine (this document) | Toggle |
 |---|---|---|---|---|
-| D-042 | Overguard scaling | — | E-5.2 with the smoothstep over 45-50 and q = L − 1 (section 8; `W:Enemy_Level_Scaling` §Overguard and §Common Features of Stat Scaling) | — |
-| D-043 | Eximus | — | faction curves from base level 1 (q = L − 1) and a base increase with the step factor of the absolute level, no armor change (E-5.4, E-5.5; `G:slider`, revision 2825620; AC-11) | — |
-| D-044 | Curves | — | table 6.1: page values where page and module differ (Infested health C2, Techrot shield E1, Corrupted shield); Anarchs = Corrupted, stated by the page for health and shields (`W:Enemy_Level_Scaling`; AC-122). The class of a unit can be overridden | User (T-23) |
-| D-045 | Arithmetic | — | binary32 in the page's order, growth terms blended before the 1 is added (E-5.2, E-5.3; `W:Enemy_Level_Scaling`, revision 2831429; AC-122); pools unrounded; armor `floor` (`G:slider`); UNVERIFIED (OQ-026) | — |
-| D-046 | Faction table | — | table 5.1 with `damage_faction` (5.2; `M:dt`, `W:Damage/Overview_Table`); since Update 45 with Fornax Drowners, Sump Dazannah and the Tau modifier (AC-04) | — |
-| D-047 | Unique DR | — | section 15 where documented; T-28 off removes attenuation, M_dps, adaptation and every flat DR (15.5) | User (T-28) |
-| D-048 | Shield gate | — | E-5.25 in MC TTK (`W:Shield` §Shield Gating) | — |
-| D-049 | Overflow | — | the excess over overguard carries over without a gate (`W:Overguard`, 33.6 note and §Enemy, against the text of `M:dt`; UNVERIFIED, AC-17, OQ-011); SH overflow fractional and gated (E-5.25) | User (T-44 `overguard_break`) |
+| D-042 | Overguard scaling | f1 below Δ 45, f2 from Δ 45, no smoothstep, Δ = L − L0 (`JS L7617-7636`); 95,962 at Δ 45 where the wiki has 73,823.25 (L0 = 1) | E-5.2 with the smoothstep over 45-50 and q = L − 1 (section 8; `W:Enemy_Level_Scaling` §Overguard and §Common Features of Stat Scaling) | — |
+| D-043 | Eximus | default curves × step factor on absolute level; armor × up to 1.625; b > 100 pure high curve (`JS L7637-7686`) | faction curves from base level 1 (q = L − 1) and a base increase with the step factor of the absolute level, no armor change (E-5.4, E-5.5; `G:slider`, revision 2825620; AC-11) | — |
+| D-044 | Curves | Techrot 0.015/2.1, 13.64/0.72, shield 3.4106; Scaldra, Amalgam, Anarchs on default; Sentient/Murmur/Neutral shield f2 2.0; coefficients `k·√5/5` (`JS L8048-8095`) | table 6.1: page values where page and module differ (Infested health C2, Techrot shield E1, Corrupted shield); Anarchs = Corrupted, stated by the page for health and shields (`W:Enemy_Level_Scaling`; AC-122). The class of a unit can be overridden | User (T-23) |
+| D-045 | Arithmetic | f64 `f1(1 − s) + f2·s`, `round(round(x·100)/100)` to integer, armor `round` (`JS L8096-8125`) | binary32 in the page's order, growth terms blended before the 1 is added (E-5.2, E-5.3; `W:Enemy_Level_Scaling`, revision 2831429; AC-122); pools unrounded; armor `floor` (`G:slider`); UNVERIFIED (OQ-026) | — |
+| D-046 | Faction table | Sentient +Magnetic; Amalgam lacks Magnetic; Scaldra resists Toxin; no overrides; " Infested", " Sentient", UNKNOWN, Infestation match nothing (`JS L5503-5518`) | table 5.1 with `damage_faction` (5.2; `M:dt`, `W:Damage/Overview_Table`); since Update 45 with Fornax Drowners, Sump Dazannah and the Tau modifier (AC-04) | — |
+| D-047 | Unique DR | disabled for all enemies (`unique = "notset"`, `JS L7690`); its `innateDR` data stays on | section 15 where documented; T-28 off removes attenuation, M_dps, adaptation and every flat DR (15.5) | User (T-28) |
+| D-048 | Shield gate | absent (`I:enemy` §5.3) | E-5.25 in MC TTK (`W:Shield` §Shield Gating) | — |
+| D-049 | Overflow | discarded on every layer (`applyDamageLayer`, `JS L13805-13809`) | the excess over overguard carries over without a gate (`W:Overguard`, 33.6 note and §Enemy, against the text of `M:dt`; UNVERIFIED, AC-17, OQ-011); SH overflow fractional and gated (E-5.25) | User (T-44 `overguard_break`) |
 | D-050 | Toxin exceptions | — | `toxin_blocked` (10.2; `W:Treasurer`, `W:Hound`) | — |
-| D-051 | Armor strip option and CP | — | T-07 and every Corrosive Projection in the additive group on the clamped A0 (E-5.10; `W:Corrosive_Projection`, U32 note on `W:Armor`) | User (T-07) |
-| D-053 | Status caps (with `03`) | — | data 4.4; rule CD-07 | User (T-23) |
-| D-055 | SP flat bonuses | — | added before ×2.5 (E-5.4; `G:slider`), UNVERIFIED (OQ-505) | — |
+| D-051 | Armor strip option and CP | option on base armor before clamps, skipped on SP except at the clamps, armor in (0, 200] reset to 200·(1 − d); CP multiplies (`JS L7698-7712`, L8113-8116, L10805-10820) | T-07 and every Corrosive Projection in the additive group on the clamped A0 (E-5.10; `W:Corrosive_Projection`, U32 note on `W:Armor`) | User (T-07) |
+| D-053 | Status caps (with `03`) | `maxProcStacks` caps per-hit procs and live stacks, not DoT damage (`JS L10011-10031`, L10119-10127) | data 4.4; rule CD-07 | User (T-23) |
+| D-055 | SP flat bonuses | not modelled (`I:enemy` §2.6) | added before ×2.5 (E-5.4; `G:slider`), UNVERIFIED (OQ-505) | — |
 
 Rows of this document (range D-501 ... D-599):
 
 | ID | Topic | Inspiration behaviour | Game behaviour (source) | Decision | Toggle |
 |---|---|---|---|---|---|
-| D-506 | Armor-strip immunity | — | Archons are immune to armor reduction (`W:Archon_Hunt` §Tips) | `armor_strip_immune` (9.6) | User (T-23) |
+| D-506 | Armor-strip immunity | none: Archons are stripped by Corrosive, Heat, CP and the option (`JS L10805-10822`) | Archons are immune to armor reduction (`W:Archon_Hunt` §Tips) | `armor_strip_immune` (9.6) | User (T-23) |
 | D-507 | Archon Hunt and other mission health multipliers | — | ×(2 + 0.5·n_party) on health and shields in Archon Hunts; Archimedea and Icebind multipliers (`W:Archon_Hunt` §Restrictions; `G:slider`) | optional mission field (7.5), default none | User (T-23) |
 | D-508 | Hemocyte, Eidolon and Profit-Taker special defences | — | Hemocyte immune to all statuses, outer skin invulnerable (`W:Hemocyte` §Tactics, §Tips); Eidolon shields only take Operator Void damage (`W:Eidolon_Teralyst` §Phase 1), Profit-Taker shield only its displayed type (`W:Profit-Taker_Orb` §Profit-Taker Heist: Phase 3); Eidolons and Archons ignore Warframe-ability debuffs (`W:Eidolon_Teralyst` §General; `W:Archon_Hunt` §Tips) | 4.4, E-5.26, 13.1 | — |
 | D-509 | Juggernaut maw and belly flags | — | body-part table: bodyshots with 4× critical headshot bonus (`W:Enemy_Body_Parts` §Special Body Part Multipliers); `W:Juggernaut` §Damage Reduction: "weakpoints" (wiki-internal conflict) | table flags; UNVERIFIED | — |
@@ -2186,6 +2196,21 @@ X_att = 200000 at τ = 0, 0.5 and 2 s. C_att = C_sec = 100000; Att = **66666.666
 1.5 s), Q = 66666.66666666667 and the peak has decayed to B = 120738.01861018038, D = **55215.96878437218**. Without the typed values:
 200000 each, flag `attenuation_unknown`. With p_att alone: 66666.66666666667 each. T-28 off: 200000 each.
 
+**TV-05-48 Gate edges when HP_max is no whole number (E-5.23, E-5.25, layered pass, T-28 on).**
+A Hokra brother (Health 10000, L0 1, class Default) at L 8 on Steel Path: q = 7, HP_max = **43374.99609375**. Marrow instances
+(exempt, so no resistance) with D^HP = 100000 each, no overguard, no shield. Gate edges e = 39037.996484375, 32532.2470703125,
+28195.247460937502, 19520.7482421875.
+| Instance | Cap | H_dep | HP after | Gates reached |
+|---|---|---|---|---|
+| 1 | 4337.499609375 | **4337** | **39037.99609375** | first |
+| 2 | 6506.2494140625 | **6506** | **32531.99609375** | second (0.749 above the exact edge 32531.2470703125) |
+| 3 | 4337.499609375 | **4337** | **28194.99609375** | third |
+| 4 | 8674.99921875 | **8675** | **19519.99609375** | fourth |
+| 5 | none | 100000 | **0** | — (kill) |
+
+A Sentient of the adaptation group with HP_max = 100001.6 (illustrative) and the same instances: H_dep = **25000, 20000, 20000, 15000**,
+HP = 75001.6, 55001.6, 35001.6, **20001.6**, one gate each.
+
 ## Review notes
 
 Two verifier reviews were applied in this revision. Issues rejected or applied only in part, one line each:
@@ -2224,7 +2249,8 @@ Update 45 round (2026-12-30), ticket SPEC-05, one line per cluster:
   symbol d_exi is gone; EC-05-01, EC-05-18, D-043; OQ-501 closed; TV-05-05, TV-05-07, TV-05-19, TV-05-30 recomputed.
 - AC-14: Default for both new factions, flagged, with the T-23 override (6.1, 6.2, OQ-537).
 - AC-15: three more exempt types, the table of adaptation kinds and the Hokra row (4.1, 4.5, 15.4), TV-05-44. New with it: at an exact
-  edge the lower band of the per-hit cap applies, for the Sentients as well (TV-05-31), because both pages print the bands so.
+  edge the lower band of the per-hit cap applies, for the Sentients as well (TV-05-31), because both pages print the bands so. The gate
+  edges have a tolerance of 0.5·j for the whole-number deduction (TV-05-48).
 - AC-16: check of `EximusHealth` in the data build (4.1), used by E-5.4; OQ-539.
 - AC-17: E-5.25 routes the excess over overguard on; D-049, EC-05-97, TV-05-24; still UNVERIFIED, with the alternative in T-44.
 - AC-122: E-5.2 in the page's order, quoted with its revision; the Anarchs curves are sourced (D-044, D-045, EC-05-13, OQ-503); TV-05-07.
@@ -2246,6 +2272,7 @@ Update 45 round (2026-12-30), ticket SPEC-05, one line per cluster:
 - AC-01 (part of this document): the rows of sections 22 and 23 that cite a patch number were checked against Hotfix 45.0.5.1.
 - Inspiration parity removed: the parity text of 15.5, step 6 of the worked example, reference values in the vectors, T-06 (now T-43 set to
   Viral), and the ids D-501, D-502, D-503, D-504, D-505, OQ-522 and OQ-528. Section 22 keeps the rows that state a decision about the game;
-  D-510 is reworded because unit pages do state such immunities. None of these ids is used again.
+  D-510 is reworded because unit pages do state such immunities. None of these ids is used again. `JS L` and `I:` citations beside
+  a game source or a decision that stays are kept as history (6.5, 15.1, 15.3, 17, 18, 20, EC-05-02 and the first table of 22).
 - Research round three (`round3-open-questions-04-06.md`, `round3-enemies.md`) answers further questions of section 23; tickets SPEC-11b and
   SPEC-13c apply them, not this round.

@@ -2242,8 +2242,11 @@ E-4.15  Melee Duplicate (melee arcane; W:Melee_Duplicate, W:Extra_Hit §Weapon E
             roll with the parent pellet's SC); it is an extra hit for every other rule (on-hit units, no combo)
             (Decision, UNVERIFIED, OQ-419)
   EV      : instances per parent = 1 + p_dup · P(k = 1), P(k = 1) from E-6 (02); on the bug path: melee copies 0,
-            extra hits of that ability per parent 1 + p_dup · P(k = 1), and the duplicated one has the expected value
-            p_dup · P(k = 1) · XH_e(k = 1), the extra hit of a tier-1 parent (not p_dup · P(k = 1) · E[XH_e])
+            extra hits of that ability per parent N_xh,e + p_dup · P(k = 1), N_xh,e of E-4.13 (2 for Toxic Lash with
+            Spores, else 1); procs those of 1 + p_dup · P(k = 1) extra hits (E-4.14: forced, or SC each for Xata's
+            Whisper), because the Spores pair has one proc and the copy one more; the duplicated extra hit has the
+            expected value p_dup · P(k = 1) · XH_e(k = 1), the extra hit of a tier-1 parent
+            (not p_dup · P(k = 1) · E[XH_e])
 ```
 
 Tier-1-only triggering is also implied by the page's optimal-crit formula `CC = (3·CM − 4)/(2·CM − 2)`, which holds
@@ -2257,7 +2260,8 @@ instances but no Duplicate"). The engine takes the slot order from a scenario in
 listed first in the user's buff list; OQ-419). Neither page gives the duplicate's damage or proc; "two ... instances"
 is read as two equal instances of the ability, so the duplicate repeats the copied extra hit's value and status rule
 (E-4.15 bug path; Decision, UNVERIFIED, OQ-419; TV-04-28; `08` TV-08-28 uses the same value). With Spores on the target
-(§6.1) the copy adds one extra hit and one proc to the pair, not two (Decision, UNVERIFIED, OQ-466).
+(§6.1) the copy repeats the one hit of the pair that carries the proc, so it adds one extra hit and one proc, not two
+(Decision, UNVERIFIED, OQ-466; TV-04-69).
 
 **No general ban on recursion (AC-143; holds for all of §6).** Hotfix 45.0.3 "Removed the ability for all Status Chance
 effects to trigger recursively". Hotfix 45.0.4 "Reverted the Status Chance Recursion change from Hotfix 45.0.3, as it had
@@ -2271,7 +2275,9 @@ When a combined status with 10 live stacks is applied again by the weapon, a 0-d
 one of its two components, at most once per damage instance (`W:Primary_Debilitate` §Notes, rev 2832163; trigger rule:
 `02` E-2.17b). Each component has probability 1/2: UNVERIFIED, no game source gives the odds, only the inspiration does the
 same (JS L10621-10639; `02` OQ-232). Because the proc comes from an extra hit, its Slash (from Rend), Heat, Toxin and
-Electricity DoTs triple-dip faction (`W:Primary_Debilitate` §Notes; `W:Extra_Hit` §Weapon Effects, without Slash). The seed
+Electricity DoTs triple-dip faction (`W:Primary_Debilitate` §Notes; `W:Extra_Hit` §Weapon Effects, without Slash). `02`
+E-2.17b does not yet have Bind and Rend among its triggers, although the page says that the arcane works on them (finding
+R3-QA-10 of `round3-open-questions-00-03.md`, ticket SPEC-11a); until it does, no Slash comes from this rule. The seed
 of such a proc is not defined by the wiki (a 0-damage extra hit cannot be its seed); `03` owns the tick. Register row
 D-073 now says "three times" (adopted from OQ-414); the seed stays UNVERIFIED (`03` OQ-313).
 
@@ -2327,7 +2333,9 @@ E-4.29  Damage echo of Takedown (Brysko; input BI-05 of 10 §5.2, off by default
                 (UNVERIFIED, flagged: OQ-467, IGT-26)
   ι           : every damage instance of the player's weapons on the target: direct, radial, extra hit, DoT tick, Heat
                 pulse, Blast hit; never an earlier pulse
-  type        : True on HP, Shield Drain on SH, one instance per layer; innate_dr of 05 §4.5 (0 with T-28 off)
+  type        : True on HP, Shield Drain on SH, one instance per layer
+  innate_dr   : 05 §4.5 (0 with T-28 off). D_ι already holds it once (R_ℓ, 05 E-5.20), so it counts twice in an echo on
+                the target that was hit (Decision, UNVERIFIED, OQ-467); no other unique DR acts on the pulse (below)
 ```
 
 - **Stated by the page.** Damage to levitated enemies "is accumulated over 1 second at ... 50% of the original damage
@@ -2340,6 +2348,13 @@ E-4.29  Damage echo of Takedown (Brysko; input BI-05 of 10 §5.2, off by default
   time: type modifier, Viral, Magnetic, vulnerability, faction, crit, body part and every weapon-side factor; they are
   already in D_ι. It is no hit of the weapon: it triggers no extra hit, no on-hit or on-status effect and no combo, and it
   is not echoed itself (Decisions, UNVERIFIED, OQ-467).
+- **Damage reduction.** The page says that the spread damage "is still affected by units with innate Damage Reduction" and
+  makes no exception for the target that was hit, and Hotfix 45.0.3 (next point) took back only armor. So `innate_dr` acts
+  on the hit and again on its echo. Everything else acts once, inside D_ι, and not on the pulse: `dr_class`, `status_dr`,
+  `part_dr` and the Guardian aura (the other factors of R_ℓ), attenuation per hit and per second (`05` §15.1, §15.2; the
+  pulse does not count towards that limit either), M_dps (§15.3) and adaptation (§15.4). In the terms of `05`
+  E-5.20 a pulse is a special instance without a class, and no status instance. The page does not say which kinds of
+  reduction it means (Decisions, UNVERIFIED, OQ-467).
 - **Before or after mitigation.** No page states the stage, so it is flagged. Default: after, the damage as displayed. The
   best hint is the note of Hotfix 45.0.3: "Shared damage is no longer doubly mitigated by enemy armor"
   (`W:Update_45:_Tau` rev 2839353), which reads as once, on the original hit. The alternative takes D_ι before armor.
@@ -2355,7 +2370,8 @@ E-4.30  Echo in the evaluators (r_ℓ = u_e · p_echo · (1 − innate_dr[ℓ]);
   MC, views   : one accumulator per view; at each t_m the pulse r_ℓ · (accumulator) lands, then the accumulator is 0
   layered     : two accumulators, for the amounts deducted from SH and from HP. At t_m the SH part is deducted from
                 shields only, and what exceeds them is lost (Decision); the HP part goes to health as True damage, past
-                shields and without the shield gate (05 E-5.15, E-5.25). No accumulation and no pulse while OG > 0.
+                shields and without the shield gate (05 E-5.15, E-5.25; the rounding, the per-hit cap and the health gates
+                of E-5.25 hold for it as for any deduction). No accumulation and no pulse while OG > 0.
   place in the event order: last in P2 of 03 §7.1 (scheduled damage due at t_m). An instance at t_m itself belongs to
                 pulse m + 1
   credit      : a pulse is credited to the instances it repeats, in proportion to D_ι; own source line "echo"
@@ -2872,7 +2888,7 @@ Tap and the other independent multipliers are D-403.
 | OQ-451 | Gladiator set: does the bonus count the full combo multiplier (table of 2026-12-23) or one tier less (table until rev 2723069)? | full, `0.10·N·M(c)` (E-4.19) | IGT-83; at 1× combo one Gladiator mod shows whether the bonus is +10 % or 0 |
 | OQ-465 | Slot `magazine_element`: does Reconifex Active Reload yield to Resupply and Demonium, or do both extra hits appear? Does Sangodae share the slot? | Reconifex yields; Sangodae separate (both `guess`) | IGT-27 (Sangodae with Resupply Heat); Reconifex after a perfect reload with Resupply Cold and with a Demonium rune: count the extra hits |
 | OQ-466 | Toxic Lash on a target with Spores: do both extra hits count for on-hit effects? Does Melee Duplicate copy one of them or both? | both count; one | Secondary Enervate counter on a Spore-infected target; count the Toxin numbers of a yellow melee crit |
-| OQ-467 | Takedown: is the pulse taken from the damage after or before armor? Is it multiplied by Viral or a vulnerability again, and does a pulse feed the next one? | after armor (`W:Update_45:_Tau`, Hotfix 45.0.3: "no longer doubly mitigated by enemy armor"); no; no | IGT-26, once more with 10 Viral stacks on the target, and the pulse after a second without own damage |
+| OQ-467 | Takedown: is the pulse taken from the damage after or before armor? Is it multiplied by Viral or a vulnerability again, and does a pulse feed the next one? Does innate damage reduction count a second time on the target that was hit, and do class or status reduction, attenuation or M_dps act on the pulse? | after armor (`W:Update_45:_Tau`, Hotfix 45.0.3: "no longer doubly mitigated by enemy armor"); no; no; innate reduction twice, the others only inside the hit (§6.7) | IGT-26, once more with 10 Viral stacks on the target, and the pulse after a second without own damage; once more on an enemy with innate reduction and no armor or its armor stripped: pulse over displayed damage at Str 1 is 0.50 · (1 − `innate_dr`) or 0.50 |
 | OQ-468 | Do Toxic Lash, Xata's Whisper, Resupply, Silken Stride, Demonium, Gastroparesis and Reconifex see the procs of their own parent hit, as Sangodae does? | no (`xh_sees_parent_procs = false`, `guess`) | IGT-21 |
 | OQ-469 | Resupply: does a second pack of another element, looted after the first shot, add a second extra hit ("can gain an additional bonus", `W:Resupply` rev 2823131), and how many can run together? | not modelled: one element in BI-03 | Resupply Heat, fire once, loot a Cold pack: count the extra hits and their types |
 
@@ -3187,6 +3203,8 @@ CO. Ceramic Dagger "Spectral Dagger" (350, `universal_only`; the form's +1.00 be
 Gun (0.30), one pellet: each extra hit **390.0**; direct expected value without Spores **390.0** and 1 Toxin proc, with
 Spores **780.0** and still **1** proc with tick `390 × 0.5 × 1.3` = **253.5**. Three such pellets with Spores: **6** extra
 hits, **2340.0** direct, **3** procs. Melee (0.60) with Spores: 2 × 780 = **1560.0** direct, one proc with tick **507.0**.
+Melee Duplicate on the bug path with Spores (E-4.15; inputs of TV-04-28: H_w = 100 at k = 0, F = 0, CC 0.6, CDM 2.0, rank 5,
+p_xh = 0.60): **2.6** extra hits and **1.6** forced Toxin procs per parent, extra-hit damage `2 × 96 + 72` = **264.0**.
 
 **TV-04-70: order of Sangodae's extra hit (§6.2, `xh_sees_parent_procs`; same scenario as `03` TV-03-47).** Clean target,
 neutral types, no armor, F = 0, health view. One pellet deals 100 and applies a forced Viral proc (Vir(1) = 2). Sangodae
@@ -3198,7 +3216,9 @@ it sees only its own parent's proc. EV with a rolled Viral chance of 0.5 instead
 **TV-04-71: damage echo of Takedown (E-4.29, E-4.30).** Four shots per second from t = 0, each 500 on health before armor,
 arm_t = 0.5, so 250 dealt; innate_dr = 0, u_e = 1. The second [0, 1) holds 1000 dealt.
 - Pulse at t = 1: Str 1.0 → **500.0** (alternative, before armor: 1000.0); Str 1.3 → **650.0**; Str 2.4 → **1000.0** (cap 1,
-  not 1.20). With innate_dr[HP] = 0.2 and the same 1000 dealt, Str 1.0: **400.0**. Overguard: **0**.
+  not 1.20). Overguard: **0**.
+- innate_dr[HP] = 0.2, Str 1.0: each shot deals `500 × 0.5 × 0.8` = 200, the second 800, the pulse `0.5 × 0.8 × 800` =
+  **320.0** (400.0 if the reduction counted once). With status_dr = 0.5 besides, the pulse is the same.
 - Str 1.0, armor view: steady `1000 × 1.5` = **1500.0** DPS. Window T_end = 20: 81 shots (t = 0 to 20) land 20,250, the 20
   pulses return the 80 shots before t = 20 and add 10,000: **30,250**. T_end = 2.5: 11 shots land 2,750, the pulses at 1
   and 2 add 1,000: **3,750**.

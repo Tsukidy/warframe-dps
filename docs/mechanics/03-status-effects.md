@@ -908,7 +908,7 @@ alternative (OQ-312, IGT-200 (a)). Before 2026-12-30 this document had the alter
 | G members that test a target condition (Mecha Empowered mark, Vauban incapacitation, Dual Coda Torxica spores) | first dip once in G as the inducing hit saw it; second dip M_tick at each tick (§9.4) | `W:Mecha_Empowered` §Notes (rev 2813287); `W:Vauban/Abilities/Passive` (rev 2761830); `W:Dual_Coda_Torxica` §Notes (rev 2810304) |
 | faction F | twice (seed and tick) | §9.1 |
 | crit tier as rolled, incl. Cold and Puncture effects on that roll, head crit, stealth term | yes (c_k, in the seed) | Damage/Calculation lines 617, 632-635; DoT page line 177; OQ-017 |
-| body part, weak-point and headshot bonuses | yes (Part_dot = Part, in the seed); the headshot bonuses ΣHS a second time on Electricity and Gas ticks (HS_p, §9.3) | `W:Damage_over_Time` §DoT Damage Scaling (rev 2839193); seed placement OQ-301; `W:Primary_Deadhead` §Tips (rev 2812724) |
+| body part, weak-point and headshot bonuses | yes (Part_dot, in the seed); the headshot bonuses ΣHS a second time on Electricity and Gas ticks (HS_p, §9.3) | `W:Damage_over_Time` §DoT Damage Scaling (rev 2839193); seed placement OQ-301; `W:Primary_Deadhead` §Tips (rev 2812724) |
 | overguard multiplier M_OG (Secondary Fortifier) | yes, on overguard only (M_OG,p) | §9.4 |
 | Sonar spots | yes, in the seed; a second time on Electricity and Gas ticks (SP_p, §9.3) | `W:Sonar`, introduction (rev 2822948; D-095; the DoT page and `W:Damage/Slash_Damage` §Increasing Slash Proc Damage say no, pre-rework text) |
 | Detect Vulnerability spots | no (flagged) | `W:Damage_over_Time` §DoT Damage Scaling (rev 2839193); `W:Damage/Slash_Damage` §Increasing Slash Proc Damage (rev 2838019); §9.1, OQ-312 |

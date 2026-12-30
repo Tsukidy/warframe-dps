@@ -1510,7 +1510,7 @@ UNVERIFIED (OQ-753); the limit of 3 is not modelled, because no source gives the
 | Attack (data) | Kind | Rules |
 |---|---|---|
 | `Throw`, `Charged Throw` | throw (direct, `Thrown`) | own CC, SC, ForcedProcs; CO applies, `adding` 1.0, thrown quickly or charged (`WF` r407 to r422, `04` §2.14); combo gain 1; M_b for Blood Rush; Power Throw and the two-bucket rule (`04` 3.4) with throw index n_thr; no heavy flag; `anim_read` (Melee Animosity benefit without consumption, 7.5) |
-| `Throw Recall Explosion`, `Charged Throw Recall Explosion` | explosion, heavy | the heavy-input detonation: radial (E-7 radial Part), × M_h, spends combo, heavy-only bonuses and crit doubling (standing throw), CO `none`, two-bucket (`04`). No falloff, except on Kestrel and Kestrel Prime: linear from 100 % to 60 % at the edge (their pages, r2786836 and r2815891; the module has none, so the data build adds it) |
+| `Throw Recall Explosion`, `Charged Throw Recall Explosion` | explosion, heavy | the heavy-input detonation: radial (E-7 radial Part), × M_h, spends combo, heavy-only bonuses and crit doubling (standing throw), CO `none`, two-bucket (`04`). No falloff; Kestrel and Kestrel Prime: linear from 100 % to 60 % at the edge by default, flagged (`conflict`, below, OQ-755) |
 | `Throw Bounce Explosion`, `Charged Throw Bounce Explosion` | explosion, not heavy | Volatile Rebound / Volatile Quick Return explosions (50 % of the heavy explosion): expected weight p_vol, no combo multiplier, no spending, no gain, no forced procs except data ForcedProcs, falloff from data, crit doubling always (bug), `anim_read`. Wolf Sledge: innate, weight 1 (E-7.48) |
 | `Slam Attack`, `Heavy Slam Attack` | 9.2 | |
 | `Normal Attack` | melee swings with the stance loop | |
@@ -1535,11 +1535,14 @@ E-7.48 Wolf Sledge in glaive_cycle (AC-107):  as E-7.36, with
            strike, without any mod; no M_h, no spending, g = 0; heavy_crit2 yes (`known_bug`, intended no)
          detonation `Throw Recall Explosion`: heavy, as above
          Glaive-only throw mods (Power Throw, Rebound, the Volatile mods …) cannot be equipped
-E-7.49 Orvius, quick throw (AC-151):  release at τ_n
+E-7.49 Orvius, quick throw (AC-151):  as the quick-throw variant of E-7.36 (release at τ_n), with
          throw hit `Throw` at τ_n (+ d/v), gain 1
+         Volatile explosion `Throw Bounce Explosion` at the throw hit time, after the throw's gain, weight p_vol, as in
+           E-7.36 (0 without a Volatile mod; Decision, UNVERIFIED, OQ-749)
          hover ticks at the throw hit time + 1, 2 and 3 s: one `Hover Attack` instance each (table 9-C), g = 0
-         explosion at the throw hit time + 3 s, after the third tick: the attack `Throw Recall Explosion` (forced Cold, no
-           falloff), but not as a heavy: no M_h, no spending, no heavy bonuses; CO none
+         explosion at the throw hit time + 3 s, after the third tick, in the place of the heavy detonation: the attack
+           `Throw Recall Explosion` (forced Cold, no falloff), but not as a heavy: no M_h, no spending, no heavy bonuses;
+           CO none
          cycle = max(1 / FireRate_Throw, 3 s)
 ```
 
@@ -1561,6 +1564,14 @@ explosion per throw on a single target, and the run of consecutive throws for Po
 chance (25 / 50 / 75 / 100 % by rank, `W:Volatile_Rebound` stats table). Melee Animosity: ground throws and Volatile
 explosions benefit but do not consume stacks (bug, `W:Melee_Animosity` lines 46-47): flag `anim_read` (7.5); the
 throw is not `heavy`, so it never consumes. Worked numbers: TV-07-20.
+
+**Falloff of Kestrel and Kestrel Prime (conflict).** Both pages give the explosion of a heavy attack in flight "linear
+Damage Falloff from 100% to 60%" (§Characteristics, `W:Kestrel` r2786836, `W:Kestrel_Prime` r2815891). Against this stand
+the module (`Falloff` Reduction 0 on both recall explosions, 0.4 only on the bounce explosions, r2839255) and the patch
+history of the Kestrel page: Update 29.5 "Removed falloff from Throw Explosion and Charged Throw Explosion damage". The
+sentence may therefore be out of date or describe the bounce explosion. The page value is the default (`00` §1.4), as an
+override in the data build over the radius of the record, and it is flagged; the alternative is no falloff, as on every
+other glaive (UNVERIFIED, OQ-755). At the centre (d_aoe = 0) both give the same damage.
 
 **Wolf Sledge (AC-107).** "While traveling outward, the projectile produces a 5 meter explosion on each strike";
 "Hits contribute to the combo multiplier. Explosion hits do not"; "Cannot use the Glaive-exclusive 'Thrown Melee' mods"
@@ -1585,6 +1596,9 @@ verdict ("3 hits of ~10 damage", `WF` r416) agree, and by ruling R-G they beat t
 the module's (CC 0.20, CDM 2.2, SC 0.60). UNVERIFIED (OQ-749): the damage type of the 10 (Slash on the page, the
 default; Cold in the module); which data attack the final explosion is ("guaranteed Cold proc", "No Damage Falloff" fit
 `Throw Recall Explosion`, 586 Blast, and not `Throw Bounce Explosion`, 293); that this explosion counts as no heavy.
+The Volatile mods fit the Orvius (§Characteristics), and both its page and `W:Volatile_Rebound` (§Tips, r2836746) call its
+homing throw ideal for Volatile Rebound, so the Volatile explosion of E-7.36 stays, once at the throw hit. That the
+contact which starts the hover counts as a bounce for the mod is UNVERIFIED (OQ-749).
 A second contact of the disc on its way back happens only "with the right angles" (`WF` r415) and is not counted. The
 charged throw follows E-7.36. Worked numbers: TV-07-41.
 
@@ -1793,8 +1807,8 @@ on heavy 1 and 3 × 400 % on heavy 2. Four things agree:
 - no page or record names a doubled first heavy for this weapon.
 
 The entry's 400 % is not used, because the page gives the explosion a fixed 218 that only Slam Damage raises. This is an
-inference from the page and the data, without a test (`inferred`, IGT-52). E-7.40 rule 1 takes the entries "as given" and
-does not yet carry the exception; for this weapon the present paragraph decides. TV-07-38.
+inference from the page and the data, without a test (`inferred`; the test is in OQ-746). E-7.40 rule 1 takes
+the entries "as given" and does not yet carry the exception; for this weapon the present paragraph decides. TV-07-38.
 
 **Edun's explosion.** It follows "1 second after collision" with a radius of 5 m (`W:Edun` §Heavy Attack; the module has
 0.8 s and 4 m, so both are flagged) and falloff from data. It uses the M_h of its heavy.
@@ -1825,8 +1839,18 @@ still in the pool; T-41 lowers the share of ticks that hit.
 E-7.51 Disc Aura:  duration D_disc = min(10 s · M, 100 s),  M = M(c⁻) of the heavy that launched the disc
          one tick every 0.8 s / (1 + ΣAS) from the explosion on, the first after one interval, until D_disc ends or a
          heavy calls the disc back; at the end of D_disc the state is `in` again
+       zenistar_disc fixed by the user (8.1):  no strike changes the state, and D_disc is not used
+         `out`:  every strike uses row `out`; no heavy launches or calls back the disc, so no `Disc Impact` and no
+                 `Disc Explosion`; the aura ticks at k · 0.8 s / (1 + ΣAS), k = 1, 2, …, to the end of the window
+         `in`:   every strike uses row `in`; every heavy launches the disc, with `Disc Impact` and `Disc Explosion`, and
+                 the disc counts as back at once; no aura
 ```
 
+- *Fixed states.* These rules are a Decision (UNVERIFIED). `out` stands for a disc launched before the window whose
+  duration covers it (up to 100 s at M ≥ 10); under a heavy plan both states are idealised, because in the game every
+  heavy changes the state.
+- *Direct selection.* `Attacks While Disc Deployed` and `Disc Aura` run `light_loop` with `zenistar_disc` fixed to `out`,
+  `Disc Impact` and `Disc Explosion` run `heavy_loop` with the default `zenistar_disc` (Decision).
 - *The blade.* The module lists 130 (13 Impact, 13 Puncture, 104 Slash) with the disc out, the page says "heat is
   replaced by physical damage of the same amount" (`W:Zenistar` §Trivia, r2829370), which reads as 298. Nothing dates the
   two. The module's 130 is kept and flagged (`conflict`; AC-109). It equals the weapon's total before Update 26 ("Damage
@@ -2129,8 +2153,8 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 | EC-07-81 | Lesion's attack-speed buff and the Ruvox Incarnon form's −35 % multiply the attack-speed bucket instead of joining it. | E-7.2; TV-07-33 |
 | EC-07-82 | Gunblade combo gain is a weapon's own rule: Redeemer 1 and Redeemer Prime 5 per shot that hits (20 with True Punishment at max rank, `known_bug`, intended 10), Vastilok, Sarpa and Stropha 1 per pellet or bullet. | E-7.13; BP-14; OQ-704; TV-07-34 |
 | EC-07-83 | Warfan slams hit twice: a normal slam is 2 × `Slam Attack`, a heavy slam is `Heavy Slam Attack` + `Slam Attack`, the second hit without the combo multiplier and without heavy bonuses. | 9.2; AC-106; OQ-747; TV-07-39 |
-| EC-07-84 | Wolf Sledge's throw explodes on every outward strike without any mod (777 Blast beside the 777 hit). Orvius' quick throw hovers for 3 s: three ticks of 10 with CO on the throw's 215, then the explosion. | 9.4; AC-107, AC-151; OQ-749; TV-07-41 |
-| EC-07-85 | Zenistar changes with its disc: light strikes 298 with the disc in, 130 (flagged) with the disc out, plus an aura of 50 Heat every 0.8 s (flagged) for 10 s × M, at most 100 s. Contact, explosion and aura take neither the combo multiplier nor Killing Blow; CO acts on the contact only. | 9.7, E-7.51; AC-109, AC-110; OQ-750; TV-07-40 |
+| EC-07-84 | Wolf Sledge's throw explodes on every outward strike without any mod (777 Blast beside the 777 hit). Orvius' quick throw hovers for 3 s: three ticks of 10 with CO on the throw's 215, then the explosion; a Volatile mod adds its explosion at the throw hit. | 9.4; AC-107, AC-151; OQ-749; TV-07-41 |
+| EC-07-85 | Zenistar changes with its disc: light strikes 298 with the disc in, 130 (flagged) with the disc out, plus an aura of 50 Heat every 0.8 s (flagged) for 10 s × M, at most 100 s. Contact, explosion and aura take neither the combo multiplier nor Killing Blow; CO acts on the contact only. With the state fixed by the user no heavy changes it: `out` has the aura for the whole window, `in` never. | 9.7, E-7.51; AC-109, AC-110; OQ-750; TV-07-40 |
 | EC-07-86 | One `Ragdoll` entry in each heavy of the Jat Kusar is its 218 Blast explosion, not a strike: direct strikes 4× and 12×, as the class. | 9.7; OQ-746; TV-07-38 |
 | EC-07-87 | Caustacyst's pool ticks once per second for 8 s with melee damage mods only, no crits and a fixed status chance; its wave takes universal damage only. | 9.7, E-7.50; AC-93, NF-8; OQ-748; TV-07-42 |
 | EC-07-88 | A slide with the Dabormu forces one Tau proc and a Knockdown through its orb, which has no published damage. | 9.3; NF-9; OQ-753 |
@@ -2238,12 +2262,13 @@ checks can also be read from the inspiration's "More details" log, `08`).
 | OQ-746 | Unique shockwaves: Azothane's Block shockwave 85 or 170; do faction bonuses reach it and Jat Kusar's explosion; the status chance of that explosion; are the 400 % `Ragdoll` entries of Jat Kusar's heavies in the stance data direct strikes, or the explosion itself (its page: "direct hits only knock enemies down, while the explosions ragdoll"; class heavy 1 is 4×, the entries sum to 8×)? | 85; yes; 0.19 locked, as the weapon's `Slam Attack` (alternative 0); direct strikes, as E-7.40 rule 1 takes them, with the explosion added | IGT-52; Azothane and Jat Kusar with and without a Bane mod; the number of damage numbers of Jat Kusar's first heavy and their size without mods (218 × 4 = 872 once or twice, and 218); Blast procs in 50 heavies without mods (9.5 expected, or none) |
 | OQ-747 | Warfan slams: combo gain of the second hit (normal and heavy slam), the time between the hits, and whether "the stats of a normal slam" also excludes the heavy bonuses | normal slam 1 point per hit, second hit of a heavy slam 0; both at the slam's time; excluded | IGT-53 (Gunsen: 480 and 320); the combo counter after one normal slam on one enemy (1 or 2); the second number of a heavy slam at 12× (320 or 3,840) |
 | OQ-748 | Caustacyst: how long does a pool last (page 8 s, module 4 s); do the pools of successive heavies tick side by side; does a pool take the combo multiplier; where does the wave reach 0 (page 37.5 m, module 35 m) | 8 ticks; yes; yes; 37.5 m | one heavy on a held target: number of ticks of 98; two heavies 2 s apart: numbers per second; one heavy at 12×: 98 or 1,176 per tick |
-| OQ-749 | Orvius, quick throw: the type of the 10 per tick (Slash or Cold); which data attack the final explosion is and whether it counts as a heavy; the damage bucket of the ticks | Slash; `Throw Recall Explosion` (586), no heavy; as the throw (`two_bucket`) | quick throw on one target without mods: the three numbers and their type, then 586 or 293; the combo counter before and after; the ticks with Pressure Point alone |
+| OQ-749 | Orvius, quick throw: the type of the 10 per tick (Slash or Cold); which data attack the final explosion is and whether it counts as a heavy; the damage bucket of the ticks; does a Volatile mod explode at the contact that starts the hover | Slash; `Throw Recall Explosion` (586), no heavy; as the throw (`two_bucket`); yes, once with weight p_vol | quick throw on one target without mods: the three numbers and their type, then 586 or 293; the combo counter before and after; the ticks with Pressure Point alone; one quick throw with Volatile Rebound at rank 3: a further 293 at the contact, or none |
 | OQ-750 | Zenistar: blade damage with the disc out (module 130, page "the same amount", so 298), also on the heavy that calls the disc back; the interval of the aura (page 0.8 s, module 1.2 per second) | 130, on that heavy too; 0.8 s | one light strike without mods, disc in and disc out (298 and 130, or 298 twice); the heavy that calls the disc back (780 or 1,788 at 1×); aura ticks in 20 s |
 | OQ-751 | Shield throws: base damage (Cobra & Crane 10, Prime 20, Sigma & Octantis 375 or 116), their types, crit and status values, and whether the combo-scaled bonuses act on the first two | 10, 20, 375 with the shares and stats of 9.7; no | one aerial throw per weapon without mods; crit rate with Blood Rush at 12× |
 | OQ-752 | `Glass Explosion` of Vitrica and Vitrica Prime: do physical and elemental mods act on the shattered enemy; its status chance; CO on the Vitrica; the combo multiplier on the Prime | each weapon's own page; where it is silent, the page of the other | shatter one glassed enemy with each weapon: without mods (999), with one elemental mod, with Condition Overload and 2 statuses, and by a heavy slam at 2× |
 | OQ-753 | Dabormu's slide orb: does it deal damage, and how many Tau procs does one orb apply to one enemy? | none; one | one slide past a target without mods: numbers and Tau stacks |
 | OQ-754 | Does one heavy of the Corufell fire one or two projectiles? | one | IGT-56: one number of 600, or two |
+| OQ-755 | Kestrel and Kestrel Prime: does the explosion of a heavy attack in flight lose damage with distance (pages: 100 % to 60 %), or not (module Reduction 0; Update 29.5 removed it)? | 100 % to 60 %, flagged; alternative: no falloff | detonate a charged Kestrel throw without mods beside two targets, one at the centre and one 3.5 m away: 504 twice, or 504 and about 328 (linear over the module's 4 m) |
 
 ---
 
@@ -2580,6 +2605,8 @@ Launching heavy at 12×: blade 298 × 6 × 12 = 21,456, disc 75 + 350 = 425, tog
 on the disc: 26,556). The heavy that calls the disc back at 1×: 130 × 6 = **780**. `Disc Impact` with CO C = 1.60: 75 +
 780 × 1.6 = **1,323**. D_disc at M = 1, 5, 9, 10, 12: 10, 50, 90, 100, 100 s. Aura without attack speed: 12 ticks in 10 s,
 50 / 0.8 = **62.5** per second (module rate: 60); with ΣAS 0.55 one tick every 0.516129 s, 19 ticks in 10 s.
+State fixed to `out`, `light_loop`, window [0, 20]: 25 aura ticks (0.8 s to 20 s), **1,250** Heat; with ΣAS 0.55 38 ticks,
+**1,900**. State fixed to `in`: every heavy at 12× deals **21,881**, no aura.
 
 **TV-07-41 Wolf Sledge and Orvius throws (E-7.48, E-7.49).** Wolf Sledge, Killing Blow ΣWU 0.60: CT_g = 0.75 / 1.6 =
 **0.46875 s**; IC 0, η 0: 42 releases in (0, 20] (last 19.6875), each with c⁻ = 1 at the detonation. Without damage mods one
@@ -2588,7 +2615,8 @@ Primed Pressure Point and Arcane Arachne (A_m = 1.65, A_w = 1.50, `two_bucket`):
 1.20: throw 0.19 × 2.20 = **0.418**, impact explosion and detonation 0.19 × 3.40 = **0.646**.
 Orvius, quick throw, no attack speed: 1 / 0.75 = 1.333 s < 3 s, so the cycle is **3 s**; in [0, 20] 7 throws, 20 hover
 ticks and 6 explosions. One cycle without mods: 215 + 3 × 10 + 586 = **831**. With CO C = 1.60: throw 559, each tick 10 +
-215 × 1.6 = **354**, explosion 586, together **2,207**.
+215 × 1.6 = **354**, explosion 586, together **2,207**. With Volatile Rebound at rank 3 (p_vol = 1) its 293 come on
+top: **1,124** and **2,500**.
 
 **TV-07-42 Flags and buckets of table 9-C (9.7).** M_h = 12, non-crit, no CO. Primed Pressure Point 1.65 and Killing Blow
 1.20: Syam's first wave 500 × 2.65 × 12 = **15,900** (`heavy_A` no; with it 23,100); one spine of Arum Spinosa's first heavy

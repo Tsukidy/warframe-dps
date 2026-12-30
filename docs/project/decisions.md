@@ -44,8 +44,8 @@ Nothing about the product waits for the owner. The log has the questions and his
 | 2026-12-28 | The wiki has the final say on every game rule and number (ruling R-F). |
 | 2026-12-28 | Recent tested data in a reputable spreadsheet is relied on until proven false (ruling R-G, given after R-F and adding to it). |
 
-The rest of this section is the source order in full. It binds everyone who writes or changes a game rule or a number. It stands here until
-ticket SPEC-00 writes it into `docs/mechanics/00-overview.md` section 1.4; until then it replaces the order given there.
+The rest of this section is the source order in full. It binds everyone who writes or changes a game rule or a number. Since 2026-12-30
+`docs/mechanics/00-overview.md` section 1.4 holds the order for the spec.
 
 ### 2.1 R-F, the wiki
 

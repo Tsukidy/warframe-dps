@@ -13,7 +13,7 @@ the final say (R-F), and recent tested spreadsheet data comes before untested en
 | Section | Ticket |
 |---|---|
 | 1 Failing checks | T01d; the owners behind the `doc-check` names (C-18): DES-7 |
-| 2 Contract requests | Ruled on with OPEN-1 (closed 2026-12-30), which also did the renumbering; C-4 and C-12: T01d; the D-028 row behind C-17: `00` done with SPEC-00, `03` with SPEC-03 |
+| 2 Contract requests | Ruled on with OPEN-1 (closed 2026-12-30), which also did the renumbering; C-4 and C-12: T01d; the D-028 row behind C-17: done with SPEC-00 (`00`) and SPEC-03 (`03`) |
 | 3 T03 review issues | T03; item 15 (ownership map): DES-7 |
 | 4 Items left undone | T03; the lint-engine list of T01c: T01d; the full rule tables: T03b and T03c |
 | 5 Spec | The recheck of the last converge round: SPEC-99a and SPEC-99b, inside the final recheck SPEC-98a to SPEC-99c; the `OQ-` items: SPEC-11a to SPEC-11c (check against the wiki), then HUMAN-1 (tests) |
@@ -22,7 +22,8 @@ the final say (R-F), and recent tested spreadsheet data comes before untested en
 ## 1. Failing checks on the branch head
 
 `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo xtask gen-ts --check`,
-`cargo xtask gen-schema --check` and `cargo xtask lint-engine` pass. These fail, all expected, all fixed by T01d:
+`cargo xtask gen-schema --check` and `cargo xtask lint-engine` pass. These fail, all expected, all fixed by T01d. The numbers below are those of November: round 2 of the tickets (2026-12-30) retired toggles
+T-04, T-06 and T-21, so `00` §6.1 lists 41 now, and removed many `Compat` rows from the spec. T01d counts again.
 
 - `cargo xtask spec-sync --check`: 16 problems. 14 are `TOGGLE_MAP` drift (T-30 … T-32 still carry the old proposal
   numbering, T-33 … T-43 have no entry; spec 00 §6.1 lists 43 toggles, `TOGGLE_MAP` has 32). 2 are compat flags:
@@ -179,7 +180,7 @@ A later task (T07, T08b, T14) that needs more rule rows would have to edit the T
 
 ## 5. Spec
 
-Since 2026-12-28 tickets carry both points. The spec work has 48 open tickets of the 154 open in all; eleven of them are in progress in round 2 (`continuation.md` §5
+Since 2026-12-28 tickets carry both points. The spec work has 37 open tickets of the 142 open in all; eight of them are in progress in round 3 (`continuation.md` §5
 has the list and says what can start). The recheck of the first point is part of SPEC-98a to SPEC-99c, which come after the topic tickets, SPEC-13, SPEC-11a to SPEC-11c and SPEC-12.
 SPEC-11a to SPEC-11c check the open questions of the second point against the wiki; what they leave open goes to HUMAN-1. The gap analysis, which found that nobody had
 that second task, is [`gap-analysis-2026-12.md`](gap-analysis-2026-12.md).

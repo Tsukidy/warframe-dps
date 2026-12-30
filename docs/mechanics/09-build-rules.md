@@ -72,7 +72,10 @@ As overview section 0.2, plus:
 | `W:Semi-Pistol_Cannonade`, `W:Semi-Shotgun_Cannonade` | fetched for this document on 2026-11-23 and cached in `research/external/cache/wiki/` |
 | `W:Haalvu`, `W:Dual_Heat_Swords` | fetched for the review on 2026-11-24 and cached in `research/external/cache/wiki/` |
 
-Line numbers `L<n>` after a `W:` key refer to the cached raw wikitext file.
+Line numbers `L<n>` after a `W:` key refer to the cached raw wikitext file (page revisions of November 2026). Citations
+written for Update 45 (2026-12-30) name the section and the revision id instead ("rev."). The module revisions read for
+that round are 2839401 (`Module:Mods/data`), 2838308 (`Module:Arcane/data`), 2839253, 2839254, 2839255 and 2839256
+(`Module:Weapons/data/primary`, `secondary`, `melee`, `archwing`), and WFCD warframe-items `v1.1276.74`.
 
 ### 1.3 Inputs
 
@@ -85,7 +88,7 @@ Line numbers `L<n>` after a `W:` key refer to the cached raw wikitext file.
 | Arcane record | a | `M:Arcane`: `Type`, `MaxRank`, `InternalName`; per-rank text `PE:Arcane` `levelStats` | `DS:wiki` §5 |
 | Riven coefficients b and the value formula | `riven_coeff`, `riven_value` | `04` §8.2-8.3 (E-4.18); PE riven `upgradeEntries` | owned by `04` |
 | Riven trait signs, class availability, splice recipes | – | hand-authored from `W:Riven_Mods` L809-1046, L1294-1398 | no data module (`DS:wiki` §4) |
-| Incarnon perk table | – | hand-authored from `W:<Weapon>_Incarnon_Genesis` pages and native weapon pages | absent from every data source (`DS:wiki` §3, `DS:wfcd` §2.5, `DS:pe` §1.6) |
+| Incarnon perk table | – | hand-authored from `W:<Weapon>_Incarnon_Genesis` pages and native weapon pages; the full list (456 perks of 53 weapon lines) is `research/findings/round2-2026-12-incarnon-catalogue.md` §3 | absent from every data source (`DS:wiki` §3, `DS:wfcd` §2.5, `DS:pe` §1.6) |
 | Archon shard bonus table | – | hand-authored from `W:Archon_Shard` L244-400 | absent from every data source (`DS:pe` §1.6) |
 | Helminth restriction table | – | hand-authored from `W:Helminth` L259-278 | |
 | Listed base damage per type of the weapon's default attack | `base_listed[t]` (B0_t) | `M:Weapons` `Attacks[]` (`01`) | physical share of E-9.57 |
@@ -125,7 +128,7 @@ so it does not clash with the overview's ratio r_t.
 | `riv_role[i]` | sgn_i | ±1 | +1 for a bonus (positive) trait, −1 for a curse (negative) trait |
 | `riv_layout` | (n_pos, n_neg) | counts | number of positive and negative traits |
 | `val_tenths` | v10 | integer | progenitor value in units of 0.1 % (`progenitor_frac = v10 / 1000`) |
-| `inc_choice[t]` | – | perk id or none | selected perk of Incarnon evolution t (default none) |
+| `inc_choice[t]` | – | perk id or none | selected perk of Incarnon evolution t (default none); a perk id is the triple (weapon line, evolution, perk name), section 13 |
 | `shard[z]` | (colour, tau, bonus) | – | Archon shard z (z = 0 … 4) of the warframe |
 | `shard_cav` | N_cav | count | equipped Crimson, Azure and Violet shards (input of `04` E-4.12) |
 | `hel_subsumed` | – | ability id | the subsumed ability of the self warframe, if any |
@@ -143,15 +146,15 @@ Every rule below is an equation `E-9.k` with a stable **key** in backticks (used
 
 Engine use (Decision):
 
-1. Validation never blocks evaluation. Both evaluators compute any build, legal or not, so that inspiration links and
-   free-form inputs (rivens, valence, custom stats) work as in the inspiration. The UI lists every violation.
+1. Validation never blocks evaluation. Both evaluators compute any build, legal or not, so that free-form inputs
+   (rivens, valence, custom stats) can be tried out. The UI lists every violation.
 2. The optimizer only produces builds that violate no `illegal` or `illegal_unverified` rule of the enabled
    constraint groups. The groups, by the key prefix of their rules:
 
    | Group | Keys | Can be disabled |
    |---|---|---|
    | slots | `slot.count`, `slot.kind` | no |
-   | compatibility | `compat`, `compat.type`, `compat.tags`, `compat.semi`, `compat.magazine`, `arcane.family`, `arcane.gate` | no |
+   | compatibility | `compat`, `compat.type`, `compat.tags`, `compat.semi`, `compat.magazine`, `compat.conclave`, `arcane.family`, `arcane.gate` | no |
    | exclusion and duplicates | `excl.pair`, `dup.mod`, `dup.arcane`, `dup.riven` | no |
    | ranks | `rank.range` | no (lower ranks are offered to the optimizer only under T-36) |
    | capacity | `cap.rank`, `cap.exceeded` | yes: mode `ignore` of `cap_mode` (E-9.18, toggle T-35) |
@@ -165,6 +168,9 @@ Engine use (Decision):
 4. A rule whose input field is missing in the data is evaluated as stated for the missing value and the data-build
    report lists the weapon or mod (`docs/data/`). Fields with a stated fallback (E-9.3a mod records without PE, the
    `Family` fallback of E-9.51, the slot polarity strings of section 6.1) use that fallback instead.
+5. A behaviour override (a `BP-nn` field of `10` §2.2 that the user changed) is not a build rule. It says how an
+   equipped item acts, never whether it may be equipped: no rule of this document reads it, and it never causes or
+   removes a violation (Decision, `10` §8).
 
 ---
 
@@ -191,11 +197,24 @@ itself), one **warframe item**, and an optional user-declared list of set mods o
 
 Item-level fields: weapon `rank` (default `MaxRank`), `catalyst` (default true), `capacity_override` (optional
 integer, the capacity the user reads in game), polarity per slot (`pol_gen0` … `pol_gen7`, `pol_exilus`,
-`pol_stance`), `genesis_installed` (Incarnon; default true when the weapon has an Incarnon line, which also matches
-the inspiration listing the Incarnon-form attack, `I:feat` §4.1), `inc_choice[2..5]` (default none: an evolution
+`pol_stance`), `genesis_installed` (Incarnon; default true when the weapon has an Incarnon line, Decision; the user can
+clear it), `inc_choice[2..5]` (default none: an evolution
 without a stated perk contributes nothing), `valence` (element, v10), kitgun and zaw parts (`06`, `07`). Warframe
 item: `frame` (optional identity), `reactor` (default true), polarities, `frame_complete` (default false, section 6.5).
 Scenario: `companion_kind` (default `none`) for the declared companion set pieces of section 11.
+
+**Values the data build must reject** (AC-144; the checks themselves are `docs/data/pipeline.md` §7). A record that
+fails one is reported and its value is never used in a build:
+
+- *Damage out of range.* A base damage per type that is not finite, is negative or exceeds 100,000 is an error of the
+  source (bound: Decision; the largest value in the wiki's gun, melee and archwing modules is 9,000). WFCD `v1.1276.74`
+  holds such values for zaw and kitgun parts, for example Balla with `cold = 4.45e16` (AUD-GC-28). Kitgun and zaw parts
+  take their damage from `M:Modular` (`06`, `07`).
+- *A mod missing from one source* is reported and kept, not deleted. Range Advantage, Eximus Advantage, Combat Reload
+  and Metamorphic Magazine are gone from WFCD `Mods.json` while `M:Mods` still has them, and no patch note removes them
+  (AUD-GC-28). They stay selectable.
+- *A patch note that contradicts the module on a mod's stat.* The Update 45 note prints "+180% Impact" for Piercing
+  Caliber, Breach Loader, Bore and Auger Strike; the module says Puncture, and the module wins (AUD-GC-28, AC-05).
 
 ### 2.2 Equipment class and slot counts
 
@@ -258,6 +277,14 @@ Adapters (Exilus Weapon Adapter, Primary/Secondary/Melee/Archgun Arcane Adapter)
 `W:Kitgun` L73, L85; `W:Zaw` L412, L575) are assumed installed: a calculator build describes a fully unlocked item
 (Decision).
 
+**Frame identity.** The optional field `frame` of the warframe item (`SI-06` of `10` §4.1) is read by the Helminth rules
+(section 10) and by the augment rule of E-9.8. It also decides, outside the build rules, whether a self-cast buff has its
+native or its subsumed (Helminth) value (`10` §5.1, `04` §5.6) and whether a signature-weapon bonus applies (`10` §4.1).
+With `frame` unset none of these is assumed: no signature bonus, and only the checks that need no frame.
+
+**Empty slots.** A slot or evolution that the build does not fill is `none` and contributes nothing. Evolution I is the
+Incarnon form and holds no choice; a build stores choices for `inc2` … `inc5` only.
+
 ### 2.3 Slot kinds
 
 ```text
@@ -305,38 +332,9 @@ Exalted Stances now grant Mod Capacity just like regular Stances … Zenurik Pol
 boost" (`W:Exalted_Weapon` L280; patch note, precedence 2 over the data module, overview section 1.4). Regular stances
 have `baseDrain −2` and max rank 3 in PE (`W:Stance` L710: bonus 5 when maxed), which X-STANCE copies.
 
-### 2.4 Import of inspiration build links
+### 2.4 Removed
 
-The inspiration's 30-slot panel (`I:model` §1.2, `JS L5449-5452`, link key `m.<slot>`, `JS L9690-9698`) maps as
-follows. The import never rejects a link; it validates after mapping.
-
-| Inspiration slot | Our slot |
-|---|---|
-| 0-7 | `gen0` … `gen7` (same order) |
-| 8, 9, 10 | `exilus`, `stance`, `arcane0` |
-| 11, 12 | `farcane0`, `farcane1` |
-| 13-16 | `fgen0` … `fgen3` |
-| 17 | `aura0` |
-| 18 | Incarnon evolution I (form; no choice) |
-| 19-22 | `inc2` … `inc5` (`{mId, pId}` = tier and perk index); an evolution slot left empty imports as `inc_choice = none` |
-| 23-27 | `shard0` … `shard4` (each shard entry maps to colour, tau and bonus; `I:model` §4.4) |
-| 28, 29 | archgun `arcane0`, `arcane1` |
-| `"Riven"` in 0-7 | the riven in that general slot, traits from link key `r` (`JS L9751-9765`): each row `r[k] = {t, p, a, v}` gives the trait key `p` and the displayed value `v`, converted by `04` §8.2 |
-
-`genesis_installed` is true after import whenever any of the slots 18-22 is filled (a perk implies the Genesis; a link
-with perks in 19-22 but no slot 18 is read as installed), and otherwise keeps its default of section 2.1 (true for a
-weapon with an Incarnon line, because the inspiration lists the Incarnon-form attack regardless of slot 18); the
-import never sets it to false (Decision). The trait keys `p` are the keys of the inspiration's riven catalogue (`JS
-L14696-14738`) and map one to one: `crit_chance`, `crit_mult`, `multishot`, `status_chance`, `base` (Damage, or Melee
-Damage on melee), `speed` (Fire Rate / Attack Speed), `Heat`, `Cold`, `Electricity`, `Toxin`, `Impact`, `Puncture`,
-`Slash`, the six splices `addBlast`, `addCorrosive`, `addGas`, `addMagnetic`, `addRadiation`, `addViral`,
-`status_damage` (splice), the factions `Corpus`, `Grineer`, `Infested` and the splices `Scaldra`, `Techrot`,
-`crit_chance_weakp` (Weak Point Critical Chance splice; D-010), `mult_for_head` (Weak Point Damage splice, which the
-inspiration files under the headshot bucket; D-011), `ammoEff` (Ammo Efficiency splice), `ammoCapacity`,
-`magazineSize`, `reloadTime`, `shot_speed`, `comboDuration`, `initialCombo`, `melee_combo_eff` (Heavy Attack
-Efficiency), `range`, `punch_through`, `zoom`, `recoil`, `status_duration`. The import keeps the trait even where our
-catalogue says the riven's class cannot roll it (for example `zoom` on a melee riven, which the inspiration offers)
-and flags it under `riven.trait` T2.
+The import of the inspiration's build links is out of scope by the owner's decision of 2026-12-28.
 
 ---
 
@@ -344,7 +342,7 @@ and flags it under `riven.trait` T2.
 
 A mod may go on a weapon only if its slot type (PE `type`, with the fallback of E-9.4) matches the item, its wiki
 `Type` names a node of the weapon's compatibility tree, its tags allow the weapon (with the exalted-weapon overrides
-X-EXALT), and any special requirement holds.
+X-EXALT), it is not a Conclave-only mod (E-9.72), and any special requirement holds.
 
 ### 3.1 Compatibility tree
 
@@ -403,6 +401,23 @@ Pistol (both mods also carry `IncompatibilityTags` AOE), `{Pistol}` → Pistol, 
 names of a hand-authored override list, `Rifle or Pistol` and `Robotic Weapon` (riven stubs) → not a mod type (rivens
 use section 12). Exalted chain rows come from `W:Mod/Compatibility` L114-116, L144-145, L199-201.
 
+**Where the class of a mod comes from** (AC-120). For the four general classes the folder of the mod's `InternalName`
+decides, not `M:Mods.Type`:
+
+```text
+  folder(m) = c   if InternalName contains '/Upgrades/Mods/c/' or '/Upgrades/Mods/PvPMods/c/', c ∈ {Rifle, Shotgun,
+                  Pistol, Melee};   none otherwise
+  Type(m)   = folder(m)     if folder(m) ≠ none ∧ M:Mods.Type ∈ {Rifle, Shotgun, Pistol, Melee} ∧ they differ
+            = M:Mods.Type   otherwise           (narrower nodes such as Assault Rifle, Sniper or a weapon name stay)
+  norm_type and slot_type (E-9.4, E-9.3a) read Type(m); the data-build report lists every mod whose folder and
+  M:Mods.Type differ in this sense, and every one whose WFCD compatName names another class than Type(m)
+```
+
+`M:Mods` has `Type = "Rifle"` for Crack Shot (`/Lotus/Upgrades/Mods/Pistol/WeaponPistolWeakpointDamageMod`) and Overkill
+(`/Lotus/Upgrades/Mods/Shotgun/WeaponShotgunWeakpointDamageMod`). They are a pistol and a shotgun mod (`W:Crack_Shot`
+rev. 2836897, `W:Overkill` rev. 2836895; WFCD `compatName` "Pistol" and "Shotgun"). They are the only two such records
+(scan of `M:Mods` rev. 2839401; AUD-DP-19). TV-09-19.
+
 ### 3.2 Compatibility and incompatibility tags
 
 ```text
@@ -415,13 +430,13 @@ E-9.5  Tags                                                                  key
                  = m.IncompatibilityTags                       otherwise
   tags_ok(m, W) = (m.CompatibilityTags = ∅ ∨ m.CompatibilityTags ∩ tags(W) ≠ ∅)
                 ∧ (inc_tags(m, W) ∩ tags(W) = ∅)
-                ∧ (¬exalted(W) ∨ exalt_req(m) ∩ tags(W) = ∅)
+                ∧ (¬exalted(W) ∨ exalt_req(m) ∩ (tags(W) ∪ {W.Name}) = ∅)
 ```
 
 **X-EXALT, exalted-weapon overrides** (hand-authored; the wiki data module has not caught up with U38.5 and U38.6,
 EC-09-68). `lift(W)` lists the mods whose `POWER_WEAPON` incompatibility tag is removed; `exalt_req(m)` lists the
-weapon tags that still make m unequippable on an exalted weapon because the weapon "is unable to trigger the
-requirements for the mod" (`W:Exalted_Weapon` L276).
+weapon tags, or weapon names, that still make m unequippable on an exalted weapon because the weapon "is unable to
+trigger the requirements for the mod" (`W:Exalted_Weapon` L276).
 
 | Mods | lift(W) | exalt_req(m) | Source |
 |---|---|---|---|
@@ -430,17 +445,33 @@ requirements for the mod" (`W:Exalted_Weapon` L276).
 | Amalgam Organ Shatter, Blood Rush, Body Count, Gladiator Rush, Maiming Strike, Weeping Wounds (melee; Dispatch Overdrive carries no `POWER_WEAPON` tag) | every exalted W | Maiming Strike: `NO_SLIDE` ("for Slide Attack") | L267-274, L276 |
 | Energizing Shot | every exalted W | – (its `AOE` incompatibility tag still excludes Glory, Balefire Charger, Noctua) | L156 (U38.6: "excluding … Glory, … Balefire and … Noctua since they are AOE weapons") |
 | Harkonar Scope | Neutralizer only | – | L299 (U38.5: "Enabled Harkonar Scope on Cyte-09's Neutralizer") |
+| Fury; with it Primed Fury, Flawed Fury, Berserker Fury and Flawed Berserker Fury, which exclude each other as variants of one mod (Decision, UNVERIFIED, OQ-919) | – (they carry no `POWER_WEAPON` tag) | `NO_ATTACK_SPEED` | "Does not benefit from Attack Speed and as such cannot equip Fury": `W:Landslide_Fists` rev. 2828771, `W:Whipclaw` rev. 2821473; the same for `W:Shattered_Lash` rev. 2821431 |
+| Finishing Touch | – (no `POWER_WEAPON` tag) | `NO_FINISHER`; Diwata, Diwata Prime by name | "Cannot perform Finishers and as such cannot equip Finishing Touch and Melee Crescendo": the three pages of the Fury row, same revisions. Diwata: "Removed the ability to equip Tennokai and Finisher Mods on Diwata" (`W:Exalted_Weapon` §Patch History, U38.5, rev. 2835235) |
+| Parry, Reflex Coil; with them Flawed Parry, Flawed Reflex Coil and Galvanized Reflex, which their `Incompatible` lists name as variants (Decision, UNVERIFIED, OQ-919) | – (no `POWER_WEAPON` tag) | `POWER_WEAPON_LITE` | "Cannot perform blocking or heavy attacks and as such cannot equip related mods (e.g. Parry, Reflex Coil, Mentor's Legacy, Melee Animosity)": the three pages of the Fury row and `W:Blade_Storm` rev. 2822096 (Shadow Clones) |
+| The seven Tennokai mods: Mentor's Legacy, Condition's Perfection, Discipline's Merit, Dreamer's Wrath, Master's Edge, Opportunity's Reach, Truth's Flame | – | Diwata, Diwata Prime by name (the pseudo-exalted weapons are already excluded by `POWER_WEAPON_LITE` in `M:Mods`) | the Diwata note of the Finishing Touch row |
 
 Requirement tags on weapons (`M:Weapons`, counted for this review): `NO_AIM` on Glory, Regulators, Regulators Prime;
-`NO_SLIDE` on the eight pseudo-exalted records; `NO_FINISHER` and `NO_ATTACK_SPEED` on Landslide Fists, Shattered
-Lash, Whipclaw and their Primes. No mod in `M:Mods` references these tags, so `exalt_req` is the only place they act.
-Mods that need a heavy attack already carry `NO_HEAVY_ATTACK` or `POWER_WEAPON_LITE` in `M:Mods`. `NO_FINISHER` and
-`NO_ATTACK_SPEED` have no mod in the table yet (no mod of the U38.5 list depends on finishers or attack speed); the
-arcane rule E-9.30 uses `NO_FINISHER`. Galvanized Crosshairs, the Galvanized counterpart of Hydraulic Crosshairs, is
+`NO_SLIDE` and `POWER_WEAPON_LITE` on the eight pseudo-exalted melee records (Landslide Fists, Shadow Clones, Shattered
+Lash, Whipclaw and their Primes); `NO_FINISHER` and `NO_ATTACK_SPEED` on Landslide Fists, Shattered
+Lash, Whipclaw and their Primes. No mod in `M:Mods` references `NO_AIM`, `NO_SLIDE`, `NO_FINISHER` or
+`NO_ATTACK_SPEED`, so for mods they act only through `exalt_req`; the arcane rule E-9.30a reads tags too. Only eight mods
+carry `POWER_WEAPON_LITE` and `NO_HEAVY_ATTACK` in `M:Mods` (the seven Tennokai mods of the table and Dispatch Overdrive).
+Parry and Reflex Coil do not, so the table excludes them. The pages give their mods as examples ("e.g."). Other mods that
+act on blocks, heavy attacks or finishers (Killing Blow, Life Strike, Guardian Derision, Focus Energy and others)
+are not named: they stay legal and that part of them does nothing on these weapons (Decision, UNVERIFIED, OQ-919).
+
+`NO_ATTACK_SPEED` says more than which mods fit: attack speed from any source has no effect on these six records
+(AC-105). Their cycle time is a user value (default 1.0 s, UNVERIFIED; `07` §8.1), which Casting Speed scales for
+Shattered Lash and Whipclaw but not for Landslide Fists (pages above). Mods that give attack speed beside another stat
+(Gladiator Vice, Quickening and others) are named by no page: they stay legal and their attack speed does nothing
+(Decision, UNVERIFIED, OQ-919). Shadow Clones do not carry the tag; their attack-speed factor is capped at 1.5
+(`W:Blade_Storm` rev. 2822096, AUD-ML-14; owner `07` §8.1).
+
+Galvanized Crosshairs, the Galvanized counterpart of Hydraulic Crosshairs, is
 not named in U38.5 (unlike Galvanized Scope next to Argon Scope) and keeps its `POWER_WEAPON` tag (Decision,
-UNVERIFIED, OQ-919). Data-build check: every mod of the table must still carry `POWER_WEAPON` in `M:Mods` (else the
-override is stale and the report says so), and every other mod whose `POWER_WEAPON` tag conflicts with a newer patch
-note found during maintenance is added here, never patched in the data.
+UNVERIFIED, OQ-919). Data-build check: every mod that a `lift(W)` cell acts on must still carry `POWER_WEAPON` in
+`M:Mods` (else the override is stale and the report says so), and every other mod whose `POWER_WEAPON` tag conflicts
+with a newer patch note found during maintenance is added here, never patched in the data.
 
 Sources: `W:Mod/Compatibility` L256-259 (Sinister Reach needs `BEAM`; Split Flights excluded by `CRPBOW, CROSSBOW,
 GRNBOW, POWER_WEAPON, INFBOW, OMICRUS`); `F:mods` §4. Multi-tag `CompatibilityTags` are read as **any of** (Decision,
@@ -461,7 +492,8 @@ forms).
 ### 3.3 Special equip requirements
 
 Two mod families carry requirements that exist only in their description text (`M:Mods.Description`, checked for
-every weapon-type mod with a regex for "Requires", "Only compatible", "Only"):
+every weapon-type mod with a regex for "Requires", "Only compatible", "Only"). The Conclave rule E-9.72 and the
+battery rule E-9.73 below rest on other fields:
 
 ```text
 E-9.6  Cannonade (Semi-Rifle, Semi-Shotgun, Semi-Pistol Cannonade)          key: compat.semi     severity: illegal
@@ -502,9 +534,53 @@ magazine instead (EC-09-69): Catchmoon with the Zip loader (tier Lowest, 5 round
 passes (`M:Modular` KitgunSecondary; TV-09-07).
 
 ```text
+E-9.72 Conclave-only mods                                                   key: compat.conclave severity: illegal
+  pve_ok(m) = m.Name ∈ X-PVE  ∨  ('/PvPMods/' ⊄ InternalName(m) ∧ m.Name ∉ X-PVP)
+  X-PVE (23 mods; each page describes the mod as usable in PvE and Conclave):
+    damage or timing:  Double Tap, Spring-Loaded Broadhead, Shrapnel Rounds, Brain Storm, Skull Shots, Focused
+                       Acceleration, Tactical Reload, Lock and Load, Eject Magazine
+    no damage effect:  Directed Convergence, Agile Aim, Snap Shot, Spry Sights, Ambush Optics, Air Recon, Broad Eye,
+                       Overview, Gun Glide, Double-Barrel Drift, Strafing Slide, Reflex Draw, Twitch, Soft Hands
+  X-PVP (11 warframe augments stored under /Powersuits/, Conclave-only):
+    Antimatter Mine, Defiled Reckoning, Discharge Strike, Hysterical Fixation, Kinetic Collision, Push & Pull,
+    Sapping Reach, Shield Overload, Signal Flare, Tear Gas, Ward Recovery
+  a mod with ¬pve_ok(m) is not offered, on any item and in any slot
+E-9.73 Primary Plated Round                                                 key: arcane.gate     severity: illegal
+  battery(W) = 'BATTERY' ∈ tags(W) ∨ W.ReloadStyle = 'Regenerate'
+  Primary Plated Round is illegal on W if battery(W)
+  a kitgun with Pax Charge in arcane1 is not covered by battery(W): legal (UNVERIFIED, OQ-927), without effect
+```
+
+E-9.72: Conclave is out of scope (overview section 1.3), and its mods cannot be used elsewhere. `M:Mods` has 129 mods
+under `/PvPMods/`, all with `Conclave = true`; 106 of them are Conclave-only and 23 are not (every page checked for the
+template `PvPItem`, AUD-WB-12; the 23 names, paths and flags read again in `M:Mods` rev. 2839401). The flag alone cannot
+decide, because the 23 carry it too; so do Eagle Eye and Hawk Eye, ordinary mods outside that folder. The rule removes
+Final Tap, Triple Tap, Measured Burst, Sudden Justice, Gorgon Frenzy, Lie In Wait, Soaring Strike, Plan B, Kill Switch,
+Emergent Aftermath and Secondary Wind, which earlier versions treated as ordinary mods (for example `W:Final_Tap` rev.
+2587605: "Conclave-exclusive"; against it `W:Double_Tap` rev. 2800533: "a PvE and Conclave Weapon Augment Mod", and
+`W:Shrapnel_Rounds` rev. 2673622, "Converted to PVE"). A new mod under `/PvPMods/` is rejected and listed in the
+data-build report until its page has been read. TV-09-19.
+
+X-PVP is needed because the folder rule misses the augments: 26 mods with `Conclave = true` lie outside `/PvPMods/`, and
+the page of each was read. Ten carry the template `PvPItem` ("usage is limited to player versus player missions"; for
+example `W:Tear_Gas` rev. 2588343, `W:Signal_Flare` rev. 2588241). Discharge Strike lacks the template, but its page
+describes it only "in Conclave" and `M:Mods.DescriptionPlain` begins "PvP Only". The other 15 are usable in PvE and stay
+legal. `PvPAugmentCard` in the `InternalName` is no criterion: Mesa's Waltz, Rumbled and others that were converted to PvE
+keep it. A new mod with `Conclave = true` outside `/PvPMods/` is listed in the data-build report.
+
+E-9.73: "This Arcane cannot be equipped on battery weapons, such as the Haalvu"
+(`W:Update_45:_Tau`, fixes, "Equipment Fixes", rev. 2839353; `M:Arcane` has `IncompatibilityTags` `BATTERY`). The tag
+alone is not enough: the Haalvu record has
+`ReloadStyle = "Regenerate"` but no `BATTERY` tag (EC-09-83). Pax Charge turns a kitgun into a battery weapon (`06` §11.1),
+and the arcane then never triggers: "Cannot activate off of weapons with battery magazines such as Flux Rifle, Bubonico or
+Kitguns equipped with Pax Charge" (`W:Primary_Plated_Round` §Notes, rev. 2812592). Whether the arsenal also refuses the
+pair is not stated (OQ-927).
+
+```text
 E-9.8  Mod compatibility                                                    key: compat           severity: illegal
-  compatible(m, W) = type_ok(m, W) ∧ tags_ok(m, W) ∧ (m ≠ Synth Charge ∨ synth_ok(W))
+  compatible(m, W) = type_ok(m, W) ∧ tags_ok(m, W) ∧ pve_ok(m) ∧ (m ≠ Synth Charge ∨ synth_ok(W))
                      (the Cannonade rule E-9.6 acts through the derived SEMI_AUTO tag inside tags_ok)
+  stance and warframe mods also need pve_ok(m) (E-9.72)
   stance mods: cls(W) = melee ∧ kind(m) = stance ∧ m.CompatibilityTags ∩ tags(W) ≠ ∅  (type_ok not required;
                a stance without tags, such as a beast posture, never fits; Garuda Talons accept any claw stance,
                W:Exalted_Weapon L95)
@@ -611,7 +687,7 @@ E-9.13 Per-rank value of a numeric field of a stat line (mods and arcanes), maxi
          constant and takes x_max at every rank
   x(r) = x_max · (r + 1) / (R + 1)                         default (computed in f64 from the maximum value)
   multipliers displayed "×m": the rule applies to b = m − 1 (Bane ×1.05 … ×1.30; Flawed Bane ×1.025 … ×1.10;
-         Sacrificial Sentient ×1.03 … ×1.33; Melee Careen ×1.25 … ×2.50)
+         Sacrificial and Kinbound Sentient ×1.03 … ×1.33, b = 0.03·(r + 1); Melee Careen ×1.25 … ×2.50)
   exceptions (table X-RANK below): affine x(r) = x_0 + (x_max − x_0)·r / R, or an explicit per-rank table
   rank-gated lines: present only from a given rank (X-RANK)
   set bonuses do not depend on rank (section 11)
@@ -627,7 +703,8 @@ read from `PE:Upgrades` and `PE:Arcane` for this review.
 | Critical Precision (Tiberon) | crit chance per headshot | `0.025 + 0.015·r` | 2.5, 4, 5.5, 7, 8.5, 10 % |
 | Clip Delegation (Sobek) | status chance and multishot per shot landed | `0.05 + 0.02·r` | 5 … 15 % |
 | Necrophagic Vigor (Hema), Dreadful Killshot (Basmu) | bonus per 20 health drained / per 75 health | `0.10 + 0.02·r` | 10 … 20 % |
-| Volatile Variant (Sporothrix) | status chance of direct barbs | `0.25 + 0.05·r` | 25 … 50 % |
+| Volatile Variant (Sporothrix) | status chance of the explosion of a barb that hit an enemy directly; none on the barb's own hit (`W:Volatile_Variant` §Notes, rev. 2823911: "only applies to the explosion") | `0.25 + 0.05·r` | 25 … 50 % |
+| Exploitation, Death Sender, Final Mercy | Weak Point Damage on targets open to a Mercy Kill (condition: `04`) | `1.50 + 0.50·r` (R = 3) | 150 … 300 % (`W:Exploitation` rev. 2838662, `W:Death_Sender` rev. 2836904, `W:Final_Mercy` rev. 2836905) |
 | Unseen Dread (Dread) | crit damage while invisible | `0.50 + 0.25·r` | 50 … 175 % |
 | Bursting Mass (Mutalist Quanta) | share of damage stored | `0.50 + 0.30·r` | 50 … 200 % |
 | Static Discharge (Prova) | share of weapon damage on nearby enemies | `0.30 + 0.10·r` | 30 … 80 % |
@@ -635,14 +712,13 @@ read from `PE:Upgrades` and `PE:Arcane` for this review.
 | Wild Frenzy (Grakata) | alt-fire fire rate; ammo refund | table 2.00, 2.22, 2.50, 2.85, 3.33, 4.00; refund `0.25 + 0.15·r` | |
 | Truth's Flame | Tennokai damage | table 0.30, 0.40, 0.60, 1.20 | |
 | Double Tap (Latron) | per-stack bonus; duration; stack cap | `0.05·(r + 1)`; `0.5·(r + 1)` s; table 80, 40, 26, 20 | |
-| Gorgon Frenzy (Gorgon) | fire rate; duration | proportional; table 0.75, 2, 2, 3 s | |
 | Spring-Loaded Broadhead (Daikyu) | distance threshold | `45 − 6·r` m | 45 … 15 m |
 | Melee Duplicate | chance per base crit | `0.25 + 0.15·r` | 25 … 100 % |
 | Melee Doughty | crit multiplier per 10 % Puncture status | `0.5 + 0.1·r` | |
 | Secondary Fortifier | overguard multiplier | `×(3 + r)` (b = 2 + r) | ×3 … ×8 |
 | Secondary Surge | cap | `×(3 + r)` (b = 2 + r, `04` cap_r) | ×3 … ×8 |
-| Primary Compression | damage per metre of radius lost; ammo efficiency per metre | `0.50 + 0.10·r`; `0.030 + 0.005·r` | |
-| Primary Bulwark | cap (rate 0.01 per armor point constant) | `2.50 + 0.50·r` | 250 … 500 % |
+| Primary Compression | damage per metre of radius lost; ammo efficiency per metre lost; the share of the radius lost is 0.80 at every rank | `0.50 + 0.10·r`; `0.030 + 0.005·r`; constant | 50 … 100 %; 3.0 … 5.5 % |
+| Primary Bulwark | cap; damage per armor point above 1,000 | `2.50 + 0.50·r`; `0.005 + 0.001·r` | 250 … 500 %; the PE text rounds the rate to 1 % at every rank |
 | Primary Overcharge | multishot cap (rate 0.35 of max energy constant) | `1.00 + 0.50·r` | 100 … 350 % |
 | Cascadia Empowered | flat damage per status effect | `250 + 100·r` | 250 … 750 |
 | Primary Debilitate | chance | `0.50 + 0.10·r` | 50 … 100 % |
@@ -666,6 +742,24 @@ max-rank value"). Regression test: every numeric field of every `levelStats` lin
 that the catalogue uses, computed by E-9.13 at every rank and formatted to the display precision of that line, MUST
 equal the PE text within one display unit; a failure means the item belongs in X-RANK.
 
+Rules behind four of these rows:
+
+- **Primary Compression** (`W:Primary_Compression` §Effect and §Notes, rev. 2838583; AC-07). The rank changes both rates
+  but not the radius loss (×0.2 at ranks 0 to 5). With `R_read` the radius the arcane reads, the values at rank r are
+  `(0.50 + 0.10·r)·0.80·R_read` damage and `(0.030 + 0.005·r)·0.80·R_read` ammo efficiency; at rank 5 a loss of 6.5 m
+  gives +650 % and +35.75 %, as the page says. Which radius an attack reads, whether the damage adds, multiplies or is
+  bugged to 0, and which attacks get ammo efficiency are `04` §3.1's and `06` §5.6's. Without a damage bonus the ammo
+  efficiency still applies, except on beams.
+- **Primary Bulwark** (`W:Primary_Bulwark` §Effect and §Bugs, rev. 2760947; AC-166). The bonus is
+  `min(max(armor − 1000, 0), 500) · (0.005 + 0.001·r)`, so every rank reaches its cap at 1,500 armor. The constant 1 % of
+  the card text is a rounding of the display.
+- **Sentient bonus of Sacrificial Steel, Sacrificial Pressure, Kinbound Hornet Strike and Kinbound Gunslinger** (AC-13).
+  One mod gives `0.03·(r + 1)`, +0.33 at rank 10 (`M:Mods`: "x1.33 Damage to Sentients"; `W:Kinbound_Hornet_Strike`
+  §Stats, rev. 2836900: ×1.03 … ×1.33). The +75 % at rank 5 in the table of `W:Sacrificial_Pressure` is melee damage with
+  both mods, not a Sentient value. The two-piece values are `04` §9's.
+- **Volatile Variant** (AC-39). Its +4 m of explosion radius is the same at every rank and is read neither by Firestorm
+  nor by Primary Compression (`W:Volatile_Variant` §Notes, rev. 2823911).
+
 Who stores what: `04` stores `x_max` and the condition model of every effect; this document defines `x(r)` and X-RANK.
 Riven values at rank r use E-4.18 of `04` with its own `(r + 1)` factor.
 
@@ -687,12 +781,13 @@ none (unpolarized). Data strings:
   `AP_DEFENSE` V, `AP_POWER` Z, `AP_WARD` U, `AP_PRECEPT` P, `AP_UMBRA` UMB, `AP_ANY` ANY.
 
 Sources: `W:Polarity` L8-18; `F:mods` §2.3; `DS:pe` §1.3. Weapon mods only use M, N, V, Z, U, P and UMB (Sacrificial
-Steel and Pressure); unveiled rivens are M, N or V (`W:Riven_Mods` L40).
+Steel and Pressure on melee weapons; since Update 45 Kinbound Hornet Strike and Kinbound Gunslinger on secondaries);
+unveiled rivens are M, N or V (`W:Riven_Mods` L40).
 
 | Forma type | Applies | Restrictions | Source |
 |---|---|---|---|
 | Forma | any standard polarity (M, N, V, Z, U, P) or none, to any slot including pre-polarized and the exilus slot | unlimited count; resets rank (irrelevant) | `W:Polarity` L24-38; `W:Aura` L313-314 |
-| Umbra Forma | UMB | only warframes and melee weapons (and Deconstructor); not directly on a warframe's exilus or aura slot | `W:Umbra_Forma` L2-4, L66-69 |
+| Umbra Forma | UMB | only warframes, melee weapons and, since Update 45, secondary weapons (and Deconstructor, Deconstructor Prime); not on primaries, archguns, archmelee or other companion weapons; not directly on a warframe's exilus or aura slot | `W:Umbra_Forma` intro and §Notes, rev. 2836439; `W:Update_45:_Tau` rev. 2839353: "max rank Warframes, Secondary Weapons, or Melee Weapons" |
 | Omni Forma | ANY on any slot except the stance slot | – | `W:Polarity` L17-18, L53-54 |
 | Stance Forma | ANY on the stance slot | melee only | `W:Polarity` L17-18 |
 | Aura Forma | ANY on the aura slot | warframe | `W:Aura` L22, L349 |
@@ -762,7 +857,7 @@ E-9.17 Capacity used
   warframe: U = Σ_{ω ∈ fgen0..fgen7, fexilus} c_ω − Σ β_aura
 E-9.18 Capacity rule                                                   key: cap.exceeded   severity: illegal
   weapon: U ≤ C_cap under cap_mode (toggle T-35):
-    ignore     no check (the inspiration's behaviour; D-092 compatibility profile)
+    ignore     no check (our own option, for trying out a build; D-092)
     current    the build's polarity layout, slot positions free (Swap Polarity, E-9.20): ∃ assignment with N_forma = 0
     any_forma  (default) ∃ layout reachable with any number of Forma: N_forma* of E-9.19 exists
     budget(N)  N_forma* ≤ N
@@ -865,8 +960,28 @@ E-9.30 Arcane slots and families                                            key:
   type (04) (Decision, UNVERIFIED, OQ-914)
 E-9.30a Arcane gating by weapon tags                                        key: arcane.gate   severity: illegal
   an arcane a with gate(a) ∩ tags(W) ≠ ∅ is illegal on W;  gate(Melee Crescendo) = {NO_FINISHER}
-  (Whipclaw, Shattered Lash, Landslide Fists and their Primes); no other arcane has a gate
+  (Whipclaw, Shattered Lash, Landslide Fists and their Primes); gate(Primary Plated Round) = E-9.73 (battery weapons)
+  gate(Melee Animosity) = {POWER_WEAPON_LITE} (no heavy attacks: the three weapons above, Shadow Clones and the Primes)
+  an arcane a is also illegal on W if the table X-ARCANE below names W under "Cannot be equipped on"
+  the gates of this rule beat the default of OQ-914 (type-bound arcanes are legal in any slot of their family)
 ```
+
+**X-ARCANE, weapons that cannot equip or cannot trigger an arcane** (NF-4;
+`research/findings/audit-2026-12-weapon-bonuses.md` §3.1). The second column is a build rule. The third is not: the arcane is legal there and `04` §5.4 gives it
+the stated effect.
+
+| Arcane | Cannot be equipped on | Legal, but without effect or counted differently | Source |
+|---|---|---|---|
+| Primary Darkshot | every archgun ("May be a bug") | – | `W:Primary_Darkshot` §Notes, rev. 2836723 |
+| Shotgun Vendetta | every archgun except Corvas, Corvas Prime and Mandonel | – | `W:Shotgun_Vendetta` §Patch History (40.0.3), rev. 2701080 |
+| Shotgun Chipflip | Fulmin, Fulmin Prime and EFV-5 Jupiter, in spite of their shotgun mode (Fulmin Prime by its shared family, Decision) | every archgun can equip it and never triggers it; the homing sparks of Phantasma's alternate fire and the mites of Coda Bassocyst do not trigger it. A direct hit and the explosion of one Astilla pellet count as two hits; a Sporelacer shot and its bounces count as one | `W:Shotgun_Chipflip` §Notes and §Bugs, rev. 2837582 |
+| Primary Plated Round | battery weapons (E-9.73) | bows (`Class` Bow) can equip it, "but will not have any effect, as they do not reload"; a kitgun with Pax Charge is a battery weapon, so it never triggers there (that it can be equipped is UNVERIFIED, OQ-927) | `W:Update_45:_Tau`, "Equipment Fixes", rev. 2839353; `W:Primary_Plated_Round` §Notes, rev. 2812592 |
+| Melee Animosity | Landslide Fists, Shattered Lash, Whipclaw, Shadow Clones and their Primes, which have no heavy attack | – | the pages of the Parry row of X-EXALT (section 3.2) |
+| Melee Careen | – | does nothing on Shadow Clones and the other exalted weapons that are not channelled abilities | `W:Melee_Careen` §Bugs, rev. 2836501 |
+| Primary Overcharge | – | no effect when the warframe is Hildryn or Lavos, which have no energy (frame identity, section 2.2) | `W:Primary_Overcharge` §Notes, rev. 2793350 |
+
+The Synth Charge mod has a like exception: it does not act on the reload recall of Riot-848, although it acts on Cantare's
+(`W:Synth_Charge` §Notes, rev. 2801562); it stays legal on Riot-848 (E-9.7).
 
 Sources: `W:Arcane_Enhancement` L19-26 (one arcane per weapon; kitgun and zaw arcanes in a separate slot; archguns one
 primary and one secondary; sentinel weapons none; archmelee and Necramechs none; no duplicates on one item), L1360-1366,
@@ -881,11 +996,24 @@ Finishers"); `W:Primary_Merciless` L34. Which warframe arcanes act on an archgun
 Precision do not, `W:Archgun`) is an effect rule of `04` §5.5. The Arcane Helmet case (one warframe arcane only) is
 out of scope (EC-09-35).
 
-Tektolyst Artifact arcanes sit on operator gear, which this tool does not model, but one of them acts on weapons:
-Zid-An Uskos grants up to +2.50 non-combining Heat to secondary weapons (exalted secondaries included since U41.0.3)
-on operator and Tauron Strike kills (`W:Zid-An_Uskos` L2, rank table, Notes, patch history). It is not a slot of this
-document; until `04` catalogues it as an external buff (OQ-925) a user enters it with the custom stat `heatAdd`
-(T-26, a non-combining Heat addition, overview section 6.3).
+**Tektolyst Artifact arcanes** sit on operator gear, which has no slot in this document (E-9.30). Three of the five act on
+the player's weapons, so they reach a build as external buffs of `04`, not as items (AC-32):
+
+| Arcane (rank 5) | Effect on weapons | Source |
+|---|---|---|
+| Zid-An Uskos | Heat on secondary weapons, exalted ones included, +0.024 per operator or Tauron Strike kill up to +2.50; it does not combine with other elements | `W:Zid-An_Uskos` §Effect, §Notes, §Patch History, rev. 2807852 |
+| Zid-An Haras | ammo efficiency +0.48 for 30 s after a Tauron Strike, additive with other ammo efficiency | `W:Zid-An_Haras` §Effect, §Notes, rev. 2821081; `M:Arcane` |
+| Zid-An Asheir | status chance +0.06 per enemy hit with Tauron Strike up to +3.00, for 30 s. UNVERIFIED: whether the bonus is relative or absolute, and whether a hit or a kill triggers it (the card says hit; a patch note of Update 42 says "Operator OR Tauron Strike kill") | `M:Arcane`; `W:Zid-An_Asheir` §Patch History, rev. 2762345; OQ-925, IGT-28 |
+
+Zid-An Osbok (amp critical damage, overguard strip) and Zid-An Sek-Eel (invisibility) do not act on them (`M:Arcane`). Until
+`04` has the rows, the data build excludes and reports these lines, and a user can enter Uskos with the custom stat
+`heatAdd` (T-26, a non-combining Heat addition, overview section 6.3).
+
+**Scope of the elemental augments** (AC-136). Fireball Frenzy, Shock Trooper, Freeze Force, Thermal Transfer, Venom Dose and
+Smite Infusion act on every weapon whose `Class` is not `Exalted Weapon`. Garuda Talons (`Class = "Claws"`, no `POWER_WEAPON`
+tag) therefore receive them, although other rules of this section group them with the exalted weapons ("Fixed Garuda's
+Talons not benefitting from Elemental Augment mod buffs", `W:Update_45:_Tau`, "Top Fixes", rev. 2839353). The effects are
+`04` §5.6's.
 
 ---
 
@@ -912,7 +1040,7 @@ E-9.31 Archon shards                                                            
 Sources: `W:Archon_Shard` L181 ("only one can be chosen per Shard (though the same bonus can be chosen again …), and
 each Warframe has 5 available Shard slots. Tauforged … 1.5x"), L244-400 (bonus table); `F:buffs` §5. Effects and their
 buckets are `04` §5.9. Shards with no weapon effect (Amber, Azure, Crimson Strength) are legal and Azure and Crimson
-shards still count in `N_cav` (EC-09-36; D-904).
+shards still count in `N_cav` (EC-09-36).
 
 ---
 
@@ -937,15 +1065,21 @@ E-9.32 Subsumed abilities                                                   seve
      ability cannot be a self-cast buff (the user names the replaced ability)
   H3 key helminth.host: if subsumed ∈ R = {Eclipse, Roar, Xata's Whisper} and frame ∈ dom(Host), the replaced
      ability is Host(frame):
-       Host = {Chroma: Vex Armor, Cyte-09: Resupply, Mirage: Eclipse, Octavia: Amp, Oraxia: Silken Stride,
+       Host = {Brysko: Blood Gambit, Chroma: Vex Armor, Cyte-09: Resupply, Mirage: Eclipse, Octavia: Amp, Oraxia: Silken Stride,
                Rhino: Roar, Temple: Ripper's Wail, Uriel: Demonium, Xaku: Xata's Whisper}
-     so the self-cast native buff Host(frame) and the subsumed buff are mutually exclusive   (W:Helminth L259-276)
+     so the self-cast native buff Host(frame) and the subsumed buff are mutually exclusive
+     (W:Helminth §Damage buff restrictions, rev. 2836745: ten hosts)
   H4 abilities and frames not listed are unrestricted (Shooting Gallery with Vex Armor is legal) (W:Helminth L278)
   H5 a self-cast subsumed buff uses its Helminth value (04 §5.6)
   H6 Prime and Umbra variants are the same frame for Host (W:Helminth L251 "including those on Prime or Umbra")
 ```
 
 If the frame identity is not set, H2 and H3 cannot be checked; the engine then only checks H1 and H5 (Decision).
+
+**Helminth Invigorations are not a build rule** (AC-43). An Invigoration is a weekly random offer of one offense and one
+utility bonus (`W:Helminth` §Invigoration, rev. 2836745), not an item in a slot. The scenario input BI-01 of
+[`10`](10-behaviour-profiles-and-overrides.md) §5.2 holds it. It fills no slot, has no rank or drain, does not count as
+the subsumed ability of H1 and causes no violation.
 
 ---
 
@@ -956,9 +1090,8 @@ E-9.40 Set count                                                            (no 
   slots(S-count) = warframe: fgen0..fgen7, fexilus, aura0, aura1;  active weapon: gen0..gen7, exilus (the stance
                    slot holds no set mods);  plus the declared companion and robotic-weapon set mods
   pieces(S) = { identity(m) : set(m) = S, m in those slots, m ∉ set_noncounting }      (distinct identities)
-  set_noncounting = { Mecha Empowered }   (the aura is a Mecha piece but gives no set bonus: W:Mecha_Empowered L42
-                                            "does not provide a set bonus, despite what the arsenal UI shows";
-                                            04 §9 Mecha row, OQ-439)
+  set_noncounting = ∅   (Mecha Empowered counts since Update 45: "Fixed Mecha Empowered not counting toward the Mecha
+                         Set Bonus", W:Update_45:_Tau, "Top Fixes", rev. 2839353; W:Mecha_Set dropped its bug note)
   N_S = |pieces(S)|,  0 ≤ N_S ≤ NumUpgradesInSet(S)
   active weapon item = the weapon of the evaluated attack (an exalted weapon when the attack is an exalted attack);
                        set mods on holstered weapons never count (U38.5)
@@ -1083,6 +1216,25 @@ negative); `F:mods` §8.1-8.4 (timeline: Hotfix 44.1.3 retirement 2026-10-22; Up
 shotgun Zoom 2026-09-28). A spliced riven keeps the same `(n_pos, n_neg)` layout, so E-9.54 applies unchanged; a 3+1
 spliced riven shows 4 traits (TV-09-11).
 
+**Impact, Puncture and Slash** (AC-06). Update 45 raised these traits: b = 0.02 for all three in all five columns, 180 %
+before layout, disposition and quality at rank 8, for positive and negative traits (`W:Riven_Mods` §Base Values, rev.
+2839074; WFCD `v1.1276.74` `upgradeEntries` 0.02 in every class). The coefficient is owned by `04` §8.3. The old values
+(0.0133, archgun 0.01) would reject ordinary rolls. Ranges by E-9.56 at rank 8, the same for every class; they reproduce the
+"Physical Damage" row of the page's five range tables (§Overview Table):
+
+| Layout | Positive trait | Negative trait |
+|---|---|---|
+| 3 positive, 1 negative | +182.25 … +222.75 % | −178.20 … −145.80 % |
+| 2 positive, 1 negative | +240.57 … +294.03 % | −117.61 … −96.23 % |
+| 3 positive, 0 negative | +145.80 … +178.20 % | – |
+| 2 positive, 0 negative | +192.46 … +235.22 % | – |
+
+At a lower rank r the range is multiplied by (r + 1)/9. Tau is no riven trait: it can neither be rolled nor cycled in
+(`W:Update_45:_Tau`, note on Tau Damage, rev. 2839353).
+
+A trait that the user enters although the riven's class cannot roll it (for example Zoom on a melee riven) is kept,
+evaluated and flagged under `riven.trait` T2 (section 1.5, rules 1 and 3).
+
 ### 12.3 Splice recipes (riven generation and validation of T5)
 
 | Spliced trait | Consumed pair(s) | Rifle | Shotgun | Pistol/Kitgun | Archgun | Melee/Zaw |
@@ -1121,8 +1273,8 @@ traits (bottom-up) is `01`'s.
 E-9.59 Riven drain and polarity                                             (inputs; no rule key)
   input: the drain d_u the card shows at the riven's rank r_u, and its polarity
   ξ0 = d_u − r_u;   ξ(r) = ξ0 + r at any evaluated rank r (E-9.12 with baseDrain = ξ0)   (Decision, UNVERIFIED, OQ-905)
-  drain not given (inspiration links carry none): ξ(8) = 18, so ξ0 = 10, the top of the range F:mods §8.2 reports
-                  ("commonly 10–18 at rank 8"; a conservative choice, Decision, UNVERIFIED, OQ-924)
+  drain not given: ξ(8) = 18, so ξ0 = 10, the top of the range F:mods §8.2 reports
+                  ("commonly 10–18 at rank 8"; a conservative choice, Decision, UNVERIFIED, OQ-905)
   polarity not given: unknown, which matches no slot (E-9.14) and cannot be matched by a Forma (E-9.19)
   the capacity report names every riven whose drain or polarity is a default
 ```
@@ -1130,7 +1282,7 @@ E-9.59 Riven drain and polarity                                             (inp
 No source gives riven drain: PE's `baseDrain 9`, `fusionLimit 0` belongs to the veiled placeholder (`DS:pe` §1.3),
 and the wiki has no drain field. The `+1 per rank` growth of E-9.59 is the rule of every other mod (E-9.12) and is
 UNVERIFIED for rivens. The defaults make `cap.exceeded` computable under the default mode `any_forma` for every
-imported build: a riven with unknown polarity and drain 18 costs 18 in an unpolarized slot and 23 in a polarized one
+build: a riven with unknown polarity and drain 18 costs 18 in an unpolarized slot and 23 in a polarized one
 (TV-09-18).
 
 ---
@@ -1140,17 +1292,30 @@ imported build: a riven with unknown polarity and drain 18 costs 18 in an unpola
 ```text
 E-9.60 Incarnon availability and choices                                                      severity: illegal
   line(W) = the hand-authored perk table row for the exact weapon record W (native Incarnon weapons and every
-            variant that accepts its family's Genesis); undefined for Akimbo and Dual variants
+            variant that accepts its family's Genesis; 53 lines with 97 variants); undefined for the Akimbo and Dual
+            versions of a weapon that has a line (Dual Toxocyst and Dual Ichor are weapons with lines of their own)
   key incarnon.line: a perk or genesis_installed on a weapon without line(W)
   T(W) = 5 evolutions (native: Felarx, Innodem, Laetum, Phenmor, Praedos, Onos, Ruvox, Thalys) or 4 (Genesis)
   evolution I: the Incarnon form (no choice); available iff line(W) defined ∧ (native ∨ genesis_installed)
   key incarnon.tier: evolution t = 2..T(W): inc_choice[t] ∈ perks(W, t) ∪ {none} (default none);
                     |inc_choice[t]| ≤ 1; no choice for t > T(W)
   key incarnon.form: a perk choice requires evolution I to be available
+  perk identity = (weapon line, evolution t, perk name); never the name alone (AC-33)
+  perks(W, t) = the perks of line(W) at evolution t in the Incarnon catalogue
   value(perk, W) = the perk's value in W's variant column (Furis X = 28, Mk1-Furis X = 34)
   the Incarnon-form attacks of the data (M:Weapons attacks named "Incarnon …") are evaluable only when evolution I
   is available
+  Stug: genesis_installed ⇒ its charged alternate fire does not exist and cannot be evaluated; without the adapter it
+        can (AC-88; W:Stug rev. 2817283: "The alternate fire becomes unavailable while the Incarnon Adapter is
+        installed in the weapon")
 ```
+
+**Which perks exist** (AC-33, AC-103). `research/findings/round2-2026-12-incarnon-catalogue.md` §3 lists all 456 perks of
+the 53 lines (§3.1 primary, §3.2 secondary, §3.3 melee: 14 Genesis and 4 native weapons) with their values per variant; it
+was compared with every page. Names repeat with different effects: "Commodore's Fortune" stands in eleven lines with values
+of its own, and "Executioner's Fortune" is an evolution III perk of both Furis and Phenmor. A build, an override and a
+data record therefore name a perk by weapon line, evolution and perk name. A perk that is known not to work, such as Ready
+Retaliation on Dual Toxocyst and Miter, stays selectable; its value 0 is `04` §5.12's.
 
 Sources: `W:Incarnon` L11 (all sub-types such as Prime, Wraith, Vandal accept the Genesis; Akimbo and Dual weapons do
 not), L180-188 ("Each weapon has a total of 4 or 5 evolutions"; "The remaining Evolutions provide 2 or 3 different
@@ -1230,7 +1395,7 @@ melee weapon: the primary is holstered, N_Vigilante = 2.
 | EC-09-01 | Non-matching drain: `floor(1.25d + 0.5)` (Mod page) vs `ceil(1.25d)` (Polarity page); they differ for d = 1, 5, 9, 13, 17 (Point Strike at rank 5, d = 9: 11 vs 12). Engine: Mod page; UNVERIFIED. | E-9.14; `W:Mod` L164; `W:Polarity` L20; OQ-901 |
 | EC-09-02 | Aura/stance mismatch bonus: 80 % floor (Aura), 75 % rounded (Mod), −20 % (Polarity); a maxed stance (5) gives 4 under all; differs for b = 1, 2, 6. Engine: floor(0.8b). | E-9.15; OQ-902 |
 | EC-09-03 | ANY matches every polarity except Umbra (sourced); an Umbra mod in an ANY slot and a non-Umbra mod in an Umbra slot are treated as mismatches rather than neutral (both UNVERIFIED: the page only says ANY does not match Umbra). | `W:Polarity` L17; `F:mods` §2.3; OQ-903 |
-| EC-09-04 | Umbra Forma only on warframes, melee weapons and Deconstructor (Prime); not directly on a warframe exilus or aura slot; Umbra mods elsewhere can never be halved. | `W:Umbra_Forma` L66-69 |
+| EC-09-04 | Umbra Forma only on warframes, melee weapons, secondary weapons (since Update 45, for the two Kinbound mods) and Deconstructor (Prime); not directly on a warframe exilus or aura slot; Umbra mods elsewhere can never be halved. | section 6.1; `W:Umbra_Forma` §Notes, rev. 2836439; `W:Update_45:_Tau` rev. 2839353 |
 | EC-09-05 | Vinquibus primary and melee forms share one Forma layout; Umbra Forma applied through the melee form does not halve anything on the primary. | `W:Umbra_Forma` L67; section 6.6 |
 | EC-09-06 | Overlevelled weapons (Kuva, Tenet, Coda, Paracesis, Thermian RPG, Kuva Ayanga and Grattler): rank 40 after 5 Forma; capacity 40, 80 with Catalyst. | E-9.16; `W:Weapons` L21-27 |
 | EC-09-07 | Exalted weapons: Catalyst pre-installed; exalted melee stance fixed in a Zenurik slot, +10 capacity since U38.5 (b = 5 from X-STANCE, the data says otherwise: EC-09-67), polarity not swappable since U38.5.2; pseudo-exalted melee have no exilus slot. | E-9.2, E-9.3, E-9.15; `W:Exalted_Weapon` L10, L94-96, L205-210, L280 |
@@ -1250,9 +1415,9 @@ melee weapon: the primary is holstered, N_Vigilante = 2.
 | EC-09-21 | Stance tag inconsistencies: Harrowing Spire `BAYONET` vs weapon `BAYONET_STANCE`; one weapon `SCYTHE_STANCE` vs mods `SCYTHES_STANCE`; `CLAWS_STANCE_STANCE` and `HEAVY SCYTHE_STANCE` are consistent on both sides. | E-9.5 |
 | EC-09-22 | `Incompatible` lists: 3 asymmetric entries (Primed Electrified Barrel; Primed Streamline twice); union of both directions; no transitive closure. | E-9.9 |
 | EC-09-23 | Stacking counter-examples (Charged + Primed Chamber; Heavy Caliber + Serration; Spoiled Strike + Pressure Point; Vigilante Armaments + Split Chamber; Augur Pact + Hornet Strike) vs non-obvious exclusions (Critical Delay ⟂ Point Strike; Critical Deceleration ⟂ Blunderbuss; Berserker Fury ⟂ Fury; Argon Scope ⟂ Galvanized Scope; Concealed Explosives ⟂ Energizing Shot). | E-9.9; `W:Mod/Compatibility` L262-266 (Critical Deceleration, Berserker Fury); `W:Mod` L272-294 "Nonstandard Mods" (Critical Delay, Split Flights, Charged + Primed Chamber); `F:mods` §5.1 (the other examples); `M:Mods.Incompatible` (Concealed Explosives) |
-| EC-09-24 | Mod identity is the PE `uniqueName`; Beginner (Flawed) and Intermediate copies share the plain name in PE, Primed (Expert) copies too in some records; only identities present in `M:Mods` are offered. | E-9.10 |
-| EC-09-25 | Per-rank exceptions are the X-RANK table: Internal Bleeding, Hemorrhage, Magnetic Welt `0.10 + 0.05r` (not `0.35(r+1)/6`); Critical Precision, Clip Delegation, Necrophagic Vigor, Dreadful Killshot and the affine arcanes (Melee Duplicate, Primary Bulwark, Primary Overcharge, Cascadia Empowered, Primary Debilitate …) are damage-relevant; ammo mutations and other affine lines without damage effect are not listed; durations and stack caps follow the PE series where they vary (Double Tap, Gorgon Frenzy, Primary Plated Round); PE display rounding is irregular, values come from the maximum. | E-9.13; `PE:Upgrades`, `PE:Arcane` |
-| EC-09-26 | Sacrificial Steel/Pressure Sentient bonus is linear per rank in PE (×1.03 … ×1.33, step 0.03); the wiki rank table that looked non-linear (`F:mods` §3) is superseded. Set-level values are `04`'s (OQ-415 there). | E-9.13; `PE:Upgrades` |
+| EC-09-24 | Mod identity is the PE `uniqueName`; Beginner (Flawed) and Intermediate copies share the plain name in PE, Primed (Expert) copies too in some records; only identities present in `M:Mods` are offered. This matters for the physical mods of Update 45: WFCD `v1.1276.74` has unreleased `…ModExpert` records at +275 % under the plain name (a second "Jagged Edge" beside the real +150 %), which must not be taken; only Primed Heavy Trauma is a released mod of that kind. Of the twelve Flawed physical mods only Flawed Heavy Trauma and Flawed Jagged Edge changed (+60 % to +100 %). Values come from `M:Mods`, not from the patch note, which prints Impact for four Puncture mods. | E-9.10, section 2.1; `M:Mods` rev. 2839401; AC-05, AUD-GC-02 |
+| EC-09-25 | Per-rank exceptions are the X-RANK table: Internal Bleeding, Hemorrhage, Magnetic Welt `0.10 + 0.05r` (not `0.35(r+1)/6`); Critical Precision, Clip Delegation, Necrophagic Vigor, Dreadful Killshot and the affine arcanes (Melee Duplicate, Primary Bulwark, Primary Overcharge, Cascadia Empowered, Primary Debilitate …) are damage-relevant; ammo mutations and other affine lines without damage effect are not listed; durations and stack caps follow the PE series where they vary (Double Tap, Primary Plated Round); PE display rounding is irregular, values come from the maximum. | E-9.13; `PE:Upgrades`, `PE:Arcane` |
+| EC-09-26 | The Sentient bonus of Sacrificial Steel/Pressure and of Kinbound Hornet Strike/Gunslinger is linear per rank (×1.03 … ×1.33, `0.03·(r + 1)`); the Sacrificial rank tables of the wiki that look non-linear (`F:mods` §3; ×1.02 … ×1.32) are superseded by the card text. Two-piece values are `04` §9's (OQ-415 there). | E-9.13; `PE:Upgrades`; `M:Mods`; AC-13 |
 | EC-09-27 | Rank-gated arcane lines: Merciless reload, Deadhead headshot multiplier and recoil, Dexterity combo duration only at rank 5; "+1 Arcane Revive" from rank 3 (Arcane Crepuscular, Avenger …); arcane maximum rank 3 for Kitgun and Zaw arcanes. | E-9.11, E-9.13; `PE:Arcane` |
 | EC-09-28 | Faction mods scale the bonus part: Bane ×1.05 … ×1.30, Primed ×1.05 … ×1.55, Flawed ×1.025 (shown 1.03) … ×1.10. | E-9.13 |
 | EC-09-29 | Set bonus: distinct pieces only ("require different Mods", `W:Set_Mods` L406), active weapon only since U38.5, exalted weapons count since U38.5, rank irrelevant, one piece already gives the 1-piece bonus. | E-9.40 |
@@ -1263,7 +1428,7 @@ melee weapon: the primary is holstered, N_Vigilante = 2.
 | EC-09-34 | Longbow Sharpshot (Bow), Shotgun Vendetta (Shotgun), Akimbo Slip Shot go in the primary/secondary slot; legal on other weapons of that slot, no effect there (Decision). | E-9.30; OQ-914 |
 | EC-09-35 | Arcane Helmets (one warframe arcane alongside) are out of scope: the tool assumes two arcane slots. | `W:Arcane_Enhancement` L22 |
 | EC-09-36 | Shards: 5 slots, one bonus each, repeats allowed, Tauforged 1.5×; Azure and Crimson shards with non-weapon bonuses still count for the Violet Electricity bonus. Violet/Topaz/Emerald need the Coalescent segment (irrelevant). | E-9.31; `W:Archon_Shard` L181, L227 |
-| EC-09-37 | Helminth: only Eclipse, Roar and Xata's Whisper on the 9 host frames are slot-restricted; one infused ability per configuration; ally buffs unrestricted. | E-9.32 |
+| EC-09-37 | Helminth: only Eclipse, Roar and Xata's Whisper on the 10 host frames are slot-restricted (Brysko's Blood Gambit is the newest host); one infused ability per configuration; ally buffs unrestricted. | E-9.32; `W:Helminth` §Damage buff restrictions, rev. 2836745 |
 | EC-09-38 | Riven dispositions retired in Hotfix 44.1.3 (2026-10-22): D = 1.2 for all; `_RetiredDisposition` and WFCD `disposition` (bucketed from a placeholder) are not used. | E-9.58; `DS:wfcd` §2.3; `DS:pe` §1.2 |
 | EC-09-39 | Riven binding by `Family`: Mutalist Cernos and Quanta, dual vs single sidearms, Dex Dakra vs Dakra Prime, Nikana vs Dragon Nikana are separate; Kuva/Tenet/Coda variants share the base family (UNVERIFIED). | E-9.51; OQ-912 |
 | EC-09-40 | Kitgun rivens bind to the chamber and fit both the primary and secondary kitgun; they use the Pistol column even on primary kitguns. | E-9.50 |
@@ -1278,7 +1443,7 @@ melee weapon: the primary is holstered, N_Vigilante = 2.
 | EC-09-49 | Riven ranges scale with `(r + 1)`; a rank-0 Rifle 2+1 Critical Chance is 22.27 % … 27.22 %. | E-9.56 |
 | EC-09-50 | Valence: ≥ 58 % snaps to 60 % (U36, Kuva and Tenet), so 58.0 … 59.9 % is illegal there and `illegal_unverified` on Coda weapons (not named by U36); fusion keeps the higher value; the player picks the element (U30.5); hidden precision (a 52.7 % weapon reported fusing to 60 %). | E-9.70, E-9.71; OQ-909 |
 | EC-09-51 | `IsLichWeapon` is missing on Kuva Ghoulsaw; adversary weapons are recognised by `Traits`. | E-9.70 |
-| EC-09-52 | Incarnon: 4 evolutions for Genesis, 5 for native; one perk per evolution, changeable; no Genesis for Akimbo/Dual variants; perk values per variant (Furis 28 vs Mk1-Furis 34; Elemental Balance 28 % vs 39 %). | E-9.60 |
+| EC-09-52 | Incarnon: perks are identified by weapon line, evolution and name; 4 evolutions for Genesis, 5 for native; one perk per evolution, changeable; no Genesis for Akimbo/Dual variants; perk values per variant (Furis 28 vs Mk1-Furis 34; Elemental Balance 28 % vs 39 %). | E-9.60 |
 | EC-09-53 | Incarnon perk effects (magazine perks not on the form, Torid Plentiful Mayhem, Braton GunCO bug) are effect rules of `04`/`06`. | out of scope |
 | EC-09-54 | Ammo Efficiency cap 0.75 (Hotfix 44.1.3) is an effect clamp of `06`; a riven Ammo Efficiency splice is legal at any in-range value. | out of scope |
 | EC-09-55 | Minimum capacity of low-rank items: `15 + 1 per 2 MR (+1 per Legendary Rank)` (Mod page) vs `= MR up to 30` (Polarity page) vs `max(15 + rank/2, MR)` (Weapons page); ignored, `capacity_override` instead. | E-9.16; OQ-908 |
@@ -1289,51 +1454,47 @@ melee weapon: the primary is holstered, N_Vigilante = 2.
 | EC-09-60 | Dex Pixia (Razorwing) is a `Secondary` record in the data and is treated as a secondary; Regulators count as secondaries for arcanes and shards. | E-9.1; `F:weapon` §14 |
 | EC-09-61 | Arquebex and Ironbride take Archgun and Archmelee mods; they get no arcane slots (Necramechs have none; Decision against "all Exalted weapons", OQ-906); no rivens (exalted by `Class`, EC-09-80). | E-9.4, E-9.30, E-9.50; `W:Mod/Compatibility` L199-201 |
 | EC-09-62 | Robotic, hound and archwing weapons have no exilus slot; robotic weapons no stance slot. | E-9.2; `W:Mod` L146 |
-| EC-09-63 | The riven faction trait list of the inspiration lacks Orokin (D-408 of `04`). | `04` D-408 |
 | EC-09-64 | Galvanized stack rules, Galvanized Shot's 3 stacks / 14 s and Galvanized Aptitude vs Braton Incarnon are condition rules of `04`. | out of scope |
 | EC-09-65 | Two innate primary elements on adversary weapons (HCET order) are `01`'s. | out of scope |
 | EC-09-66 | PE `type = '---'` on Sniper Ammo Mutation (`/Lotus/Upgrades/Mods/Rifle/WeaponSnipersConvertAmmoMod`), its Intermediate copy (`…/Intermediate/WeaponSnipersConvertAmmoModIntermediate`) and Primed Sniper Ammo Mutation (`…/Expert/WeaponSnipersConvertAmmoModExpert`), `compatName` "Sniper": the slot type comes from `M:Mods.Type` (Sniper → PRIMARY). | E-9.4; `PE:Upgrades` |
 | EC-09-67 | Mods with no PE record (53 outside Railjack and Plexus): the ten exalted stances, Butcher's Revelry, Clashing Forest, Primed Deadly Efficiency, Primed Steady Hands, Magnetic Rush, Magnetic Strafe, nine Flawed weapon mods; fields come from `M:Mods` (E-9.3a); the exalted stances' `M:Mods` values (`BaseDrain 0`, no PE `STANCE` record) contradict U38.5 and are replaced by X-STANCE. | E-9.3, E-9.3a; `W:Exalted_Weapon` L280 |
 | EC-09-68 | Game vs wiki data: U38.5 and U38.6 made the Acolyte, Amalgam and combo-counter mods and Energizing Shot equippable on exalted weapons, but `M:Mods` still lists `POWER_WEAPON` in their incompatibility tags; X-EXALT lifts it (patch notes, precedence 2) and adds the trigger requirements (`NO_AIM`, `NO_SLIDE`). | E-9.5; `W:Exalted_Weapon` L156, L253-276, L299 |
 | EC-09-69 | Kitgun chamber records of `M:Weapons` hold `Magazine = 0` (a placeholder); the pre-expanded `Modular/data/kitgun` combos have real magazines but empty `CompatibilityTags`. Tags and trigger come from the chamber record, the base magazine from `06` E-6.30; Synth Charge legality therefore depends on the loader (UNVERIFIED). | E-9.1, E-9.7; OQ-920 |
-| EC-09-70 | Mecha Empowered (aura) is a Mecha set piece but does not count towards N_Mecha (in-game bug the engine follows). | E-9.40; `W:Mecha_Empowered` L42; `04` OQ-439 |
+| EC-09-70 | Mecha Empowered (aura) counts towards N_Mecha since Update 45, so N = 4 can be reached with the aura, Mecha Pulse and both Kubrow mods. The note on `W:Mecha_Empowered` that it gives no set bonus is older than the fix (rev. 2813287 of 2026-09-26). This settles `04` OQ-439. | E-9.40; `W:Update_45:_Tau` rev. 2839353; `W:Mecha_Set` rev. 2832348 |
 | EC-09-71 | Dark Split-Sword has two records with different `Family` values; one riven fits both forms (X-FAMILY). | E-9.51 |
 | EC-09-72 | `Family` is missing on Nunchasa, Aksondol, Sagek Prime and Thermian RPG (and on Lizzie, Neutralizer, Glory, Noctua, Ironbride, which take no rivens); the riven family falls back to the weapon name. | E-9.51 |
 | EC-09-73 | `M:Mods.BaseDrain` and `MaxRank` disagree with PE on 44 non-riven records (Point Strike, Vital Sense 2 vs 4; Split Chamber 4 vs 10; Infected Clip 4 vs 6; Cryo Rounds 2 vs 6, which `W:Mod` L423 confirms as 11 at maximum rank; Reach and Charged Chamber maximum rank 5 vs 3); PE wins. | E-9.12; `PE:Upgrades` |
 | EC-09-74 | Riven Initial Combo: the coefficient table footnotes it positive-only (L1108), the base-value table does not (L868), and the melee range table lists negative ranges (L312); engine: negative is `illegal_unverified`. | E-9.55 T3; OQ-921 |
 | EC-09-75 | Garuda Talons: not exalted (free stance, exilus), but an arcane slot was added in U38.5 and rivens are not generated for them. | E-9.30, E-9.50; `W:Exalted_Weapon` L95, L106-107, L241 |
 | EC-09-76 | Slot polarity strings: `Aura` = ANY; `Universal` = none (Dual Heat Swords stance slot, sourced; Haalvu exilus slot, UNVERIFIED); missing or empty = none (25 primary and secondary exilus slots). | section 6.1; `W:Dual_Heat_Swords` L29; OQ-922 |
-| EC-09-77 | Melee Crescendo cannot go on Whipclaw, Shattered Lash, Landslide Fists (no finishers, `NO_FINISHER`). | E-9.30a; `W:Exalted_Weapon` L178-180 |
+| EC-09-77 | Other arcane gates: X-ARCANE. Melee Crescendo cannot go on Whipclaw, Shattered Lash, Landslide Fists (no finishers, `NO_FINISHER`). | E-9.30a; `W:Exalted_Weapon` L178-180 |
 | EC-09-78 | Swap Polarity: the warframe exilus slot is swappable (an Umbra polarity "can be swapped to" the exilus and aura slots); the aura no-swap rule (U15.1) is older than that note and is kept (UNVERIFIED); weapon exilus and stance slots are not swapped (no source). | E-9.20; `W:Umbra_Forma` L68; `W:Aura` L352; OQ-911 |
 | EC-09-79 | Cannonade on a Genesis weapon without its Genesis (Torid, Vasto, Dual Toxocyst): judged without the Incarnon form, so legal (UNVERIFIED); with the Genesis, illegal. | E-9.6; OQ-923 |
 | EC-09-80 | Arquebex and Ironbride have `Class = 'Exalted Weapon'` but no `POWER_WEAPON` tag; `exalted(W)` also tests `Class`, so they take no rivens and count as exalted for Catalyst. | E-9.1; `W:Exalted_Weapon` L68-70; `W:Riven_Mods` L1526 |
+| EC-09-81 | `M:Mods.Type` is "Rifle" for Crack Shot (a pistol mod) and Overkill (a shotgun mod): the `InternalName` folder decides, so they fit pistols and shotguns and no rifle. | section 3.1; TV-09-19 |
+| EC-09-82 | Conclave-only mods are not selectable; 23 mods of the folder `/PvPMods/` are usable in PvE and stay (Shrapnel Rounds, Double Tap, Gun Glide …). Eleven Conclave-only warframe augments lie outside that folder and are excluded by name (X-PVP: Tear Gas, Signal Flare …). `Conclave = true` alone is no criterion, because the 23 and some ordinary mods carry it too. | E-9.72; TV-09-19 |
+| EC-09-83 | Primary Plated Round cannot go on battery weapons. Haalvu, the weapon the patch note names, has no `BATTERY` tag in `M:Weapons`, only `ReloadStyle = "Regenerate"`; both fields are read. | E-9.73 |
+| EC-09-84 | Shotgun Chipflip can be equipped on archguns without ever triggering, but not on Fulmin or EFV-5 Jupiter; Primary Darkshot on no archgun; Shotgun Vendetta on Corvas and Mandonel only among the archguns. | E-9.30a, X-ARCANE |
+| EC-09-85 | Physical riven traits: b = 0.02 since Update 45. +180 % is the value before layout and quality; at rank 8 no layout shows it (3+0 ends at 178.2 %, 3+1 starts at 182.25 %), at rank 7 a 3+1 riven can. | section 12.2; TV-09-20 |
+| EC-09-86 | Stug loses its charged alternate fire while the Incarnon adapter is installed. | E-9.60; `W:Stug` rev. 2817283 |
+| EC-09-87 | Fury cannot go on Landslide Fists, Shattered Lash and Whipclaw (`NO_ATTACK_SPEED`); attack speed from other sources does nothing there. | E-9.5, X-EXALT; section 3.2 |
+| EC-09-88 | Garuda Talons receive the elemental augments (class Claws), exalted weapons do not. | section 8 |
+| EC-09-89 | Pseudo-exalted melee weapons cannot block or use heavy attacks: no Parry, Reflex Coil or Melee Animosity. Landslide Fists, Shattered Lash, Whipclaw and Diwata have no finishers: no Finishing Touch. Shadow Clones do finishers and can take it. `M:Mods` and `M:Arcane` have no tag for any of this. | E-9.5, X-EXALT; E-9.30a; TV-09-07, TV-09-16 |
+| EC-09-90 | Primary Plated Round is legal on bows and does nothing there; on a kitgun with Pax Charge it does nothing either (a battery weapon; whether it can be equipped is UNVERIFIED). | E-9.73, X-ARCANE; OQ-927 |
 
 ---
 
 ## 17. Inspiration differences
 
-Register rows of overview section 5.2 owned by this document, restated with the engine behaviour, plus new rows in
-this document's range `D-901` … (the overview's `D-n01` form for document 09).
+Agreement with the inspiration is no goal (owner's decision of 2026-12-28). The rows that remain state a decision about
+the game and its source. Rows that only described the inspiration were deleted on 2026-12-30; their rules stand in the
+sections above, and their ids are not used again (the next new row is `D-913`).
 
 | ID | Topic (owner) | Inspiration behaviour | Game behaviour (source) | Decision | Toggle |
 |---|---|---|---|---|---|
-| D-092 | Mod capacity, polarity and rank (09) | no drain, capacity, polarity, Forma or Catalyst; every mod at its table (maximum-rank) value (`I:opt` §2, §8; no "capacity"/"polarity" in `JS L15252-22038`) | drain per rank, polarity halving and penalty, capacity by rank and Catalyst, Forma (`W:Mod` L156-167, `W:Polarity`, `F:mods` §2-3) | E-9.11 to E-9.20; capacity mode `any_forma` by default; `ignore` reproduces the inspiration | User (T-35, T-36) + Compat (capacity mode `ignore`) |
+| D-092 | Mod capacity, polarity and rank (09) | no drain, capacity, polarity, Forma or Catalyst; every mod at its table (maximum-rank) value (`I:opt` §2, §8; no "capacity"/"polarity" in `JS L15252-22038`) | drain per rank, polarity halving and penalty, capacity by rank and Catalyst, Forma (`W:Mod` L156-167, `W:Polarity`, `F:mods` §2-3) | E-9.11 to E-9.20; capacity mode `any_forma` by default; `ignore` is our own option for trying out a build | User (T-35, T-36) |
 | D-093 | Mod incompatibility and duplicates (09) | duplicate guard `isModAlreadyAdded`: any installed name **containing** the candidate's name blocks it (`JS L6998-7007`), which also blocks unrelated pairs; `isModCompatible` checks only the installed mods' `uncomp` lists (one direction, `JS L6987-6997`); `uncomp` data is asymmetric and names non-existent mods (`I:model` Q18-Q19); `showMod` never blocks a duplicate, so links can carry duplicates (`JS L7267-7272`, `I:feat` quirk 7); compatibility by hand-assigned category tags (`JS L7136-7230`) | same parent type ⇒ exclusive; wiki `Incompatible` lists (`W:Mod/Compatibility` L261-262, `F:mods` §5) | E-9.9 (union of both directions), E-9.10 D1-D2, E-9.4-E-9.8 from wiki data | — |
-| D-901 | Riven legality (09) | up to 4 rows, each a distinct trait of the weapon category's list (a chosen trait is hidden from the other rows, `JS L14753-14766`, `y.includes(K)`) with at most 3 of Heat, Cold, Electricity, Toxin (`3 > J`); any value −9999 … 9999; no layout, sign, class, range or disposition rules; the riven pseudo-mod is offered on every weapon incl. exalted (`JS L7273-7341`, `L14685-14845`; `I:feat` §6) | 2-3 positive and 0-1 negative traits, sign rules, class availability, ranges from E-4.18 with D = 1.2, no rivens on exalted weapons (`W:Riven_Mods`) | validate E-9.50 to E-9.59, flag, evaluate the user's values unchanged | — (validation only; numbers unaffected) |
-| D-902 | Riven trait catalogue (04, 09) | one catalogue object for every weapon (`JS L14696-14738`), from which melee deletes the gun-only keys (Punch Through, Shot Speed, Reload, Magazine, Ammo Maximum, Multishot, Ammo Efficiency) and guns delete Range, Heavy Attack Efficiency, Initial Combo and Combo Duration (`JS L14739-14750`). Present: Corpus, Grineer, Infested and the splices Scaldra and Techrot; the six combined-element splices (`addViral` …); Status Damage; Weak Point Damage (mis-mapped to the headshot bucket, D-011); Weak Point Critical Chance (stored under `SMITE`, D-010); Ammo Efficiency; Heavy Attack Efficiency (melee). The ranged splices (Weak Point ones included) and Zoom and Recoil are also offered on melee. Missing: Orokin (D-408), Reload While Holstered, Heavy Attack Wind Up, Melee Damage On Heavy Attack, Parry Angle, Slam Attack Damage, Finisher Damage, Critical Chance for Slide Attack, Additional Combo Count Chance, Chance to Gain Combo Count | per-class trait table and 18 splices (`W:Riven_Mods` L809-985, L1312-1398) | full per-class catalogue (section 12; coefficients `04` §8.3); link import maps every inspiration key, the `add*` splices included (section 2.4) | — |
-| D-903 | Set-bonus counting (09) | `getCountSetMods` counts equipped panel slots with the same `set.name` (`JS L8514-8518`; `set` data only on the Sacrificial pair); Vigilante and Gladiator are per-piece stats on each mod; duplicates counted, no companion pieces, no active-weapon rule | distinct pieces on warframe + active weapon (+ companion and robotic weapon, deduplicated) since U38.5 (`W:Set_Mods` L217-224, L257-259, L406) | E-9.40 | — |
-| D-904 | Archon shards (09, 04) | 18 fixed shard entries (Crimson CD/SC/CC, Topaz CC, Violet CD/Electricity/ability, Emerald stacks/Toxin), offered by weapon category tags; no Amber, Azure or Crimson Strength/Duration entries (`I:model` §4.4), so Azure shards cannot raise the Violet count | 5 slots, any colour, one of its bonuses each (`W:Archon_Shard` L181, L244-400) | E-9.31 | — |
-| D-905 | Valence value (01, 09) | any v in [0.25, 0.60], clamped at the input (`JS L14641-14654`); the optimizer enumerates elements at the page value (`I:opt` §5.1) | 0.1 % steps; ≥ 58 % becomes 60 % (`W:Valence_Fusion` L21, L96-99) | E-9.70: 58.0-59.9 % flagged `illegal` (Coda `illegal_unverified`), evaluated as entered | — |
-| D-906 | Cannonade gating (09) | `trigger: "Semi"` mods need the weapon's single `trigger` field to be `"Semi"` (`JS L7203-7208`); per-attack triggers, Incarnon forms and kitgun rules are not read | every trigger component of every mode must be Semi-Auto; primary kitguns excluded, secondary kitguns allowed (`W:Cannonade_Mods` L5; `W:Semi-*_Cannonade` notes) | E-9.6 | — |
-| D-907 | Kitgun and zaw arcane slot (09) | one weapon-arcane slot (10); no Pax, Residual or Exodia arcanes in the data (`I:model` §1.2; arcane entries `JS L4499-4815` and `JS L5172-5254`) | separate kitgun (Pax/Residual) and zaw (Exodia) slot (`W:Arcane_Enhancement` L22) | E-9.30 | — |
-| D-908 | Warframe layout (09) | 4 warframe-mod slots (13-16), no warframe exilus slot; the optimizer uses only slot 13 (`I:feat` §5.1, `I:opt` §2) | 8 general + exilus + aura (Jade 2) (`W:Mod` L143) | full layout; link slots 13-16 map to `fgen0`-`fgen3` | — |
-| D-909 | Offering of auras, warframe mods, shards and arcanes (09) | filtered by weapon category tags (Steel Charge only on melee, `JS L7136-7230`, aura entries `JS L4816-4897`) | any aura or warframe mod can be equipped; effects are conditional (`W:Mod/Compatibility` L286-289) | offer all legal items; effect gating per `04` | — |
-| D-910 | Helminth restriction (09) | buffs are free toggles; Roar, Eclipse and Xata's Whisper can all be enabled at once (`I:feat` §8) | self-cast combinations restricted (`W:Helminth` L251, L259-278) | E-9.32 only for buffs marked self-cast; T-14 … T-16 are always self-cast, T-13 is ally-cast by default (T-37) | — |
-| D-911 | Synth Charge equip rule (06, 09) | equippable on any secondary (tag `secondary`, `JS L2171-2176`); effect applied only when modded shots per magazine `H` exceed 6 (`JS L12480-12481`, `L12519-12521`) | equip needs base magazine ≥ 6 (Kulstar bug); effect still works when the magazine is lowered later (`W:Synth_Charge` L27-29, L41) | E-9.7; effect rule `06` EC-06-48 | — |
-| D-912 | Exalted-weapon mod gating (09) | only ten mods carry `uncomptag` `POWER_WEAPON` (`JS L790-L4954`, for example Laser Sight, Split Flights, Harkonar Scope; `I:model` §1.1), so Blood Rush, Weeping Wounds, Gladiator Rush and the other U38.5 mods are not excluded from exalted weapons, while Harkonar Scope is hidden on every weapon whose `compTags` hold `POWER_WEAPON` (Neutralizer too if its record carries the tag; the weapon data are not in the bundle); no aim, slide or finisher requirement is read | `M:Mods` `POWER_WEAPON` tags as amended by U38.5 and U38.6 (X-EXALT), with `NO_AIM` and `NO_SLIDE` requirements (`W:Exalted_Weapon` L156, L253-276, L299) | E-9.5 with X-EXALT | — |
-
-The riven faction-trait list (`D-408`), the riven Weak Point traits (`D-010`, `D-011`) and the incarnon perk attack
-filter (`I:model` Q22) are owned by `04`.
+| D-909 | Offering of auras, warframe mods, shards and arcanes (09) | filtered by weapon category tags (Steel Charge only on melee, `JS L7136-7230`, aura entries `JS L4816-4897`) | any aura or warframe mod can be equipped; effects are conditional (`W:Mod/Compatibility` L286-289) | offer all legal items, whatever the weapon; effect gating per `04` | — |
 
 ---
 
@@ -1345,7 +1506,7 @@ filter (`I:model` Q22) are owned by `04`.
 | OQ-902 | Aura/stance mismatch bonus: 80 % floor or 75 % rounded? | `floor(0.8b)` | a stance at rank 0 (bonus 2) in a mismatched slot: 1 vs 2 (rank 1, bonus 3, gives 2 under both); an aura with bonus 6 (Corrosive Projection rank 4): 4 vs 5 |
 | OQ-903 | Drain of a non-Umbra mod in an Umbra slot; Umbra mod in an ANY slot | mismatch; mismatch | arsenal readout of Pressure Point in an Umbra slot and of Sacrificial Steel in an ANY slot |
 | OQ-904 | One riven per weapon: no wiki statement | enforced | in-game attempt to equip a second riven of the same weapon; or a patch note |
-| OQ-905 | Riven drain: base value range and growth per rank | user input d_u at rank r_u, `ξ(r) = d_u − r_u + r`; default `ξ(8) = 18`, polarity unknown (E-9.59) | drain readout of several rivens at ranks 0 and 8 |
+| OQ-905 | Riven drain: base value range and growth per rank, and the default when the user gives none | user input d_u at rank r_u, `ξ(r) = d_u − r_u + r`; default `ξ(8) = 18` (conservative), polarity unknown (E-9.59) | drain readout of several rivens at ranks 0 and 8 |
 | OQ-906 | Arcane slots of Dex Pixia (a Secondary record that acts as Razorwing's archgun) and of the Necramech exalted weapons Arquebex and Ironbride (U38.5 says "all Exalted weapons", `W:Arcane_Enhancement` L22 says Necramechs have none). Exalted primaries, secondaries, melee and pseudo-exalted weapons are settled by U38.5 (`W:Exalted_Weapon` L239, L312) | Dex Pixia secondary; Arquebex and Ironbride none | arsenal check of Dex Pixia, Arquebex and Ironbride |
 | OQ-907 | Can Duplex weapons (Tigris, Zylok) equip Cannonade? Are per-attack trigger fields complete for alt-fires? | no; inherit the weapon trigger | in-game attempt; data audit of compound triggers |
 | OQ-908 | Minimum capacity formula and Legendary-Rank capacity (three pages disagree) | ignored; `capacity_override` | capacity readout of a rank-30 and an unranked weapon on an MR 30 + LR n account, with and without Catalyst |
@@ -1354,19 +1515,19 @@ filter (`I:model` Q22) are owned by `04`.
 | OQ-911 | Can Swap Polarity move exilus, aura or stance polarities; can a Forma re-apply the same polarity (overlevel Forma count)? Evidence: `W:Umbra_Forma` L68 (an Umbra polarity "can be swapped to" a warframe's exilus or aura slot) contradicts the U15.1 aura note (`W:Aura` L352); U38.5.2 removed the swap of the exalted stance polarity "since the Polarity is designed to match the associated Stance" (`W:Exalted_Weapon` L208-209), which suggests ordinary stance polarities do swap | warframe exilus swaps; aura, weapon exilus and stance do not; not needed | arsenal check: swap into a warframe exilus and aura slot, a weapon exilus slot and a melee stance slot |
 | OQ-912 | Do Kuva, Tenet and Coda variants share the base weapon's riven (as `Family` says)? | yes | equip a Hek riven on Kuva Hek |
 | OQ-913 | Are multi-tag `CompatibilityTags` "any of"? | yes (data evidence) | equip Sniper Ammo Mutation on a sniper rifle (it has `SNIPER_AMMO`, no weapon has `LAUNCHER_AMMO`) |
-| OQ-914 | Can Longbow Sharpshot, Shotgun Vendetta and Akimbo Slip Shot be equipped on other weapons of their slot? | yes, no effect | in-game attempt |
+| OQ-914 | Can Longbow Sharpshot, Shotgun Vendetta and Akimbo Slip Shot be equipped on other weapons of their slot? | yes, no effect, except where a page names the weapon as excluded (X-ARCANE in section 8) | in-game attempt |
 | OQ-915 | Toggles for capacity mode (`ignore`, `current`, `any_forma` default, `budget(N)`, allowed Forma types, `frame_complete` for warframe capacity), lower mod ranks in the optimizer (default off) and a caster field (`self`, `ally`; default `ally`) for T-13 … T-16 | adopted as overview T-35, T-36 and T-37 (2026-11-24) (T-37 narrowed to T-13 by OQ-926) | settled |
 | OQ-916 | Compatibility nodes of exalted primaries without a wiki statement (Lizzie) | Primary, Rifle, Assault Rifle | arsenal mod list of Lizzie |
 | OQ-917 | Does a missing `CompatibilityTags` field mean "no tags" (72 guns)? | yes | in-game mod list of Higasa (Rifle without tags): is Rifle Ammo Mutation (needs `ASSAULT_AMMO`) offered? |
 | OQ-918 | Riven value display: round or truncate (tolerance size); is W computed in f32 before the product (`04` OQ-424)? | one display unit tolerance; per E-4.18 | riven readouts at the ends of a range (from trait locking and splicing) |
-| OQ-919 | Exalted weapons: is the X-EXALT list complete? Galvanized Crosshairs (the Galvanized counterpart of Hydraulic Crosshairs, not named in U38.5) and any later mod; which mods need aim, slide, finisher or attack speed | Galvanized Crosshairs keeps `POWER_WEAPON`; requirements as in X-EXALT | arsenal mod list of Regulators, Balefire Charger, Exalted Blade and Landslide Fists |
+| OQ-919 | Exalted weapons: is the X-EXALT list complete? Galvanized Crosshairs (the Galvanized counterpart of Hydraulic Crosshairs, not named in U38.5) and any later mod; which mods need aim, slide, finisher or attack speed. For `NO_ATTACK_SPEED` the pages name only Fury; for blocks, heavy attacks and finishers only Parry, Reflex Coil, Mentor's Legacy and Finishing Touch | Galvanized Crosshairs keeps `POWER_WEAPON`; requirements as in X-EXALT; the variants of Fury, Parry and Reflex Coil are excluded with them; other attack-speed, block, heavy-attack and finisher mods stay legal without effect | arsenal mod list of Regulators, Balefire Charger, Exalted Blade and Landslide Fists |
 | OQ-920 | Does Synth Charge legality on a secondary kitgun follow the assembled magazine (loader), or is it decided per chamber? | assembled `Mag0` (E-9.7) | equip Synth Charge on Catchmoon (Secondary) with the Zip loader (5 rounds) and with Arcroid (9) |
 | OQ-921 | Can riven Initial Combo roll negative (range table L312) or not (footnote L1108)? | negative is `illegal_unverified` | a melee riven readout showing a negative Initial Combo, or a patch note |
 | OQ-922 | Haalvu's exilus polarity is `Universal` in `M:Weapons`: unpolarized (as Dual Heat Swords' stance slot) or Any? | unpolarized | arsenal view of Haalvu's exilus slot |
 | OQ-923 | Is Cannonade legality of a Genesis weapon judged with or without its Incarnon form when the Genesis is not installed (Torid, Vasto, Dual Toxocyst)? | without (legal until the Genesis is installed) | equip Semi-Rifle Cannonade on a Torid without its Genesis |
-| OQ-924 | Riven drain default when a link carries none | `ξ(8) = 18` (conservative); see OQ-905 | drain readouts of a sample of rivens at rank 8 |
-| OQ-925 | Proposals to other documents: `04` §1.5 to reference X-RANK (E-9.13) instead of keeping its own arcane rank table (adopted by `04` 2026-11-24); `04` §8.2 to note that Parry Angle shows no % sign; `04` to catalogue Zid-An Uskos (+2.50 non-combining Heat on secondaries) as an external buff | as stated in this document | owners' decisions |
+| OQ-925 | Proposals to other documents: `04` §1.5 to reference X-RANK (E-9.13) instead of keeping its own arcane rank table (adopted by `04` 2026-11-24); `04` §8.2 to note that Parry Angle shows no % sign; `04` to catalogue the Tektolyst arcanes that act on weapons as external buffs: Zid-An Uskos (+2.50 non-combining Heat on secondaries), Zid-An Haras (ammo efficiency +0.48) and Zid-An Asheir (status chance up to +3.00) (AC-32, SPEC-04d). Open on Zid-An Asheir: is the bonus relative or absolute, and does a hit or a kill trigger it? | as stated in section 8; Zid-An Asheir UNVERIFIED | `04`'s rows; for Zid-An Asheir the test IGT-28 |
 | OQ-926 | (Closed 2026-11-24: adopted as overview T-37, which covers T-13 only.) Proposal to the manager: T-37 (caster of T-13 … T-16) should apply to T-13 (Roar) only; Eclipse, Xata's Whisper and Toxic Lash affect only the caster's weapons (`W:Eclipse` L9, `W:Xata's_Whisper` L8, `W:Toxic_Lash` L14), so T-14 … T-16 are always self-cast and E-9.32 always applies to them (T-16 already implies Saryn is the frame, D-037) | adopted: T-37 covers T-13 (default `ally`); T-14 … T-16 always self-cast | settled |
+| OQ-927 | Can Primary Plated Round be equipped on a primary kitgun that has Pax Charge (and Pax Charge on one that has the arcane)? | yes, without effect | arsenal: a primary kitgun with Pax Charge, then try Primary Plated Round |
 
 ---
 
@@ -1375,6 +1536,7 @@ filter (`I:model` Q22) are owned by `04`.
 Each vector gives every input needed; data values were read from `M:Mods`, `M:Weapons`, `M:Modular`, `PE:Upgrades`
 and `PE:Arcane` (cached 2026-11-23); drains are PE `baseDrain` + rank (E-9.12). Arithmetic was checked with
 `python3` (capacity and Forma by brute force over all slot assignments; riven ranges with numpy float32 step by step).
+Vectors and rows of the Update 45 round (TV-09-19, TV-09-20 and the rows that cite Update 45) use the data of 2026-12-30.
 
 **TV-09-01 Drain and polarity (E-9.12, E-9.14, E-9.15).**
 
@@ -1435,12 +1597,15 @@ Prime rank 40 → `cap.rank` illegal (MaxRank 30).
 | Internal Bleeding (affine) r = 0 … 5 | 0.10, 0.15, 0.20, 0.25, 0.30, 0.35 (not 0.0583 at r = 0) |
 | Serration 1.65, R = 10, r = 3 | 0.60; drain 7 |
 | Primary Merciless per stack 0.30, R = 5, r = 2 | 0.15; reload line absent (r < 5) |
-| Sacrificial Steel Sentient bonus 0.33, R = 10, r = 4 | ×1.15 (PE ×1.15) |
+| Sacrificial Steel or Kinbound Hornet Strike, Sentient bonus 0.33, R = 10, r = 4, one mod of its set | ×1.15 (PE ×1.15) |
 | Melee Duplicate (affine), r = 2 | 0.55 |
 | Melee Doughty (affine), r = 0 | 0.5 per 10 % Puncture status chance |
 | Critical Precision (affine), r = 0 | 0.025 per headshot |
 | Double Tap, R = 3, r = 1 | 0.10 per stack, stack cap 40, duration 1 s |
-| Primary Bulwark, r = 0 | cap 2.50 (rate 0.01 per armor point) |
+| Primary Bulwark, r = 0 / r = 5 | cap 2.50, rate 0.005 per armor point above 1,000: +1.50 at 1,300 armor / cap 5.00, rate 0.010: +3.00 at 1,300 armor |
+| Primary Compression, r = 0 / 3 / 5, per metre of radius lost | damage 0.50 / 0.80 / 1.00; ammo efficiency 0.030 / 0.045 / 0.055 (6.5 m lost at r = 5: +6.50 and +0.3575) |
+| Volatile Variant, R = 5, r = 0 / 5 | status chance +0.25 / +0.50 on the explosion of a barb that hit directly, none on the barb's own hit |
+| Exploitation, R = 3, r = 0 / 1 / 2 / 3 | +1.50 / 2.00 / 2.50 / 3.00 |
 | Melee Careen ×2.50 at R = 5, r = 0 | ×1.25 (b = 1.50·1/6 = 0.25) |
 | Secondary Fortifier (affine in b), r = 0 | ×3 |
 | Arcane Crepuscular, R = 5, r = 3 / r = 2 | final crit damage +2.0 and "+1 Arcane Revive" present / +1.5 and absent |
@@ -1472,6 +1637,10 @@ Prime rank 40 → `cap.rank` illegal (MaxRank 30).
 | Hydraulic Crosshairs → Regulators (`NO_AIM`) / → Balefire Charger | illegal / legal | `compat.tags` (exalt_req) |
 | Energizing Shot (Type "Pistol (No AoE)", incompatible AOE) → Regulators / → Balefire Charger (AOE) / → Artemis Bow (a primary) | legal / illegal / illegal | `compat.tags`, `compat.type` |
 | Harkonar Scope (Type Sniper) → Neutralizer | legal (lift for Neutralizer) | |
+| Fury → Landslide Fists (`NO_ATTACK_SPEED`) / → Exalted Blade | illegal / legal | `compat.tags` (exalt_req) |
+| Finishing Touch → Landslide Fists (`NO_FINISHER`) / → Shadow Clones / → Diwata (by name) / → Exalted Blade | illegal / legal / illegal / legal | `compat.tags` (exalt_req) |
+| Parry, Reflex Coil → Whipclaw or Shadow Clones (`POWER_WEAPON_LITE`) / → Exalted Blade | illegal / legal | `compat.tags` (exalt_req) |
+| Mentor's Legacy → Diwata (by name) / → Whipclaw (`POWER_WEAPON_LITE` in `M:Mods`) / → Exalted Blade | illegal / illegal / legal | `compat.tags` |
 | Galvanized Crosshairs → Regulators | illegal (not lifted; UNVERIFIED, OQ-919) | `compat.tags` |
 
 **TV-09-08 Exclusion and duplicates (E-9.10, E-9.9).** On one weapon: Serration + Amalgam Serration → illegal
@@ -1491,13 +1660,13 @@ Armaments, Offense, Fervor, Supplies. Declared robotic-weapon pieces: Vigilante 
 | the primary, robotic piece removed | 6 |
 | the primary, warframe mods removed | 4 |
 | the melee weapon (primary holstered) | 2 |
-| the primary, Vigilante Armaments entered twice through a link (illegal duplicate) | 6 (identities counted once) |
+| the primary, Vigilante Armaments entered twice (illegal duplicate) | 6 (identities counted once) |
 
 Gladiator: Might, Vice, Rush on the melee weapon and Aegis, Finesse, Resolve on the warframe → 6 on a melee attack, 3
 on a primary attack. Gladiator Rush and Gladiator Might on Exalted Blade, Gladiator Vice on the regular melee weapon,
 Aegis and Finesse on the warframe: an Exalted Blade attack → 4; a regular melee attack → 3. Sacrificial Steel and
-Pressure on the melee weapon → 2. Mecha: Mecha Empowered in `aura0` and Mecha Pulse → N_Mecha = 1; plus declared
-Mecha Recharge and Mecha Overdrive with companion_kind kubrow → 3; the same declared pieces with companion_kind
+Pressure on the melee weapon → 2. Mecha: Mecha Empowered in `aura0` and Mecha Pulse → N_Mecha = 2; plus declared
+Mecha Recharge and Mecha Overdrive with companion_kind kubrow → 4; the same declared pieces with companion_kind
 sentinel → illegal (`set.companion`, Kubrow mods on a sentinel).
 
 **TV-09-10 Riven value ranges (E-9.53 to E-9.56; E-4.18 in binary32).**
@@ -1571,15 +1740,17 @@ host). (c) Self frame Chroma, subsumed Roar, ally-cast Vex Armor from another Ch
 abilities → illegal (`helminth.count`). (e) Self frame Mesa, subsumed Xata's Whisper replacing Shatter Shield, native
 Shooting Gallery → legal. (f) Frame identity unset, subsumed Eclipse and a self-cast Roar → legal (only H1 and H5 are
 checked). (g) Self frame Rhino, subsumed Eclipse, toggle T-13 (Roar) on with T-37 at its default `ally` → legal (the
-toggle counts as ally-cast); with T-37 = `self` for T-13 → illegal (`helminth.host`, as (a)).
+toggle counts as ally-cast); with T-37 = `self` for T-13 → illegal (`helminth.host`, as (a)). (h) Self frame Brysko,
+subsumed Roar and native Blood Gambit, both self-cast → illegal (`helminth.host`); subsumed Roar replacing Blood Gambit →
+legal. (i) Any of these builds with a Helminth Invigoration (BI-01) → the same result.
 
-**TV-09-15 Incarnon (E-9.60; import 2.4).** Furis with `genesis_installed`: `inc2` = Haven Foray (X = 28), `inc3` =
+**TV-09-15 Incarnon (E-9.60).** Furis with `genesis_installed`: `inc2` = Haven Foray (X = 28), `inc3` =
 Extended Volley, `inc4` = Elemental Balance (X = 0.28) → legal; T = 4, so `inc5` set → illegal (`incarnon.tier`).
 Mk1-Furis with the same choices → legal with X = 34 and 0.39. Two perks for `inc2` → illegal (`incarnon.tier`). Any
 perk on Afuris (Akimbo) → illegal (`incarnon.line`). Furis without `genesis_installed` → the "Incarnon Form" attack is
-not evaluable and perks are illegal (`incarnon.form`). Laetum (native): T = 5, `inc5` allowed. Import: a Furis link
-with slot 19 = {mId 2, pId 1} and no slot 18 → `genesis_installed` true, `inc2` = the perk, `inc3` … `inc5` none; a
-Furis link with slots 18-22 empty → `genesis_installed` true (default), every `inc_choice` none.
+not evaluable and perks are illegal (`incarnon.form`). Laetum (native): T = 5, `inc5` allowed. A Furis whose
+build states neither `genesis_installed` nor a perk → `genesis_installed` true (default), every `inc_choice` none. Stug with
+`genesis_installed` → the charged alternate fire is not evaluable; without it → evaluable, and the Incarnon form is not.
 
 **TV-09-16 Arcane slots (E-9.30, E-9.30a).** Archgun (Imperator): `arcane0` Primary Merciless, `arcane1` Secondary
 Shiver → legal; `arcane0` Secondary Shiver → illegal (`arcane.family`). Braton Prime `arcane1` set → illegal
@@ -1588,7 +1759,13 @@ Exodia Contagion → illegal (`arcane.family`). Warframe: Arcane Avenger + Arcan
 arcane → illegal (`slot.count`). Exalted Blade `arcane0` Melee Crescendo → legal; Whipclaw `arcane0` Melee Crescendo →
 illegal (`arcane.gate`); Garuda Talons `arcane0` Melee Duplicate → legal; Regulators `arcane0` Secondary Merciless →
 legal; Arquebex with any arcane → illegal (`slot.count`, UNVERIFIED, OQ-906). Primary Merciless rank 6 → illegal
-(`rank.range`, R = 5); Pax Charge rank 4 → illegal (R = 3).
+(`rank.range`, R = 5); Pax Charge rank 4 → illegal (R = 3). Primary Plated Round on Braton Prime → legal; on Haalvu
+(`ReloadStyle` Regenerate, no `BATTERY` tag) or Fulmin (`BATTERY`) → illegal (`arcane.gate`);
+on Paris → legal without effect; on a primary Catchmoon with Pax Charge in `arcane1` → legal without effect (UNVERIFIED, OQ-927). Melee Animosity on Whipclaw or Shadow Clones → illegal
+(`arcane.gate`), on Exalted Blade → legal. Primary Darkshot on Imperator →
+illegal; Shotgun Vendetta on Mandonel → legal, on Imperator → illegal; Shotgun Chipflip on EFV-5 Jupiter → illegal, on
+Mandonel → legal without effect (all `arcane.gate`). Scope of the elemental augments: Garuda Talons (`Class` Claws) → in;
+Exalted Blade (`Class` Exalted Weapon) → out.
 
 **TV-09-17 Umbra polarities, current mode and warframe capacity (E-9.14 to E-9.20).**
 
@@ -1601,14 +1778,41 @@ legal; Arquebex with any arcane → illegal (`slot.count`, UNVERIFIED, OQ-906). 
 | (e) Jade (`Polarities` [Naramon], `AuraPolarity` [Aura, Vazarin]), Reactor, rank 30, `frame_complete` true: Streamline 9 N, Continuity 7 M, Flow 9 N, Umbral Vitality 16 UMB, Umbral Intensify 16 UMB, Mecha Pulse 9 M, Stretch 9 N, Redirection 12 V; `aura0` (ANY) Corrosive Projection (N, b 7), `aura1` (Vazarin) Steel Charge (M, b 9) | β = 14 + 7 = 21; general 83 (one 9-drain Naramon mod in the Naramon slot: 5); U = 62 > 60 at 0 Forma (`current` → `cap.exceeded` true); N_forma* = 1, U = 51 (a Forma making `aura1` Madurai or ANY: β = 32); the best Umbra Forma alone gives U = 54 |
 | (f) as (e) with the auras swapped (`aura0` Steel Charge, `aura1` Corrosive Projection) | β = 18 + 5 = 23; U = 60, `current` feasible, N_forma* = 0 |
 | (g) as (e) with `frame_complete` false | no `cap.exceeded` check on the warframe |
+| (h) Lex Prime (a secondary): Kinbound Hornet Strike (base 6, rank 10, UMB): ξ = 16 | unpolarized 16; Madurai slot 20 (mismatch); with one Umbra Forma (allowed on secondaries since Update 45) 8 |
 
 **TV-09-18 Riven drain defaults (E-9.59, E-9.14).**
 
 | Case | Expected |
 |---|---|
 | Rifle riven entered at rank 8 with drain 16, polarity Madurai, evaluated at rank 5 | ξ0 = 8, ξ(5) = 13; in a Madurai slot ceil(13/2) = 7; in a Naramon slot floor(16.25 + 0.5) = 16 |
-| Riven imported from an inspiration link (no drain, no polarity), rank 8 | ξ(8) = 18, polarity unknown; unpolarized slot 18; Madurai slot 23; ANY slot 23 (unknown matches nothing); a Forma on its slot gives none (18), never 9; the capacity report names the defaults |
-| Braton Prime of TV-09-02 (a) with Hunter Munitions replaced by that imported riven | unpolarized 93 − 9 + 18 = 102; `any_forma`: the riven's slot cannot be halved, so the six Forma of TV-09-02 (a) on the other mods give U = 57 − 9 + 18 = 66 > 60 and a seventh Forma (Point Strike or Vital Sense, saving 4) gives 62; N_forma* does not exist → `cap.exceeded` true in every mode but `ignore` |
+| Riven entered without drain and polarity, rank 8 | ξ(8) = 18, polarity unknown; unpolarized slot 18; Madurai slot 23; ANY slot 23 (unknown matches nothing); a Forma on its slot gives none (18), never 9; the capacity report names the defaults |
+| Braton Prime of TV-09-02 (a) with Hunter Munitions replaced by that riven | unpolarized 93 − 9 + 18 = 102; `any_forma`: the riven's slot cannot be halved, so the six Forma of TV-09-02 (a) on the other mods give U = 57 − 9 + 18 = 66 > 60 and a seventh Forma (Point Strike or Vital Sense, saving 4) gives 62; N_forma* does not exist → `cap.exceeded` true in every mode but `ignore` |
+
+**TV-09-19 Conclave-only mods and the class of a mod (E-9.72, section 3.1).**
+
+| Mod → weapon | Expected | Rule |
+|---|---|---|
+| Final Tap (`…/PvPMods/Rifle/HindDamageonFifthHit`, Type Hind) → Hind | illegal: Conclave-only | `compat.conclave` |
+| Tear Gas (`/Lotus/Powersuits/Ninja/SmokeScreenPvPAugmentCard`, Type Ash) → Ash / Rumbled (`…/BrawlerSummonPvPAugmentCard`, Type Atlas) → Atlas | illegal: on X-PVP / legal: usable in PvE | `compat.conclave` |
+| Shrapnel Rounds (`…/PvPMods/Pistol/MarelokMultishot`, Type Marelok) → Marelok | legal: on X-PVE | |
+| Gun Glide (`…/PvPMods/Rifle/MoreAccuracyLessRecoilSlidingMod`, Type Assault Rifle) → Braton Prime exilus slot | legal: on X-PVE (used in TV-09-02 (c)) | |
+| Crack Shot (`Type` Rifle, folder Pistol) → Lex Prime / → Braton Prime | legal / illegal | `compat.type` |
+| Overkill (`Type` Rifle, folder Shotgun) → Hek / → Braton Prime | legal / illegal | `compat.type` |
+
+**TV-09-20 Physical riven traits (section 12.2, E-9.56; b = 0.02).** Riven of a Braton; the ranges hold for every class.
+
+| Trait | Layout, rank | Range of v (100·v %) | Input → result |
+|---|---|---|---|
+| Slash (positive) | 3+1, 7 | 162.0000 … 198.0000 | +180.0 → legal (u 0.5000) |
+| Slash (positive) | 3+1, 8 | 182.2500 … 222.7500 | +200.0 → legal (u 0.4383); +180.0 → illegal (u −0.0556); +230.0 → illegal (u 1.1790) |
+| Slash (positive) | 2+1, 8 | 240.5700 … 294.0300 | +180.0 → illegal |
+| Slash (positive) | 3+0, 8 | 145.8000 … 178.2000 | +180.0 → illegal (u 1.0556) |
+| Slash (positive) | 2+0, 8 | 192.4560 … 235.2240 | +180.0 → illegal |
+| Impact (negative) | 3+1, 8 | −178.2000 … −145.8000 | −160.0 → legal; −100.0 → illegal |
+| Impact (negative) | 2+1, 8 | −117.6120 … −96.2280 | −100.0 → legal |
+
+Every illegal row violates `riven.range`. The ranges reproduce the "Physical Damage" row of `W:Riven_Mods` §Overview Table,
+rev. 2839074 (182.2 — 222.8, 240.6 — 294.0, 145.8 — 178.2, 192.5 — 235.2, −145.8 — −178.2, −96.2 — −117.6).
 
 ---
 
@@ -1653,3 +1857,17 @@ Follow-up round (2026-11-24), T-37 narrowed by the overview:
   toggle rows) and 10, D-910, OQ-915 and OQ-926 (closed) follow; `04` §4.4 already matches. TV-09-14 (g) concerns
   T-13 only and is unchanged. The issue's sentence "T-14 and T-15 together are always illegal" was narrowed to "when
   the frame identity is set", since section 10 checks only H1 and H5 without it (TV-09-14 (f)).
+
+Update 45 round (2026-12-30, ticket SPEC-09), by cluster:
+
+- AC-25, AC-31, AC-41, AC-120, AC-137: E-9.72, E-9.73, `set_noncounting` empty, the folder rule of section 3.1, Brysko as
+  tenth host.
+- Parts of AC-05, AC-06, AC-07, AC-13, AC-32, AC-33, AC-39, AC-43, AC-88, AC-103, AC-105, AC-136, AC-144, AC-166 and NF-4.
+- Added beyond the clusters, found while reading their sources: Fury on `NO_ATTACK_SPEED` weapons, the rank series of
+  Exploitation, Death Sender and Final Mercy, the missing `BATTERY` tag of Haalvu.
+- The Conclave-only mod Gorgon Frenzy left X-RANK.
+- After review: Finishing Touch, Parry, Reflex Coil and Melee Animosity on weapons without finishers, blocks or heavy
+  attacks, and the Tennokai and finisher mods on Diwata; Primary Plated Round on bows and with Pax Charge; the eleven
+  Conclave-only augments outside `/PvPMods/`; the history citations of D-092, D-093, D-909 and section 13 restored.
+- Parity with the inspiration removed: section 2.4, the import vectors, and the rows of sections 16 to 18 that only
+  described it.

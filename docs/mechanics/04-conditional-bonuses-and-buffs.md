@@ -565,8 +565,11 @@ space record takes the same behaviour and ratio with the level `inferred`, flagg
   ratios (120/48 = 180/72; 1,000/3,000 = 1,500/4,500).
 - The alternate fires of Mausolon and Cortege, contact and explosion, deal five times the module's damage (`06` §6.7, flagged);
   the CO ratios do not change.
-- Every other arch-gun attack follows the rules of §2.5, per record. Kuva Grattler and Larkspur have no row: R2 copies
-  Grattler and Larkspur Prime.
+- Every other arch-gun attack has no row. A `WF` result becomes a hand record of the data (T56); without one the rules of
+  §2.5 decide, per record. Two cases multiply. Kuva Grattler (Atmosphere) "Projectile Impact" is a hand record, `verdict`
+  (`WF` r457); it is the tested one of the pair, and r456 only extends its result to the plain Grattler. Its space record is
+  `inferred`, as above. Larkspur "Alt-Fire Projectile Impact" copies Larkspur Prime (177) by R2, `inferred`: `WF` r460 is
+  "not officially tested" and sets no value.
 
 ### 2.12 Melee: stances, heavy attacks, melee projectiles
 
@@ -643,10 +646,11 @@ melee rows 151 to 169 still have the older labels). Our values differ from the p
 (ratio), 197 (split of the ratio, below) and 68 and 69 (behaviour). Row 202 comes from the page's prose (§Application
 Behaviors, behaviour #2), its base of 187 from a reading (§2.8).
 
-171 of the page's 186 rows outside melee join the data by weapon and label alone. The hand map that remains is the
-`Data attack` cell of rows 27, 28, 45, 82, 85, 94, 102, 141, 170, 172, 186, 188, 189, 197 and 239. The page calls row 140
-"Semi" as well, but gives it 320 damage: the data attack "Semi" is another hit, an AoE of 40 (row 237). Rows 58, 138 and
-139 also cover data attacks that the page's label does not name.
+170 of the page's 186 rows outside melee join the data correctly by weapon and label alone. The other 16 need the hand
+map, which is the `Data attack` cell of rows 27, 28, 45, 82, 85, 94, 102, 140, 141, 170, 172, 186, 188, 189, 197 and 239.
+Fifteen of them have a label that is not in the data. Row 140 is the trap: its label "Semi" is in the data but names another
+hit there, an AoE of 40 (row 237), while the page's row is the unlisted grab of 320. An importer must consult the hand map
+before it joins by name. Rows 58, 138 and 139 also cover data attacks that the page's label does not name.
 
 Source of the corrected rows and of rows 203-249, which the page does not have, except 238 and 239. `level=` names the kind
 of evidence. On `reading` rows, and on `conflict` rows that rest on a reading, `B listed` is the attack's damage in the
@@ -954,7 +958,7 @@ times r_in, and `none` on the waves of the first heavy, slide and forward block 
 | 144 | Secondary | Tombfinger (Secondary) | Normal Attack | = | multiplying | 18 | 18 | 1 | self | – | child_aoe=none |
 | 145 | Secondary | Tysis | Normal Attack | = | adding | 49 | 49 | 1 | self | – | no_dot_co |
 | 146 | Secondary | Vasto Prime | Incarnon Form | = | adding | 420 or 564 (with Evolution II Perk 2) | 420 | 1 | self | – | flat_excluded |
-| 147 | Secondary | Zakti/Zakti Prime | Zakti: Dart Impact; Zakti Prime: Normal Attack | Zakti: Dart Impact; Zakti Prime: = | multiplying | 30 | 30 | 1 | self | – | – |
+| 147 | Secondary | Zakti/Zakti Prime | Zakti: Dart Impact; Zakti Prime: Normal Attack | Zakti: Dart Impact; Zakti Prime: Normal Attack | multiplying | 30 | 30 | 1 | self | – | – |
 | 148 | Secondary | Zylok/Zylok Prime | Incarnon Form Radial Attack | = | adding | 776 | 700 | 1 | self | – | direct_target_only, flat_excluded, level=conflict(alt=parent) |
 | 149 | Secondary | Zylok Prime | Incarnon Form | = | adding | 500 or 530 (with Evolution II) | 500 | 1 | self | – | flat_excluded |
 | 150 | Secondary | Zymos | Homing Spore Contact | = | multiplying | 23 | 23 | 1 | self | – | – |
@@ -2733,7 +2737,7 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-93 | Buff dynamics the user value must reflect: a Vex Armor recast with more Strength raises the cap only if not capped; several Chromas' Fury stack but Elemental Wards do not; only the highest Octavia Amp applies; several Citrines' Prismatic Gems stack; a stronger Roar overwrites a weaker one. | `F:buffs` §1.1, §1.6, §1.7, §1.10, §1.21 |
 | EC-04-94 | Weapon-made buffing fields (Mutalist Quanta alt-fire, Simulor orbs, Mandonel charged shot) are catalogued as user-entered class (u) field buffs (§5.6) so that `02`'s bucket lists have values; a shot takes one field source only. | `W:Buffing_Fields` |
 | EC-04-95 | Secondary Fortifier ×8 vs overguard (×3 at rank 0) is `M_OG`. | `W:Secondary_Fortifier` |
-| EC-04-96 | The CO catalogue joins the weapon data by the exact data attack name. Since December 2026 the wiki labels its rows after the data module, so weapon and label suffice on 171 of its 186 rows outside melee; the other 15 need the hand map in the `Data attack` column. An unresolved row fails the data build. An attack's kind comes from the module's `ShotType`, never from the page's "Projectile Type" column, which calls six hitscan forms projectiles. | §2.14; AC-115; R2-CO-06 |
+| EC-04-96 | The CO catalogue joins the weapon data by the exact data attack name. Since December 2026 the wiki labels its rows after the data module, so weapon and label suffice on 170 of its 186 rows outside melee; the other 16 need the hand map in the `Data attack` column, which is consulted first: Scyotid's "Semi" matches by name but is another hit (EC-04-106). An unresolved row fails the data build. An attack's kind comes from the module's `ShotType`, never from the page's "Projectile Type" column, which calls six hitscan forms projectiles. | §2.14; AC-115; R2-CO-06 |
 | EC-04-97 | Secondary Enervate: the wiki's AFCC table is the mean of per-cycle averages; the long-run mean per hit is slightly higher below CC 2.0 (1.531938 vs 1.5245 at CC 1.0). | E-4.21 |
 | EC-04-98 | Xata's Whisper on a Blast detonation is scaled by the weapon's whole elemental bonus (Electricity included in the page example). | E-4.13a |
 | EC-04-99 | Arbucep's six burst projectiles are `multiplying`; only the AoE (228 in atmosphere) gets no CO. Stinger is `adding` with its embedded DoT excluded. | rows 170, 196 |

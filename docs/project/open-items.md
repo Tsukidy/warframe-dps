@@ -187,7 +187,6 @@ that second task, is [`gap-analysis-2026-12.md`](gap-analysis-2026-12.md).
 
 ## 6. research/external rebuild kit
 
-Not built (stopped to save usage). A fresh container has no `research/external/`. Rebuild by hand (see
-`continuation.md` §4) until ticket OPEN-2 delivers a script. OPEN-2 covers the wiki, WFCD and Public Export; it holds no copy of the
-inspiration. The November script `tools/orchestration/archive/external-rebuild-kit.js` still fetches the inspiration's bundle, which no
-ticket needs: do not run it as it is.
+Done with ticket OPEN-2: `research/tools/rebuild-external.mjs` rebuilds the directory from a manifest; see
+[`research/tools/README.md`](../../research/tools/README.md). The November script `tools/orchestration/archive/external-rebuild-kit.js` still
+fetches the inspiration's bundle, which no ticket needs: do not run it.

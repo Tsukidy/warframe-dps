@@ -242,17 +242,13 @@ in the plan means that no issue number is recorded for that ticket.
    matters because agents build in several worktrees at once:
    `cargo install sccache --locked` (0.20.0 was used), then in `~/.cargo/config.toml`:
    `[build]` `rustc-wrapper = "<path to sccache>"`.
-3. **research/external/** (gitignored; needed by agents that check sources, not by the build). Until ticket OPEN-2 delivers
-   a rebuild script, rebuild it by hand and list the files and checksums in `research/external/STATUS.md`.
+3. **research/external/** (gitignored; needed by agents that check sources, not by the build). Rebuild it in the main checkout, about five
+   minutes: `npm --prefix research/tools ci`, then `node research/tools/rebuild-external.mjs`. Check it with `--check`.
+   [`research/tools/README.md`](../../research/tools/README.md) says what it holds, how files are pinned and how to update them.
    - **The inspiration's code is not needed.** No ticket reads it, so do not fetch it again. The archive of the bundle that was given
      to the owner on 2026-12-28 is no longer needed by any ticket. `JS L<n>` and `I:` citations in the spec are history.
-   - **Wiki**: pages and Lua data modules from `https://wiki.warframe.com/w/<Page>?action=raw`, into `cache/wiki/` and
-     `cache/wiki-modules/raw/`. The module files are named `Module_<name>.lua`; older documents cite them without the prefix.
-   - **Community spreadsheets**: five Google sheets and two documents, into `cache/sheets/`. Use the web view, `docs.google.com/spreadsheets/d/<id>/htmlview/sheet?headers=true&gid=<gid>`;
-     the export links redirect to `doc-*-sheets.googleusercontent.com`. The owner allowed `*.googleusercontent.com` on 2026-12-28 and all five sheets downloaded; the
-     exports also hold the testers' cell notes. The ids are the links of the wiki's CO and Primary Compression pages.
-   - **Not fetched on 2026-12-28**: WFCD `warframe-items` (npm, into `cache/wfcd/`) and DE Public Export
-     (`origin.warframe.com` index, `content.warframe.com` manifests, into `cache/public-export/`).
+   - **Spreadsheets**: the export links redirect to `doc-*-sheets.googleusercontent.com`; the owner allowed `*.googleusercontent.com` on 2026-12-28.
+     The two documents linked from the sheets are not in the script.
 4. **Node** is needed for the frontend (T12 onwards) and for the rebuild script of OPEN-2; Playwright with Chromium is
    preinstalled in Claude Code cloud containers.
 5. **Commit trailer**: each session has its own trailer lines (the system tells the session which lines to use).

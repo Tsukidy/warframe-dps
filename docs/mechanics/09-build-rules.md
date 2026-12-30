@@ -430,13 +430,13 @@ E-9.5  Tags                                                                  key
                  = m.IncompatibilityTags                       otherwise
   tags_ok(m, W) = (m.CompatibilityTags = ∅ ∨ m.CompatibilityTags ∩ tags(W) ≠ ∅)
                 ∧ (inc_tags(m, W) ∩ tags(W) = ∅)
-                ∧ (¬exalted(W) ∨ exalt_req(m) ∩ tags(W) = ∅)
+                ∧ (¬exalted(W) ∨ exalt_req(m) ∩ (tags(W) ∪ {W.Name}) = ∅)
 ```
 
 **X-EXALT, exalted-weapon overrides** (hand-authored; the wiki data module has not caught up with U38.5 and U38.6,
 EC-09-68). `lift(W)` lists the mods whose `POWER_WEAPON` incompatibility tag is removed; `exalt_req(m)` lists the
-weapon tags that still make m unequippable on an exalted weapon because the weapon "is unable to trigger the
-requirements for the mod" (`W:Exalted_Weapon` L276).
+weapon tags, or weapon names, that still make m unequippable on an exalted weapon because the weapon "is unable to
+trigger the requirements for the mod" (`W:Exalted_Weapon` L276).
 
 | Mods | lift(W) | exalt_req(m) | Source |
 |---|---|---|---|
@@ -446,12 +446,19 @@ requirements for the mod" (`W:Exalted_Weapon` L276).
 | Energizing Shot | every exalted W | – (its `AOE` incompatibility tag still excludes Glory, Balefire Charger, Noctua) | L156 (U38.6: "excluding … Glory, … Balefire and … Noctua since they are AOE weapons") |
 | Harkonar Scope | Neutralizer only | – | L299 (U38.5: "Enabled Harkonar Scope on Cyte-09's Neutralizer") |
 | Fury; with it Primed Fury, Flawed Fury, Berserker Fury and Flawed Berserker Fury, which exclude each other as variants of one mod (Decision, UNVERIFIED, OQ-919) | – (they carry no `POWER_WEAPON` tag) | `NO_ATTACK_SPEED` | "Does not benefit from Attack Speed and as such cannot equip Fury": `W:Landslide_Fists` rev. 2828771, `W:Whipclaw` rev. 2821473; the same for `W:Shattered_Lash` rev. 2821431 |
+| Finishing Touch | – (no `POWER_WEAPON` tag) | `NO_FINISHER`; Diwata, Diwata Prime by name | "Cannot perform Finishers and as such cannot equip Finishing Touch and Melee Crescendo": the three pages of the Fury row, same revisions. Diwata: "Removed the ability to equip Tennokai and Finisher Mods on Diwata" (`W:Exalted_Weapon` §Patch History, U38.5, rev. 2835235) |
+| Parry, Reflex Coil; with them Flawed Parry, Flawed Reflex Coil and Galvanized Reflex, which their `Incompatible` lists name as variants (Decision, UNVERIFIED, OQ-919) | – (no `POWER_WEAPON` tag) | `POWER_WEAPON_LITE` | "Cannot perform blocking or heavy attacks and as such cannot equip related mods (e.g. Parry, Reflex Coil, Mentor's Legacy, Melee Animosity)": the three pages of the Fury row and `W:Blade_Storm` rev. 2822096 (Shadow Clones) |
+| The seven Tennokai mods: Mentor's Legacy, Condition's Perfection, Discipline's Merit, Dreamer's Wrath, Master's Edge, Opportunity's Reach, Truth's Flame | – | Diwata, Diwata Prime by name (the pseudo-exalted weapons are already excluded by `POWER_WEAPON_LITE` in `M:Mods`) | the Diwata note of the Finishing Touch row |
 
 Requirement tags on weapons (`M:Weapons`, counted for this review): `NO_AIM` on Glory, Regulators, Regulators Prime;
-`NO_SLIDE` on the eight pseudo-exalted records; `NO_FINISHER` and `NO_ATTACK_SPEED` on Landslide Fists, Shattered
-Lash, Whipclaw and their Primes. No mod in `M:Mods` references these tags, so `exalt_req` is the only place they act.
-Mods that need a heavy attack already carry `NO_HEAVY_ATTACK` or `POWER_WEAPON_LITE` in `M:Mods`. `NO_FINISHER` has no
-mod in the table (no mod of the U38.5 list depends on finishers); the arcane rule E-9.30a uses it.
+`NO_SLIDE` and `POWER_WEAPON_LITE` on the eight pseudo-exalted melee records (Landslide Fists, Shadow Clones, Shattered
+Lash, Whipclaw and their Primes); `NO_FINISHER` and `NO_ATTACK_SPEED` on Landslide Fists, Shattered
+Lash, Whipclaw and their Primes. No mod in `M:Mods` references `NO_AIM`, `NO_SLIDE`, `NO_FINISHER` or
+`NO_ATTACK_SPEED`, so for mods they act only through `exalt_req`; the arcane rule E-9.30a reads tags too. Only eight mods
+carry `POWER_WEAPON_LITE` and `NO_HEAVY_ATTACK` in `M:Mods` (the seven Tennokai mods of the table and Dispatch Overdrive).
+Parry and Reflex Coil do not, so the table excludes them. The pages give their mods as examples ("e.g."). Other mods that
+act on blocks, heavy attacks or finishers (Killing Blow, Life Strike, Guardian Derision, Focus Energy and others)
+are not named: they stay legal and that part of them does nothing on these weapons (Decision, UNVERIFIED, OQ-919).
 
 `NO_ATTACK_SPEED` says more than which mods fit: attack speed from any source has no effect on these six records
 (AC-105). Their cycle time is a user value (default 1.0 s, UNVERIFIED; `07` §8.1), which Casting Speed scales for
@@ -528,16 +535,20 @@ passes (`M:Modular` KitgunSecondary; TV-09-07).
 
 ```text
 E-9.72 Conclave-only mods                                                   key: compat.conclave severity: illegal
-  pve_ok(m) = '/PvPMods/' ⊄ InternalName(m)  ∨  m.Name ∈ X-PVE
+  pve_ok(m) = m.Name ∈ X-PVE  ∨  ('/PvPMods/' ⊄ InternalName(m) ∧ m.Name ∉ X-PVP)
   X-PVE (23 mods; each page describes the mod as usable in PvE and Conclave):
     damage or timing:  Double Tap, Spring-Loaded Broadhead, Shrapnel Rounds, Brain Storm, Skull Shots, Focused
                        Acceleration, Tactical Reload, Lock and Load, Eject Magazine
     no damage effect:  Directed Convergence, Agile Aim, Snap Shot, Spry Sights, Ambush Optics, Air Recon, Broad Eye,
                        Overview, Gun Glide, Double-Barrel Drift, Strafing Slide, Reflex Draw, Twitch, Soft Hands
+  X-PVP (11 warframe augments stored under /Powersuits/, Conclave-only):
+    Antimatter Mine, Defiled Reckoning, Discharge Strike, Hysterical Fixation, Kinetic Collision, Push & Pull,
+    Sapping Reach, Shield Overload, Signal Flare, Tear Gas, Ward Recovery
   a mod with ¬pve_ok(m) is not offered, on any item and in any slot
 E-9.73 Primary Plated Round                                                 key: arcane.gate     severity: illegal
   battery(W) = 'BATTERY' ∈ tags(W) ∨ W.ReloadStyle = 'Regenerate'
   Primary Plated Round is illegal on W if battery(W)
+  a kitgun with Pax Charge in arcane1 is not covered by battery(W): legal (UNVERIFIED, OQ-927), without effect
 ```
 
 E-9.72: Conclave is out of scope (overview section 1.3), and its mods cannot be used elsewhere. `M:Mods` has 129 mods
@@ -550,10 +561,20 @@ Emergent Aftermath and Secondary Wind, which earlier versions treated as ordinar
 `W:Shrapnel_Rounds` rev. 2673622, "Converted to PVE"). A new mod under `/PvPMods/` is rejected and listed in the
 data-build report until its page has been read. TV-09-19.
 
+X-PVP is needed because the folder rule misses the augments: 26 mods with `Conclave = true` lie outside `/PvPMods/`, and
+the page of each was read. Ten carry the template `PvPItem` ("usage is limited to player versus player missions"; for
+example `W:Tear_Gas` rev. 2588343, `W:Signal_Flare` rev. 2588241). Discharge Strike lacks the template, but its page
+describes it only "in Conclave" and `M:Mods.DescriptionPlain` begins "PvP Only". The other 15 are usable in PvE and stay
+legal. `PvPAugmentCard` in the `InternalName` is no criterion: Mesa's Waltz, Rumbled and others that were converted to PvE
+keep it. A new mod with `Conclave = true` outside `/PvPMods/` is listed in the data-build report.
+
 E-9.73: "This Arcane cannot be equipped on battery weapons, such as the Haalvu"
 (`W:Update_45:_Tau`, fixes, "Equipment Fixes", rev. 2839353; `M:Arcane` has `IncompatibilityTags` `BATTERY`). The tag
 alone is not enough: the Haalvu record has
-`ReloadStyle = "Regenerate"` but no `BATTERY` tag (EC-09-83).
+`ReloadStyle = "Regenerate"` but no `BATTERY` tag (EC-09-83). Pax Charge turns a kitgun into a battery weapon (`06` §11.1),
+and the arcane then never triggers: "Cannot activate off of weapons with battery magazines such as Flux Rifle, Bubonico or
+Kitguns equipped with Pax Charge" (`W:Primary_Plated_Round` §Notes, rev. 2812592). Whether the arsenal also refuses the
+pair is not stated (OQ-927).
 
 ```text
 E-9.8  Mod compatibility                                                    key: compat           severity: illegal
@@ -940,6 +961,7 @@ E-9.30 Arcane slots and families                                            key:
 E-9.30a Arcane gating by weapon tags                                        key: arcane.gate   severity: illegal
   an arcane a with gate(a) ∩ tags(W) ≠ ∅ is illegal on W;  gate(Melee Crescendo) = {NO_FINISHER}
   (Whipclaw, Shattered Lash, Landslide Fists and their Primes); gate(Primary Plated Round) = E-9.73 (battery weapons)
+  gate(Melee Animosity) = {POWER_WEAPON_LITE} (no heavy attacks: the three weapons above, Shadow Clones and the Primes)
   an arcane a is also illegal on W if the table X-ARCANE below names W under "Cannot be equipped on"
   the gates of this rule beat the default of OQ-914 (type-bound arcanes are legal in any slot of their family)
 ```
@@ -953,6 +975,8 @@ the stated effect.
 | Primary Darkshot | every archgun ("May be a bug") | – | `W:Primary_Darkshot` §Notes, rev. 2836723 |
 | Shotgun Vendetta | every archgun except Corvas, Corvas Prime and Mandonel | – | `W:Shotgun_Vendetta` §Patch History (40.0.3), rev. 2701080 |
 | Shotgun Chipflip | Fulmin, Fulmin Prime and EFV-5 Jupiter, in spite of their shotgun mode (Fulmin Prime by its shared family, Decision) | every archgun can equip it and never triggers it; the homing sparks of Phantasma's alternate fire and the mites of Coda Bassocyst do not trigger it. A direct hit and the explosion of one Astilla pellet count as two hits; a Sporelacer shot and its bounces count as one | `W:Shotgun_Chipflip` §Notes and §Bugs, rev. 2837582 |
+| Primary Plated Round | battery weapons (E-9.73) | bows (`Class` Bow) can equip it, "but will not have any effect, as they do not reload"; a kitgun with Pax Charge is a battery weapon, so it never triggers there (that it can be equipped is UNVERIFIED, OQ-927) | `W:Update_45:_Tau`, "Equipment Fixes", rev. 2839353; `W:Primary_Plated_Round` §Notes, rev. 2812592 |
+| Melee Animosity | Landslide Fists, Shattered Lash, Whipclaw, Shadow Clones and their Primes, which have no heavy attack | – | the pages of the Parry row of X-EXALT (section 3.2) |
 | Melee Careen | – | does nothing on Shadow Clones and the other exalted weapons that are not channelled abilities | `W:Melee_Careen` §Bugs, rev. 2836501 |
 | Primary Overcharge | – | no effect when the warframe is Hildryn or Lavos, which have no energy (frame identity, section 2.2) | `W:Primary_Overcharge` §Notes, rev. 2793350 |
 
@@ -1298,7 +1322,8 @@ not), L180-188 ("Each weapon has a total of 4 or 5 evolutions"; "The remaining E
 selectable perks … Only one perk can be selected per Evolution, which can be changed freely"), L228 (Genesis weapons
 "only have 4 Evolutions in total"; challenges are cleared once per weapon type); `W:Furis_Incarnon_Genesis` (cached
 under `wiki-modules/`) evolution table: EVO2 Haven Foray, Stormburst (X = 28 / 34); EVO3 Practiced Grip, Extended
-Volley, Executioner's Fortune; EVO4 Headcracker, Prelude of Might, Elemental Balance (X = 28 % / 39 %); `F:mods` §9. Perk effects, their attack filters and conditions
+Volley, Executioner's Fortune; EVO4 Headcracker, Prelude of Might, Elemental Balance (X = 28 % / 39 %); `F:mods` §9;
+`I:model` §2.3 (the inspiration stores tiers 18-22 with 18 = form). Perk effects, their attack filters and conditions
 are `04` §5.12; the perk table is hand-authored because no data source has it (`DS:wiki` §3, `DS:wfcd` §2.5, `DS:pe`
 §1.6). The WFCD `Incarnon` tag marks only 8 weapons and must not be used to detect Incarnon capability (`DS:wfcd`
 §2.5).
@@ -1447,13 +1472,15 @@ melee weapon: the primary is holstered, N_Vigilante = 2.
 | EC-09-79 | Cannonade on a Genesis weapon without its Genesis (Torid, Vasto, Dual Toxocyst): judged without the Incarnon form, so legal (UNVERIFIED); with the Genesis, illegal. | E-9.6; OQ-923 |
 | EC-09-80 | Arquebex and Ironbride have `Class = 'Exalted Weapon'` but no `POWER_WEAPON` tag; `exalted(W)` also tests `Class`, so they take no rivens and count as exalted for Catalyst. | E-9.1; `W:Exalted_Weapon` L68-70; `W:Riven_Mods` L1526 |
 | EC-09-81 | `M:Mods.Type` is "Rifle" for Crack Shot (a pistol mod) and Overkill (a shotgun mod): the `InternalName` folder decides, so they fit pistols and shotguns and no rifle. | section 3.1; TV-09-19 |
-| EC-09-82 | Conclave-only mods are not selectable; 23 mods of the folder `/PvPMods/` are usable in PvE and stay (Shrapnel Rounds, Double Tap, Gun Glide …). `Conclave = true` alone is no criterion, because the 23 and some ordinary mods carry it too. | E-9.72; TV-09-19 |
+| EC-09-82 | Conclave-only mods are not selectable; 23 mods of the folder `/PvPMods/` are usable in PvE and stay (Shrapnel Rounds, Double Tap, Gun Glide …). Eleven Conclave-only warframe augments lie outside that folder and are excluded by name (X-PVP: Tear Gas, Signal Flare …). `Conclave = true` alone is no criterion, because the 23 and some ordinary mods carry it too. | E-9.72; TV-09-19 |
 | EC-09-83 | Primary Plated Round cannot go on battery weapons. Haalvu, the weapon the patch note names, has no `BATTERY` tag in `M:Weapons`, only `ReloadStyle = "Regenerate"`; both fields are read. | E-9.73 |
 | EC-09-84 | Shotgun Chipflip can be equipped on archguns without ever triggering, but not on Fulmin or EFV-5 Jupiter; Primary Darkshot on no archgun; Shotgun Vendetta on Corvas and Mandonel only among the archguns. | E-9.30a, X-ARCANE |
 | EC-09-85 | Physical riven traits: b = 0.02 since Update 45. +180 % is the value before layout and quality; at rank 8 no layout shows it (3+0 ends at 178.2 %, 3+1 starts at 182.25 %), at rank 7 a 3+1 riven can. | section 12.2; TV-09-20 |
 | EC-09-86 | Stug loses its charged alternate fire while the Incarnon adapter is installed. | E-9.60; `W:Stug` rev. 2817283 |
 | EC-09-87 | Fury cannot go on Landslide Fists, Shattered Lash and Whipclaw (`NO_ATTACK_SPEED`); attack speed from other sources does nothing there. | E-9.5, X-EXALT; section 3.2 |
 | EC-09-88 | Garuda Talons receive the elemental augments (class Claws), exalted weapons do not. | section 8 |
+| EC-09-89 | Pseudo-exalted melee weapons cannot block or use heavy attacks: no Parry, Reflex Coil or Melee Animosity. Landslide Fists, Shattered Lash, Whipclaw and Diwata have no finishers: no Finishing Touch. Shadow Clones do finishers and can take it. `M:Mods` and `M:Arcane` have no tag for any of this. | E-9.5, X-EXALT; E-9.30a; TV-09-07, TV-09-16 |
+| EC-09-90 | Primary Plated Round is legal on bows and does nothing there; on a kitgun with Pax Charge it does nothing either (a battery weapon; whether it can be equipped is UNVERIFIED). | E-9.73, X-ARCANE; OQ-927 |
 
 ---
 
@@ -1465,9 +1492,9 @@ sections above, and their ids are not used again (the next new row is `D-913`).
 
 | ID | Topic (owner) | Inspiration behaviour | Game behaviour (source) | Decision | Toggle |
 |---|---|---|---|---|---|
-| D-092 | Mod capacity, polarity and rank (09) | not modelled | drain per rank, polarity halving and penalty, capacity by rank and Catalyst, Forma (`W:Mod` L156-167, `W:Polarity`, `F:mods` §2-3) | E-9.11 to E-9.20; capacity mode `any_forma` by default; `ignore` is our own option for trying out a build | User (T-35, T-36) |
-| D-093 | Mod incompatibility and duplicates (09) | a name test and one-sided lists | same parent type ⇒ exclusive; wiki `Incompatible` lists (`W:Mod/Compatibility` L261-262, `F:mods` §5) | E-9.9 (union of both directions), E-9.10 D1-D2, E-9.4-E-9.8 from wiki data | — |
-| D-909 | Offering of auras, warframe mods, shards and arcanes (09) | filtered by weapon category | any aura or warframe mod can be equipped; effects are conditional (`W:Mod/Compatibility` L286-289) | offer all legal items, whatever the weapon; effect gating per `04` | — |
+| D-092 | Mod capacity, polarity and rank (09) | no drain, capacity, polarity, Forma or Catalyst; every mod at its table (maximum-rank) value (`I:opt` §2, §8; no "capacity"/"polarity" in `JS L15252-22038`) | drain per rank, polarity halving and penalty, capacity by rank and Catalyst, Forma (`W:Mod` L156-167, `W:Polarity`, `F:mods` §2-3) | E-9.11 to E-9.20; capacity mode `any_forma` by default; `ignore` is our own option for trying out a build | User (T-35, T-36) |
+| D-093 | Mod incompatibility and duplicates (09) | duplicate guard `isModAlreadyAdded`: any installed name **containing** the candidate's name blocks it (`JS L6998-7007`), which also blocks unrelated pairs; `isModCompatible` checks only the installed mods' `uncomp` lists (one direction, `JS L6987-6997`); `uncomp` data is asymmetric and names non-existent mods (`I:model` Q18-Q19); `showMod` never blocks a duplicate, so links can carry duplicates (`JS L7267-7272`, `I:feat` quirk 7); compatibility by hand-assigned category tags (`JS L7136-7230`) | same parent type ⇒ exclusive; wiki `Incompatible` lists (`W:Mod/Compatibility` L261-262, `F:mods` §5) | E-9.9 (union of both directions), E-9.10 D1-D2, E-9.4-E-9.8 from wiki data | — |
+| D-909 | Offering of auras, warframe mods, shards and arcanes (09) | filtered by weapon category tags (Steel Charge only on melee, `JS L7136-7230`, aura entries `JS L4816-4897`) | any aura or warframe mod can be equipped; effects are conditional (`W:Mod/Compatibility` L286-289) | offer all legal items, whatever the weapon; effect gating per `04` | — |
 
 ---
 
@@ -1493,13 +1520,14 @@ sections above, and their ids are not used again (the next new row is `D-913`).
 | OQ-916 | Compatibility nodes of exalted primaries without a wiki statement (Lizzie) | Primary, Rifle, Assault Rifle | arsenal mod list of Lizzie |
 | OQ-917 | Does a missing `CompatibilityTags` field mean "no tags" (72 guns)? | yes | in-game mod list of Higasa (Rifle without tags): is Rifle Ammo Mutation (needs `ASSAULT_AMMO`) offered? |
 | OQ-918 | Riven value display: round or truncate (tolerance size); is W computed in f32 before the product (`04` OQ-424)? | one display unit tolerance; per E-4.18 | riven readouts at the ends of a range (from trait locking and splicing) |
-| OQ-919 | Exalted weapons: is the X-EXALT list complete? Galvanized Crosshairs (the Galvanized counterpart of Hydraulic Crosshairs, not named in U38.5) and any later mod; which mods need aim, slide, finisher or attack speed. For `NO_ATTACK_SPEED` the pages name only Fury | Galvanized Crosshairs keeps `POWER_WEAPON`; requirements as in X-EXALT; the variants of Fury are excluded with it, other attack-speed mods stay legal without effect | arsenal mod list of Regulators, Balefire Charger, Exalted Blade and Landslide Fists |
+| OQ-919 | Exalted weapons: is the X-EXALT list complete? Galvanized Crosshairs (the Galvanized counterpart of Hydraulic Crosshairs, not named in U38.5) and any later mod; which mods need aim, slide, finisher or attack speed. For `NO_ATTACK_SPEED` the pages name only Fury; for blocks, heavy attacks and finishers only Parry, Reflex Coil, Mentor's Legacy and Finishing Touch | Galvanized Crosshairs keeps `POWER_WEAPON`; requirements as in X-EXALT; the variants of Fury, Parry and Reflex Coil are excluded with them; other attack-speed, block, heavy-attack and finisher mods stay legal without effect | arsenal mod list of Regulators, Balefire Charger, Exalted Blade and Landslide Fists |
 | OQ-920 | Does Synth Charge legality on a secondary kitgun follow the assembled magazine (loader), or is it decided per chamber? | assembled `Mag0` (E-9.7) | equip Synth Charge on Catchmoon (Secondary) with the Zip loader (5 rounds) and with Arcroid (9) |
 | OQ-921 | Can riven Initial Combo roll negative (range table L312) or not (footnote L1108)? | negative is `illegal_unverified` | a melee riven readout showing a negative Initial Combo, or a patch note |
 | OQ-922 | Haalvu's exilus polarity is `Universal` in `M:Weapons`: unpolarized (as Dual Heat Swords' stance slot) or Any? | unpolarized | arsenal view of Haalvu's exilus slot |
 | OQ-923 | Is Cannonade legality of a Genesis weapon judged with or without its Incarnon form when the Genesis is not installed (Torid, Vasto, Dual Toxocyst)? | without (legal until the Genesis is installed) | equip Semi-Rifle Cannonade on a Torid without its Genesis |
 | OQ-925 | Proposals to other documents: `04` §1.5 to reference X-RANK (E-9.13) instead of keeping its own arcane rank table (adopted by `04` 2026-11-24); `04` §8.2 to note that Parry Angle shows no % sign; `04` to catalogue the Tektolyst arcanes that act on weapons as external buffs: Zid-An Uskos (+2.50 non-combining Heat on secondaries), Zid-An Haras (ammo efficiency +0.48) and Zid-An Asheir (status chance up to +3.00) (AC-32, SPEC-04d). Open on Zid-An Asheir: is the bonus relative or absolute, and does a hit or a kill trigger it? | as stated in section 8; Zid-An Asheir UNVERIFIED | `04`'s rows; for Zid-An Asheir the test IGT-28 |
 | OQ-926 | (Closed 2026-11-24: adopted as overview T-37, which covers T-13 only.) Proposal to the manager: T-37 (caster of T-13 … T-16) should apply to T-13 (Roar) only; Eclipse, Xata's Whisper and Toxic Lash affect only the caster's weapons (`W:Eclipse` L9, `W:Xata's_Whisper` L8, `W:Toxic_Lash` L14), so T-14 … T-16 are always self-cast and E-9.32 always applies to them (T-16 already implies Saryn is the frame, D-037) | adopted: T-37 covers T-13 (default `ally`); T-14 … T-16 always self-cast | settled |
+| OQ-927 | Can Primary Plated Round be equipped on a primary kitgun that has Pax Charge (and Pax Charge on one that has the arcane)? | yes, without effect | arsenal: a primary kitgun with Pax Charge, then try Primary Plated Round |
 
 ---
 
@@ -1610,6 +1638,9 @@ Prime rank 40 → `cap.rank` illegal (MaxRank 30).
 | Energizing Shot (Type "Pistol (No AoE)", incompatible AOE) → Regulators / → Balefire Charger (AOE) / → Artemis Bow (a primary) | legal / illegal / illegal | `compat.tags`, `compat.type` |
 | Harkonar Scope (Type Sniper) → Neutralizer | legal (lift for Neutralizer) | |
 | Fury → Landslide Fists (`NO_ATTACK_SPEED`) / → Exalted Blade | illegal / legal | `compat.tags` (exalt_req) |
+| Finishing Touch → Landslide Fists (`NO_FINISHER`) / → Shadow Clones / → Diwata (by name) / → Exalted Blade | illegal / legal / illegal / legal | `compat.tags` (exalt_req) |
+| Parry, Reflex Coil → Whipclaw or Shadow Clones (`POWER_WEAPON_LITE`) / → Exalted Blade | illegal / legal | `compat.tags` (exalt_req) |
+| Mentor's Legacy → Diwata (by name) / → Whipclaw (`POWER_WEAPON_LITE` in `M:Mods`) / → Exalted Blade | illegal / illegal / legal | `compat.tags` |
 | Galvanized Crosshairs → Regulators | illegal (not lifted; UNVERIFIED, OQ-919) | `compat.tags` |
 
 **TV-09-08 Exclusion and duplicates (E-9.10, E-9.9).** On one weapon: Serration + Amalgam Serration → illegal
@@ -1729,7 +1760,9 @@ arcane → illegal (`slot.count`). Exalted Blade `arcane0` Melee Crescendo → l
 illegal (`arcane.gate`); Garuda Talons `arcane0` Melee Duplicate → legal; Regulators `arcane0` Secondary Merciless →
 legal; Arquebex with any arcane → illegal (`slot.count`, UNVERIFIED, OQ-906). Primary Merciless rank 6 → illegal
 (`rank.range`, R = 5); Pax Charge rank 4 → illegal (R = 3). Primary Plated Round on Braton Prime → legal; on Haalvu
-(`ReloadStyle` Regenerate, no `BATTERY` tag) or Fulmin (`BATTERY`) → illegal (`arcane.gate`). Primary Darkshot on Imperator →
+(`ReloadStyle` Regenerate, no `BATTERY` tag) or Fulmin (`BATTERY`) → illegal (`arcane.gate`);
+on Paris → legal without effect; on a primary Catchmoon with Pax Charge in `arcane1` → legal without effect (UNVERIFIED, OQ-927). Melee Animosity on Whipclaw or Shadow Clones → illegal
+(`arcane.gate`), on Exalted Blade → legal. Primary Darkshot on Imperator →
 illegal; Shotgun Vendetta on Mandonel → legal, on Imperator → illegal; Shotgun Chipflip on EFV-5 Jupiter → illegal, on
 Mandonel → legal without effect (all `arcane.gate`). Scope of the elemental augments: Garuda Talons (`Class` Claws) → in;
 Exalted Blade (`Class` Exalted Weapon) → out.
@@ -1760,6 +1793,7 @@ Exalted Blade (`Class` Exalted Weapon) → out.
 | Mod → weapon | Expected | Rule |
 |---|---|---|
 | Final Tap (`…/PvPMods/Rifle/HindDamageonFifthHit`, Type Hind) → Hind | illegal: Conclave-only | `compat.conclave` |
+| Tear Gas (`/Lotus/Powersuits/Ninja/SmokeScreenPvPAugmentCard`, Type Ash) → Ash / Rumbled (`…/BrawlerSummonPvPAugmentCard`, Type Atlas) → Atlas | illegal: on X-PVP / legal: usable in PvE | `compat.conclave` |
 | Shrapnel Rounds (`…/PvPMods/Pistol/MarelokMultishot`, Type Marelok) → Marelok | legal: on X-PVE | |
 | Gun Glide (`…/PvPMods/Rifle/MoreAccuracyLessRecoilSlidingMod`, Type Assault Rifle) → Braton Prime exilus slot | legal: on X-PVE (used in TV-09-02 (c)) | |
 | Crack Shot (`Type` Rifle, folder Pistol) → Lex Prime / → Braton Prime | legal / illegal | `compat.type` |
@@ -1832,5 +1866,8 @@ Update 45 round (2026-12-30, ticket SPEC-09), by cluster:
 - Added beyond the clusters, found while reading their sources: Fury on `NO_ATTACK_SPEED` weapons, the rank series of
   Exploitation, Death Sender and Final Mercy, the missing `BATTERY` tag of Haalvu.
 - The Conclave-only mod Gorgon Frenzy left X-RANK.
+- After review: Finishing Touch, Parry, Reflex Coil and Melee Animosity on weapons without finishers, blocks or heavy
+  attacks, and the Tennokai and finisher mods on Diwata; Primary Plated Round on bows and with Pax Charge; the eleven
+  Conclave-only augments outside `/PvPMods/`; the history citations of D-092, D-093, D-909 and section 13 restored.
 - Parity with the inspiration removed: section 2.4, the import vectors, and the rows of sections 16 to 18 that only
   described it.

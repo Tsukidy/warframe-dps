@@ -51,6 +51,10 @@ repository.
 
 ## 1. Scope and stages
 
+Citations added for Hotfix 45.0.5.1 (2026-12-30) name the wiki page, its section and the revision id, for example
+`W:Lesion` §Notes (r2805596), instead of line numbers. Behaviour fields `BP-nn`, buff inputs `BI-nn` and evidence levels
+are defined in [10-behaviour-profiles-and-overrides.md](10-behaviour-profiles-and-overrides.md) (§2.2, §5.2, §3.2).
+
 **Owns** (overview 7.1, row `07`): the melee schedule generator; attack speed; stance combos (durations, hit
 multipliers, physical bonuses, forced procs, CO ratio data) and stanceless defaults; combo counter (gain, tiers, caps,
 duration, decay, Initial Combo, regeneration); heavy attacks (damage, heavy and combo multipliers, Incarnon-flat
@@ -74,11 +78,38 @@ procs of stance and heavy hits to ST-10 (`02` rolls them); zaw assembled stats t
 consumed by `08`. S_j and H_j are ST-1 base factors, not `G` members, for every CO behaviour: overview 2.4
 (`stance_hit_mult`, `mult_other`), 3.1 (ST-1), 3.1a and 3.3, adopted from OQ-726, and `04` E-4.6 (section 7.2).
 
-**Melee multishot.** Melee strikes have no multishot: MS ≡ 1 for every light, slide, aerial, wall and heavy strike and
-for slams (`DS:wiki` §3: "`Multishot` … Absent on melee attacks"; 245 of 248 Normal Attacks lack the field, 3 carry 1).
-The only sub-instances j > 0 of a melee hit are gunblade pellets (9.5) and the Count copies of table 9-C
-projectile attacks (`Multishot` 6 to 18). Custom multishot (T-26 `p.q`) therefore acts on those attacks only (D-707);
-`08` E-8.0 names exactly these two as the melee sub-instances (adopted, OQ-738).
+**Melee multishot.** Melee strikes have no multishot of their own: MS ≡ 1 for every light, slide, aerial, wall and heavy
+strike and for slams (`DS:wiki` §3: "`Multishot` … Absent on melee attacks"; the field is absent or 1 on the Normal
+Attack of every melee record, `Module:Weapons/data/melee` r2839255). Custom multishot (T-26 `p.q`) and multishot bonuses
+therefore act on gunblade pellets (9.5) and the Count copies of table 9-C projectile attacks (`Multishot` 6 to 18) only
+(D-707; `08` E-8.0, OQ-738). There is one exception: Brysko's **Blood Gambit** (buff input BI-02, off by default)
+repeats melee strikes. The copies are further sub-instances j > 0 of the strike:
+
+```text
+E-7.46 Copies of a melee strike under Blood Gambit (BI-02 on, its sub-switch "melee copies" on)
+  m_bg     = min(2.00, 0.75 · Str)                      (max rank; the cap is reached at Str = 2.67)
+  copies   : floor(m_bg) + Bernoulli(frac(m_bg)) per strike; copy i = 1, 2, … repeats the strike with its base, forced
+             procs and flags, times FT^i (a G member), and makes its own crit and status rolls
+  FT       = FollowThrough of the weapon record
+  expected damage of strike and copies / damage of the strike:
+             1 + Σ_{i=1…floor(m_bg)} FT^i + frac(m_bg) · FT^(floor(m_bg)+1)
+  acts on  : light, slide, aerial, wall and heavy strikes
+  not on   : slams, heavy slams, flat_slam and slam_part instances (no copies until IGT-23 is run); thrown glaives and
+             the Exodia Contagion projectile, which take no Blood Gambit multishot at all
+  gunblade shots, Tenet Agendus' heavy disks and other table 9-C projectiles: no copies; m_bg adds to their ΣMS
+```
+
+Source: `W:Blood_Gambit` (r2838498): the bonus "applies to melee weapons, increasing fired projectiles from weapons like
+Gunblades, or the Tenet Agendus's heavy attack", "Does not apply to thrown Glaives or Exodia Contagion projectiles", and
+"also applies to melee hits, giving a chance for the melee attack to hit the same enemy a second time. … the damage will
+be reduced by the weapon's Follow Through stat. For example with the multishot bonus at 100% a weapon with 60% follow
+through hitting an enemy for 100 damage will produce a second hit dealing 60 damage. … Secondary hits will roll for crit
+and status separately" (AC-45; the edit of 2026-12-23, r2837318, has the test: Broken War, 59 and 35 at a 100 % bonus).
+What the page does not say is UNVERIFIED (OQ-742, IGT-23): the series FT^i for a second copy (it follows the page's
+two-enemy example and FT^(n−1) of `W:Melee` §Follow Through, r2839213); slams ("Follow Through does not affect (Heavy)
+Slam Attacks", same section, so a copy would have no factor); slides (that section does not exclude them, the glossary
+of the same page does; they get copies); that a copy repeats the forced procs and passes FT^i on to its DoTs; that a
+copy adds no combo (E-7.13). Worked numbers: TV-07-32.
 
 ---
 
@@ -98,7 +129,10 @@ projectile attacks (`Multishot` 6 to 18). Custom multishot (T-26 `p.q`) therefor
 | Slash tick count N_SLA and first-tick delay δ_SLA | – | `03` (E-13) | Relentless Combination only |
 | Target status immunities | – | `05` | through π_i |
 | Fixed stance of exalted melee (`stance_fixed`) | – | `09` E-9.2, E-9.8 | E-7.0b |
-| T-01 `t_win`, T-09 heavy and start multiplier, T-10 light-attack combo multiplier, T-11 ability combo, T-20 Strength, T-25 zaw grip and link, T-27 distance, T-31 exalted ability rank | – | overview 6.1 | |
+| Behaviour fields BP-07 (Incarnon flat and light stance multiplier, 7.2), BP-12 (heavy projectile parts, 7.5), BP-13 (combo slams and shockwaves, 7.1), BP-14 (gunblade combo gain, 6.3), BP-28 (passive state: Lesion's buff, 5.2; Tatsu's charges, 8.1) | – | `10` §2.2, §3.4 | per weapon or attack; automatic value, user override |
+| Blood Gambit (Brysko) with its melee copies | m_bg | BI-02 (`10` §5.2) | off by default; E-7.46 |
+| Casting Speed bonus | ΣCS | build, `04` | only the cycle time of Shattered Lash and Whipclaw (8.1) |
+| T-01 `t_win`, T-09 heavy and start multiplier, T-10 light-attack combo multiplier, T-11 ability combo (default `simulated`), T-20 Strength, T-25 zaw grip and link, T-27 distance, T-31 exalted ability rank | – | overview 6.1 | |
 | Melee plan of the attack (section 8.1) | – | T-30 (overview 6.1, adopted from OQ-722) | default per attack kind |
 
 ---
@@ -116,6 +150,9 @@ the data defined here.
 |---|---|---|---|
 | `melee_fr_base` | FR_w | 1/s | base attack speed of the weapon, snapped to k/60 within tolerance (E-7.1) |
 | `melee_as_sum` | ΣAS | bonus | attack-speed bucket (additive) |
+| `melee_as_mult` | as_k | bonus | attack-speed source k that multiplies the bucket (E-7.2) |
+| `melee_copies` | m_bg | count | expected copies per melee strike from Blood Gambit (E-7.46) |
+| `melee_follow_through` | FT | factor | `FollowThrough` of the weapon record (E-7.46) |
 | `stance_dur` | D_K | s | duration of combo K at attack speed 1.0 (data or fallback, E-7.3) |
 | `stance_strikes` | N_K | count | number of strikes of one loop of combo K (Σ Hits over all entries) |
 | `stance_loop_time` | T_loop | s | duration of one loop of combo K at the current attack speed, `D_K / AS` (E-7.3) |
@@ -145,8 +182,10 @@ the data defined here.
 | `combo_eff_sum`, `combo_eff` | ΣHAE, η | bonus, fraction | heavy attack efficiency sum and its clamp to [0, 0.9] (E-7.16) |
 | `combo_regen_rate` | ρ_IC | count/s | Initial Combo regeneration, 40 |
 | `combo_gain` | g | count | combo points a hit adds before the additional-chance roll (E-7.13) |
+| `combo_gain_flat` | g_flat | count | flat extra combo points of a perk (E-7.13a) |
+| `combo_extra_rolls` | n_x | count | number of extra-point rolls of one gaining instance (E-7.13) |
 | `combo_acc` | p_acc | fraction | additional combo count chance (additive bucket) |
-| `combo_extra` | x_cb | count | extra points of one gaining instance, `floor(p_acc) + Bernoulli(frac(p_acc))` (E-7.13) |
+| `combo_extra` | x_cb | count | extra points of one roll, `floor(p_acc) + Bernoulli(frac(p_acc))` (E-7.13) |
 | `combo_curse` | x_cur | fraction | riven "Chance to Gain Combo Count" curse, as a positive fraction (E-7.13) |
 | `combo_gain_prob` | p_gain | fraction | probability that a gain event happens, `max(0, 1 − x_cur)` (E-7.13) |
 | `combo_rc` | p_RC | fraction | Relentless Combination chance per melee Slash proc and per tick |
@@ -158,6 +197,8 @@ the data defined here.
 | `slam_dmg_sum` | ΣSlam | bonus | Slam Damage bucket; factor `M_slam = 1 + ΣSlam` |
 | `slam_period` | T_slam | s | period of `slam_loop` and `heavy_slam_loop` (8.1) |
 | `ability_combo` | M_ab | factor | ability combo multiplier of the four ability-combo exalted weapons (E-7.44) |
+| `ability_combo_count` | c_ab | count | ability combo count, a combo state of its own (E-7.44) |
+| `slam_flat_base` | B_fs | HP | fixed damage of a `flat_slam` shockwave (7.1) |
 | `wave_falloff` | Φ_w | factor | Exalted Blade wave falloff, `max(0, 1 − d/70)` (E-7.43) |
 | `tennokai_chance`, `tennokai_every` | p_tk, n_tk | fraction, count | Tennokai window chance and the deterministic input spacing (E-7.17) |
 | `tennokai_window` | T_tk | s | Tennokai window, 2 s (4 s with Opportunity's Reach) |
@@ -262,6 +303,9 @@ E-7.0b Combo table of combo type K ∈ {Neutral, Forward, Block, Forward Block, 
                                                                             shared combos the stance defines itself)
   elif w is exalted melee and St has K:                            use St.K  (FromWeapon accepted: the class
                                                                             "Exalted Weapon" has no stanceless table)
+  elif no stance is equipped, w is in the map default_stance (below), and its stance D has D.K without FromWeapon:
+                                                                  use D.K  (Sarpa: D.Block for each of Neutral,
+                                                                            Forward, Block and Forward Block)
   elif the stanceless table T of w's Class exists and has K:       use T.K
   else: combo K does not exist for w (Ravenous Wraith Finisher and Wall; Bayonet Neutral, Forward, Block, Forward
         Block; every combo of Diwata and of the pseudo-exalted weapons); the plans of 8.1 name the fallback
@@ -277,6 +321,20 @@ the stance: Sigma & Octantis and Cobra & Crane aerial, Nepheri neutral, Korumm a
 the `FromWeapon` semantics of `addSharedCombos` (raw lines 10-27). Family matching covers Quassus Prime → Quassus,
 Coda Caustacyst → Caustacyst, Tatsu Prime → Tatsu, Cobra & Crane Prime → Cobra & Crane (`D:<weapon>` `Family`); name
 matching covers Telos Boltace (Family `Boltace`).
+
+**Borrowed stances.** Some weapons use the combos of a stance while none is equipped. The hand-kept map `default_stance`
+holds them; the stance slot stays empty, so the build has no stance mod and no capacity bonus from it. A borrowed combo
+is a stance combo for E-7.3 (its own Duration, f_K = 1).
+
+| Weapon | Borrows | Source |
+|---|---|---|
+| Paracesis | Tempo Royale, all combos | "it will use Tempo Royale's entire moveset instead of the normal stanceless moveset", `W:Paracesis` §Notes (r2824200) |
+| Broken War | Vengeful Revenant, all combos | "it will use Vengeful Revenant's full moveset", `W:Broken_War` §Notes (r2797659) |
+| Sarpa | the Block combo "Samba Slash" of Bullet Dance, for every light input | "when there is no stance equipped, the Sarpa uses Bullet Dance's Samba Slash when attacking", `W:Sarpa` §Notes (r2785104) |
+| Tatsu, Tatsu Prime | Wise Razor, all combos (it has no Block combo: the class table's Block) | "The weapon's default stance is Wise Razor", `W:Tatsu` (r2680005), `W:Tatsu_Prime` (r2789292) §Notes |
+| Galatine Prime | Tempo Royale, all combos (flagged) | "The default stance … is that of an unranked Tempo Royale", `W:Galatine_Prime` §Notes (r2658667). Which combos "unranked" leaves is UNVERIFIED (OQ-743); alternative: only Neutral, the others from the class table |
+
+(AC-108; TV-07-36.)
 
 Stances that define shared combos themselves (no `FromWeapon`): the exalted stances Exalted Blade (all but Heavy),
 Hysteria, Primal Fury, Serene Storm and Ravenous Wraith (their classes have no stanceless table), and the Slide of
@@ -296,11 +354,17 @@ loop that restarts at its first input (Decision).
 | `Normal Attack` | the attack of light, slide, aerial, wall and heavy hits (its damage map, CC0, CDM0, SC0) | heavies and slides have no separate crit or status data (W:Melee §Heavy Attack Damage) |
 | `FireRate` of `Normal Attack` | FR_src for E-7.1 when the weapon does not join to PE | |
 | `Slam Attack`, `Heavy Slam Attack` | the two slam attacks: damage already 2× and 3× weapon damage, own SC, `ForcedProcs`, `Falloff`, `Range` | Nikana Prime 396 = 2 × 198, 594 = 3 × 198 (`D:Nikana Prime`) |
-| `WindUp` | WU0 | present on all 250 records |
-| `ComboDur` | D0_cb | present on 249 of 250 records; absent on Xoris (infinite, 6.4) |
+| `WindUp` | WU0 | a record without it is reported |
+| `ComboDur` | D0_cb | absent means infinite and is reported (today only Xoris, 6.4) |
 | `HeavyAttack`, `SlideAttack` | cross-checks only (9.1, 9.3) | semantics inconsistent across classes |
-| `FollowThrough`, `MeleeRange`, `SweepRadius`, `BlockAngle` | multi-target and display only | |
+| `FollowThrough` | FT of the strike copies under Blood Gambit (E-7.46); otherwise multi-target only | present on every record (`Module:Weapons/data/melee` r2839255) |
+| `CompatibilityTags` | `NO_ATTACK_SPEED` selects the cycle time of `cycle_loop` (8.1) | on the Landslide Fists, Shattered Lash and Whipclaw records and their Primes |
+| `MeleeRange`, `SweepRadius`, `BlockAngle` | multi-target and display only | |
 | throws, explosions, `Ranged Attack`, weapon-unique attacks | sections 9.4 to 9.7 | |
+
+This document keeps no lists of records whose `HeavyAttack`, `SlideAttack` or `ComboDur` deviates from the class or the
+usual value: the wiki changes these fields often (they were rewritten in December 2026 to follow the Public Export,
+AC-152). The data build computes the deviations from the module it reads and writes one data-report line for each.
 
 ### 4.4 Hand-authored tables
 
@@ -312,6 +376,9 @@ loop that restarts at its first input (Decision).
 | 9-D stance CO ratios r_in | `W:Condition_Overload_(Mechanic)` §Stances, 63 rows | section 7.6 |
 | 9-E finisher class multipliers | `W:Finisher` §All Finishers Multiplier Comparison | section 9.11 |
 | combo specials | k_tier, M_cap, M_bcap, D0_cb overrides, innate Initial Combo | section 6 |
+| `default_stance` | the stance a weapon borrows while none is equipped | section 4.2 |
+| flat combo gains g_flat and gunblade gains (BP-14) | per perk or weapon | section 6.3 |
+| flat shockwaves and combo slams (BP-13) | B_fs, type, forced procs, gain | section 7.1 |
 
 ### 4.5 Durations and fallbacks
 
@@ -323,7 +390,7 @@ Dagger, Dual Daggers, Fist, Glaive, Hammer, Machete, Nikana, Polearm, Rapier, Sp
 (and Bayonet, which has no Neutral combo). The wiki states the lengths are "approximate and are only accurate within a
 few tenths of a second" (`M:Stances` line 557). Older module revisions do not fill the gap: revision 2594921
 (2023-08-06, `R:Stances`) has the same 11 stanceless Neutral durations as the current one. Fallbacks: E-7.3 (loops) and
-E-7.5 (heavy swing); overview OQ-021; the inspiration cross-check is D-708.
+E-7.5 (heavy swing); overview OQ-021.
 
 ---
 
@@ -354,7 +421,9 @@ documented; the difference is below 1e-6 relative (UNVERIFIED, OQ-713).
 ### 5.2 Attack speed and light-loop timing
 
 ```text
-E-7.2  AS = max(0.05, FR_w · (1 + ΣAS))                    ΣAS additive over every source (values in 04)
+E-7.2  AS = max(0.05, FR_w · (1 + ΣAS) · Π_k (1 + as_k))   ΣAS additive over every other source (values in 04)
+       as_k: Lesion's passive +0.15 while its buff is active (6 s after a status proc; BP-28, values in 04 §5.12)
+             Ruvox in its Incarnon form −0.35
 E-7.3  T_loop(K) = D_K / AS ;   Δ = T_loop / N_K
        D_K = Duration of combo K                                                    (data)
            | Duration of another combo of the same table with an identical strike list (data)
@@ -369,15 +438,18 @@ E-7.3  T_loop(K) = D_K / AS ;   Δ = T_loop / N_K
 
 `W:Attack_Speed` lines 13-16: `Modified Animation Length = Base Attack Animation Length / [Base Weapon Attack Speed ×
 (1 + Attack Speed Bonuses)]`; the bonuses are additive with each other (`F:melee` §1.1: Arcane Strike "additive to mods
-like Fury", Excalibur passive "additive to mods such as Pressure Point and Fury"). The 0.05 floor mirrors `06` D-603
-(Decision; Spoiled Strike −0.20 is the only negative source in the catalogue). Attack speed speeds stance combos and the
-heavy **swing**, not the heavy wind-up and not glaive or Wolf Sledge charged throws (`W:Attack_Speed` line 30;
-`W:Melee` line 705: "Increasing melee attack speed does not reduce the wind-up time; rather, it reduces the interval
-between Heavy Attacks"). Slide and aerial attacks are sped up as well (`F:melee` §1.2, from `W:Attack_Speed`
-§Mechanics); wall attacks are included by inference (Decision). Finisher animations use only attack-speed bonuses, not
-the weapon's base attack speed, capped at 33 % faster at +50 % (`W:Finisher` line 14: "… and the weapon type influence
-the animation speed of the finisher. This caps at a 33% faster animation with +50% attack speed. The weapon's base
-attack speed does not affect animation speed"; finisher mode only, 9.11).
+like Fury", Excalibur passive "additive to mods such as Pressure Point and Fury"). Two sources multiply instead
+(AC-104): Lesion's "Attack speed buff is multiplicative to attack speed buffs" (`W:Lesion` §Notes, r2805596), and Ruvox'
+"Melee Attack Speed curse is multiplicative to all other attack speed buffs" (`W:Ruvox` §Evolutions, r2833484).
+TV-07-33. The 0.05 floor mirrors `06` D-603 (Decision; Spoiled Strike −0.20 is the only negative source in the
+catalogue). Attack speed speeds stance combos and the heavy **swing**, not the heavy wind-up and not glaive or Wolf
+Sledge charged throws (`W:Attack_Speed` line 30; `W:Melee` line 705: "Increasing melee attack speed does not reduce the
+wind-up time; rather, it reduces the interval between Heavy Attacks"). Slide and aerial attacks are sped up as well
+(`F:melee` §1.2, from `W:Attack_Speed` §Mechanics); wall attacks are included by inference (Decision). Finisher
+animations use only attack-speed bonuses, not the weapon's base attack speed, capped at 33 % faster at +50 %
+(`W:Finisher` line 14: "… and the weapon type influence the animation speed of the finisher. This caps at a 33% faster
+animation with +50% attack speed. The weapon's base attack speed does not affect animation speed"; finisher mode only,
+9.11).
 
 Current τ_class values (s per strike at AS 1.0; this session, from the cached module): Assault Saw 0.82875, Dagger
 0.355, Claws 0.348571, Dual Daggers 0.30875, Fist 0.340833, Glaive 0.425, Hammer 0.54125, Machete 0.570833, Nikana
@@ -388,12 +460,8 @@ the wiki adds data). Fallback durations are marked in the result so the UI can f
 The factor f_sl exists because stanceless loops are slower per strike than stance loops: for the 11 classes whose
 stanceless Neutral has a Duration, Duration / (N · τ_class) is 0.877 (Blade and Whip), 1.000 (Dual Nikanas), 1.031
 (Scythe), 1.106 (Sword and Shield), 1.152 (Whip), 1.159 (Two-Handed Nikana), 1.171 (Heavy Scythe), 1.226 (Gunblade),
-1.401 (Dual Swords), 1.438 (Heavy Blade), 1.466 (Nunchaku). The inspiration's own stanceless table agrees with those 11
-wiki durations within 0.05 s in 10 cases, and for 14 of the 16 classes without a wiki duration it is slower than the
-unscaled fallback (geometric-mean ratio 1.51, median 1.63; Claws 2.65, Polearm 2.21, Tonfa 2.07, Nikana 1.91, Hammer
-1.85): D-708 records the comparison. The inspiration is a cross-check only, not a data source (CLAUDE.md); with f_sl
-the median absolute log deviation from it over those 16 classes falls from 0.49 to 0.35. The fallback remains
-UNVERIFIED (OQ-701, overview OQ-021).
+1.401 (Dual Swords), 1.438 (Heavy Blade), 1.466 (Nunchaku). The fallback is our own estimate from these wiki durations
+and stays UNVERIFIED (OQ-701, overview OQ-021).
 
 Strike timing inside a loop (Decision, UNVERIFIED, OQ-703): the strikes of a light phase that starts at t0 land at
 `τ_0 = t0` and `τ_{k+1} = τ_k + D_K / (AS(τ_k) · N_K)` (k = 0, 1, …): strikes are evenly spaced over the loop regardless
@@ -406,7 +474,7 @@ the evaluation point of `06` 5.9 for the interval after a shot.
 ```text
 E-7.4  WU = WU0 / (1 + ΣWU)                    ΣWU additive (Killing Blow 0.60, Amalgam Organ Shatter 0.60, Melee
                                                Elementalist 0.60, Swift Momentum aura 0.30, Kullervo passive 1.00,
-                                               riven splice; values in 04)
+                                               Corufell with Citrine 0.20, riven splice; values in 04)
        Valkyr Talons:   ΣWU = ΣWU_talons + ΣWU_regular   (wind-up bonuses of the regular melee weapon add)
        Tennokai heavy:  WU_tk = WU0 / (1 + s_tk)          ΣWU excluded; s_tk = 0 by default (UNVERIFIED, OQ-708)
        heavy slams: no wind-up
@@ -430,8 +498,7 @@ mods on Valkyr Talons itself").
 T_sw fallback: the six heavy combos with `Duration` give per-heavy quotients 2.2 (Dual Nikanas), 1.65 (Dual Swords), 3.3
 (Edun, one attack), 1.0 (Hysteria), 2.1 (Sampotes), 1.8 (Syam); median 1.95. The Stance page defines Duration as a
 length that scales with attack speed, so it excludes the wind-up, which does not (Decision, UNVERIFIED, OQ-701). The
-first damage frame of a heavy is taken at the end of the wind-up (Decision, OQ-701). The inspiration's per-heavy times
-are shorter (1.2-1.9 s for most classes, median about 1.45 s; Dual Nikanas 2.2 s = the wiki's 4.4 s / 2): D-708.
+first damage frame of a heavy is taken at the end of the wind-up (Decision, OQ-701).
 
 ### 5.4 Throw and charge times
 
@@ -453,7 +520,8 @@ Throw FireRate 1.25 (the weapon's attack speed).
 
 ### 6.1 State
 
-The combo state of one melee weapon (exalted weapons keep their own, 9.8) is `(c, t_x, regen)`: the count c ≥ 0, the
+The combo state of one melee weapon (exalted weapons keep their own, 9.8; the four ability-combo weapons keep one that
+casts feed, 6.10) is `(c, t_x, regen)`: the count c ≥ 0, the
 expiry time t_x of the combo timer, and the regeneration segment (start time, start value) while c is below IC after a
 heavy. The fresh state at t = 0 is `c = IC` (overview 4.1) unless T-09 sets a start multiplier (8.5); the timer is not
 running until the first gain or heavy.
@@ -487,18 +555,28 @@ argument of `03` 8.9.
 
 ```text
 E-7.13 Gain of one damage instance i on the single target (applied after the instance, EC-07-59):
-  stance strike (light, slide, aerial, wall):    g = floor(Dmg_e / 100 + 0.5)
+  stance strike (light, slide, aerial, wall):    g = floor(Dmg_e / 100 + 0.5) + g_flat(i)                  (E-7.13a)
   Slam-typed stance entry (slam_part, 7.1):      g = 0                                      (Decision, UNVERIFIED, OQ-710)
-  gunblade shot (one Ranged stance strike):     g = 1 per pellet that hits                 (Decision, UNVERIFIED)
-  Rauta pellet:                                  g = 2 per pellet, at most 28 per shot
+  gunblade shot (one Ranged stance strike):     by weapon, field BP-14 `combo_gain`: 1 per pellet or bullet that hits
+                                                 (Vastilok, Sarpa, Stropha), or a fixed gain per shot that hits the
+                                                 target, whatever the number of pellets: Redeemer 1, Redeemer Prime 5
+  Rauta pellet:                                  g = 2 per pellet, at most 28 per shot (Rauta Prime 36)
   Exalted Blade or Desert Wind light wave:       g of its Ranged entry by the stance rule   (Decision, UNVERIFIED)
   thrown glaive or thrown-hammer direct hit:     g = 1                                      (Decision, UNVERIFIED)
-  normal slam (radial, per enemy):               g = 1;  Desert Wind normal slam: g = 0     (W:Serene_Storm line 41)
-  heavy attack hit, heavy slam, glaive explosion (heavy or Volatile), heavy projectile, heavy gunblade shot,
-  heavy wave, extra hit, DoT tick, data_attack_loop instance:                               g = 0
+  normal slam (radial, per enemy):               g = 1 + g_flat(i);  Desert Wind normal slam: g = 0
+                                                                                            (W:Serene_Storm line 41)
+  mapped data attack of a light input (table 9-C): g = 0, except the gunblade shots, exalted waves and thrown hits above
+  Azothane's Block shockwave (flat_slam, 7.1):   g = 4 per enemy hit
+  cycle_loop strike:                             g = 1 (100 %);  the four ability-combo weapons: 20 per cast (E-7.44)
+  copy of a strike (E-7.46):                     g = 0                                      (Decision, UNVERIFIED, OQ-742)
+  heavy attack hit, Jat Kusar's heavy explosion (flat_slam), heavy slam, glaive explosion (heavy or Volatile), heavy
+  projectile, heavy gunblade shot, heavy wave, extra hit, DoT tick, data_attack_loop instance:                               g = 0
   Melee Duplicate copy:                          g = 0                                      (Decision, UNVERIFIED, OQ-735)
-  extra point:  every instance with g > 0 adds x_cb = floor(p_acc) + Bernoulli(frac(p_acc)) more points; gunblade and
-                Rauta pellets roll x_cb per pellet that hits
+  extra points: an instance with g > 0 makes n_x rolls, each adding x_cb = floor(p_acc) + Bernoulli(frac(p_acc)):
+                n_x = 1 in general;  one per pellet that hits for the per-pellet gunblades and Rauta;  one per shot for
+                Redeemer;  5 (one per point) for a Redeemer Prime shot;  1 + 4 for a normal slam with Shockwave
+                Synergy (one per point);  n_x = 0 when g = 0
+  expected gain of the instance:  p_gain · (g + p_acc · n_x)
   Relentless Combination: E-7.13b
   riven curse "Chance to Gain Combo Count" −x_cur (x_cur > 0, negative trait only): every gain event (one instance's
                 g + x_cb together, or one Relentless Combination point with its x_cb) happens with probability
@@ -508,6 +586,18 @@ E-7.13 Gain of one damage instance i on the single target (applied after the ins
   external gain sources (Tandem Bond +6 per companion melee hit and the other sources of section 2): their user rate
                 in points per second, class (c), default 0; they add points but do not refresh the timer
                 (Decision, UNVERIFIED: W:Weeping_Wounds line 48 reports that Tandem Bond hits leave the timer unchanged)
+```
+
+```text
+E-7.13a Flat extra points g_flat(i): the sum of the installed perks whose condition holds just before instance i, else 0
+  Skana, Wartime Nerve               +9    strike on an undamaged target
+  Dual Ichor, Alchemist's Wrath      +5    strike on a target with a Toxin status; also each extra hit of Toxic Lash and
+                                           of Xata's Whisper on such a target (an extra hit then gains 5, n_x = 0)
+  Okina, Seeing Red                  +5    strike on a target with a Slash status
+  Sibear, Master's Shatter           +10   strike on a target with a Cold status
+  Thalys, Nimble Scythe              +5    slide strike
+  Praedos and Ruvox, Shockwave Synergy  +4 per enemy hit by a normal slam
+  0 on heavies and heavy slams (a heavy adds no combo).  Per strike, not per input: Decision, UNVERIFIED (OQ-744)
 ```
 
 ```text
@@ -527,24 +617,44 @@ E-7.13b Relentless Combination (p_RC = 0.25 per rank, 1.00 at max rank)
 ```
 
 Sources: `W:Melee_Combo` line 26 ("100 % stance damage multiplier = 1 point … a 300 % damage multiplier adds 3 combo
-points per hit. Only successful strikes against an enemy will award combo points"), line 36 (Rauta 2 per pellet, 28
-max), lines 38-52 (Additional Combo Count Chance "starts at +0 % and benefits additively"; sources Enduring Strike,
-Guardian Derision, Quickening, Relentless Combination, True Punishment, Exodia Triumph, Exodia Valor); `W:Melee` line 63
-(slams: "Melee combo is gained for each enemy struck") and line 705 ("connecting with a Heavy Attack does not add to the
-combo counter"); `W:Volatile_Rebound` lines 28-29 (explosions add no combo; "only the thrown weapon's direct hits on
-enemies count"), which contradicts `W:Relentless_Combination` line 29 ("the combo counter does not interact with
-Glaives"); the Volatile pages are explicit and win (Decision). `W:True_Punishment` line 29 (the Redeemer "shoots 10
-pellets with each shot, resulting in +10 hit combo"). `W:Relentless_Combination` stats table (+25 % per rank, +100 % at
-rank 3) and lines 24-31 (+1 per Slash proc "and additional +1 hits thereafter for every tick of Bleed damage" at max
-rank, melee only, exalted weapons, Exalted Blade waves and thrown glaives included; "Benefits from Additional Combo
-Count Chance"). `W:Serene_Storm` line 41 ("Each attack adds to the Melee Combo Counter; however, radial damage from slam
-attacks does not"); no such statement exists for Exalted Blade, whose normal slam keeps g = 1 (Decision). `W:Extra_Hit`
-(extra hits give no melee combo); Melee Duplicate is listed on that page, but its copy is a full hit with its own rolls
-(`04` E-4.15), so g = 0 for the copy is a Decision (UNVERIFIED, OQ-735). Riven curse: `W:Riven_Mods` line 292
-("Chance to Gain Combo Count … −84.9% — −103.8%" on a +3 −1 riven, "−56.1% — −68.5%" on +2 −1) and line 1020 (the
-value is −100v %); disposition is fixed at 1.2 (overview 1.1), so x_cur > 1 is reachable and the clamp is needed.
-External combo sources: `W:Melee_Combo` §Other Sources of Combo Count (lines 49-55); Tandem Bond "Companion melee hits
-increase your combo by 6" (`W:Companion` line 716).
+points per hit. Only successful strikes against an enemy will award combo points"), line 36 (Rauta 2 per pellet, 28 max;
+Rauta Prime "has a cap of 36", `W:Rauta_Prime` §Characteristics, r2834119), lines 38-52 (Additional Combo Count Chance
+"starts at +0 % and benefits additively"; sources Enduring Strike, Guardian Derision, Quickening, Relentless
+Combination, True Punishment, Exodia Triumph, Exodia Valor); `W:Melee` line 63 (slams: "Melee combo is gained for each
+enemy struck") and line 705 ("connecting with a Heavy Attack does not add to the combo counter"); `W:Volatile_Rebound`
+lines 28-29 (explosions add no combo; "only the thrown weapon's direct hits on enemies count"), which contradicts
+`W:Relentless_Combination` line 29 ("the combo counter does not interact with Glaives"); the Volatile pages are explicit
+and win (Decision). `W:Relentless_Combination` stats table (+25 % per rank, +100 % at rank 3) and lines 24-31 (+1 per
+Slash proc "and additional +1 hits thereafter for every tick of Bleed damage" at max rank, melee only, exalted weapons,
+Exalted Blade waves and thrown glaives included; "Benefits from Additional Combo Count Chance"). `W:Serene_Storm` line
+41 ("Each attack adds to the Melee Combo Counter; however, radial damage from slam attacks does not"); no such statement
+exists for Exalted Blade, whose normal slam keeps g = 1 (Decision). `W:Extra_Hit` (extra hits give no melee combo; Dual
+Ichor's perk is the exception, E-7.13a); Melee Duplicate is listed on that page, but its copy is a full hit with its own
+rolls (`04` E-4.15), so g = 0 for the copy is a Decision (UNVERIFIED, OQ-735). Riven curse: `W:Riven_Mods` line 292
+("Chance to Gain Combo Count … −84.9% — −103.8%" on a +3 −1 riven, "−56.1% — −68.5%" on +2 −1) and line 1020 (the value
+is −100v %); disposition is fixed at 1.2 (overview 1.1), so x_cur > 1 is reachable and the clamp is needed. External
+combo sources: `W:Melee_Combo` §Other Sources of Combo Count (lines 49-55); Tandem Bond "Companion melee hits increase
+your combo by 6" (`W:Companion` line 716).
+
+**Gunblades.** The weapon's own page decides (AC-149, ruling R-F): Redeemer "Multiple pellets striking a single target
+will only count as 1 hit" (`W:Redeemer` §Characteristics, r2813910); Redeemer Prime "will increase by 5 for each enemy
+hit by the shotgun blast, regardless of how many pellets actually connect" (`W:Redeemer_Prime` §Notes, r2699700);
+Vastilok "each pellet counts as a separate hit" (`W:Vastilok` §Characteristics, r2789896); Sarpa "Each bullet in a burst
+affects the Melee Combo Counter" (`W:Sarpa` §Characteristics, r2785104). No page speaks of the Stropha, whose shot is
+one projectile: the general rule, 1 per pellet. The 10 points of `W:True_Punishment` (r2795734) for the Redeemer lose,
+because that page is about a mod. A shot counts as a hit when at least one pellet lands.
+
+**Flat gains.** Values and conditions: `W:Skana_Incarnon_Genesis` (r2817313), `W:Dual_Ichor_Incarnon_Genesis` (r2824772;
+Toxic Lash and Xata's Whisper "can award bonus combo independently for a total of 15 bonus combo when both are active"),
+`W:Okina_Incarnon_Genesis` (r2823917), `W:Sibear_Incarnon_Genesis` (r2773653), `W:Thalys` (r2817401), `W:Praedos`
+(r2817314) and `W:Ruvox` (r2833484), each in §Evolutions (AC-148). Two pages show the chance acting per point: with True
+Punishment the four points of Shockwave Synergy become 8 (`W:Praedos` §Tips) and the five of the Redeemer Prime are
+doubled (§Notes; the page reports that the game gives 20 instead of 10 there at present, a bug that is not modelled
+because it is known for p_acc = 1 only, OQ-704). Every other gain follows the one-roll rule below. TV-07-34.
+
+**Projectiles of light inputs.** Nepheri's "Fireballs do not build or sustain combo count" (`W:Nepheri` §Notes,
+r2817960) and Verdilac's "Projectiles do not build combo on hit" (`W:Verdilac` §Notes, r2804985). The rule covers every
+mapped attack of table 9-C that a light input launches (AC-147); the blade strikes of the same input gain as usual.
 
 **Slam-typed entries.** The exclusion of `Slam` entries from single-target damage is sourced (7.1: `M:Stances`
 `calcTotalDmgMulti`, lines 276-294). Their exclusion from combo gain and from forced procs is not: the same module's
@@ -560,8 +670,8 @@ Rounding: `M:Stances` `calcTotalComboGain` (lines 335-349) rounds each entry hal
 gives 3; this is the wiki's tabulation rule, UNVERIFIED against the game (OQ-704). The extra-point rule (one extra point
 per gaining hit, not per point) follows "chance of additional combo count per hit" (`W:Quickening` line 2) and
 `W:Melee_Combo` line 39 ("awarding an extra combo point either on hit"); `W:True_Punishment` line 27 ("pairs well with
-stances that have high damage multipliers") hints at a per-point rule (UNVERIFIED, OQ-704). Above 100 % the
-floor-plus-Bernoulli rule follows the game's convention for other chances above 1 (Decision, UNVERIFIED).
+stances that have high damage multipliers") and the two per-point cases above hint at a per-point rule for every strike
+(UNVERIFIED, OQ-704). Above 100 % the floor-plus-Bernoulli rule follows the game's convention for other chances above 1 (Decision, UNVERIFIED).
 
 Gains apply per enemy struck; in the single-target default every gain event is counted once. Follow-through does not
 scale combo gain (`F:melee` §10).
@@ -572,7 +682,7 @@ scale combo gain (`F:melee` §10).
 E-7.12 D_raw = D0_cb · (1 + Σpct) + Σflat
        D_cb  = undefined (no combo gain; heavies still spend)   if D_raw ≤ 0
              = max(0.1, D_raw)                                   otherwise
-       D0_cb = data ComboDur (5; Guandao Prime 6, Pulmonars 9, Vitrica 10); Xoris: ∞
+       D0_cb = data ComboDur (5 on most weapons; the record decides); no field (Xoris): ∞
 E-7.14 Timer: every gain event at τ and every heavy execution (hit or not) sets t_x = τ + D_cb. A gain event refreshes
        the timer when it adds at least one point (MC) or when its expected gain is > 0 (EV expected path, Decision:
        fractional expected gains of x_cb, Relentless Combination and the curse refresh it; external sources never do,
@@ -588,7 +698,7 @@ E-7.14 Timer: every gain event at τ and every heavy execution (hit or not) sets
 
 Sources: `W:Melee_Combo` lines 98-101 ("A zero or negative combo duration prevents increasing the combo counter";
 "cannot be reduced to below 0.1 seconds"), lines 119-131 (Power Spike 20 / 15 / 10 / 5 per reset, 220 s or 44 ticks
-from 220 at 5 s; Xoris infinite; Guandao Prime 6 s, Pulmonars 9 s, Vitrica 10 s), line 286 ("the combo duration timer
+from 220 at 5 s; Xoris infinite; the weapons with a longer base duration), line 286 ("the combo duration timer
 resets on heavy attack regardless of whether enemies are struck"); `W:Melee` line 705 ("While winding-up, the combo
 counter decay is paused"); `W:Corrupt_Charge` line 29 and `W:True_Punishment` line 26 ("The Combo Duration penalty is
 calculated from the melee weapon's base value. Meaning it always subtracts exactly 2.5 seconds"); `W:Body_Count`
@@ -691,14 +801,14 @@ E-7.18 heavy hits, heavy slam, glaive heavy explosion, heavy projectiles, heavy 
        T-10 set to value V:  every instance of the default row uses M_b = min(V, M_bcap) instead of the count
 ```
 
-Thrown glaive attacks "are affected by the combo counter and so by Blood Rush" (`F:melee` §5). Whether a heavy's
-Blood Rush reads the count before or after it is spent is not documented (`F:melee` open 4, `F:addmul` open 12); the
-pre-consumption reading matches the inspiration's heavy path (`JS L8218-8224`), so it adds no register row.
+Thrown glaive attacks "are affected by the combo counter and so by Blood Rush" (`F:melee` §5). Whether a heavy's Blood
+Rush reads the count before or after it is spent is not documented in any game source (`F:melee` open 4, `F:addmul` open
+12). The pre-consumption reading comes from the inspiration's heavy path (`JS L8218-8224`) alone: UNVERIFIED, OQ-724.
 
 ### 6.9 Expected path and the Monte Carlo count
 
 The schedule (section 8) stores the **expected-path** count c̄: every random gain enters with its expectation
-(`p_gain·(g + p_acc)` per gaining instance, per pellet for gunblade pellets; `π_i·p_RC·(1 + p_acc)·p_gain`
+(`p_gain·(g + p_acc·n_x)` per gaining instance, E-7.13; `π_i·p_RC·(1 + p_acc)·p_gain`
 per Relentless Combination event of E-7.13b; external sources at their rate). Plan decisions that depend on the count
 (the heavy trigger of `build_spend`, regeneration waits) use c̄, so the schedule is deterministic (overview 4.1). The
 EV evaluator uses M(c̄) and M_b(c̄) (mean-field; the gap to the exact expectation over the Poisson-binomial count is a
@@ -708,25 +818,58 @@ live count for damage and bonuses; the hit times do not change, so an MC run can
 live count than the expected path assumed.
 
 The combo record (8.2) also lists every **tier increase** of the expected path (time, old and new M), including the
-increases during Initial Combo regeneration after a heavy, for effects keyed to them (Tonkkatt: +4 % Heat per
-multiplier increase, 15 s, 30 stacks, `W:Tonkkatt` lines 10, 22-33; values in `04`). Effects keyed to the multiplier of
-a heavy (Pennant: attack-speed buff of `4 s·(M − 1) + 2 s` on a heavy kill, `W:Pennant` line 25) read M_h from the heavy
-record. Rauta gains (2 per pellet) reach the melee counter only when Kullervo's Rauta and the melee weapon are evaluated
-together, which the single-weapon scope does not do (overview 1.3); a Rauta schedule from `06` is not merged here.
+increases during Initial Combo regeneration after a heavy, for effects keyed to them (Tonkkatt: +4 % Heat per multiplier
+increase, 15 s, 30 stacks, `W:Tonkkatt` lines 10, 22-33). Effects keyed to the multiplier of a heavy (Pennant:
+attack-speed buff of `4 s·(M − 1) + 2 s` on a heavy kill, `W:Pennant` line 25) read M_h from the heavy record. These two
+and every other weapon passive (Lesion, Sibear, Tatsu and so on) have their catalogue entries, with bucket, value and
+condition class, in `04` §5.12 (AC-102); this document supplies only the events and counts they read. The user sees
+their state as field BP-28. Rauta gains (2 per pellet) reach the melee counter only when Kullervo's Rauta and the melee
+weapon are evaluated together, which the single-weapon scope does not do (overview 1.3); a Rauta schedule from `06` is
+not merged here.
 
 ### 6.10 Ability combo counter (Blade Storm, Landslide, Shattered Lash, Whipclaw)
 
 ```text
-E-7.44 M_ab = clamp(floor(c_ab / 20) + 1, 1, 12)     c_ab: +20 per recast within 5 s of the previous cast
-       Damage of these four exalted weapons × M_ab (a G member).  T-11 sets M_ab directly.  Not for any other weapon.
+E-7.44 Ability combo of Shadow Clones, Landslide Fists, Shattered Lash and Whipclaw (and their Primes); no other weapon
+  T-11 = `simulated` (default): an ordinary combo state of its own (6.1), fed by the casts of cycle_loop (8.1)
+    start     c_ab(0) = IC                 (E-7.15, from the mods on the ability's own weapon)
+    cast k    at τ_k = k · T_cyc, k = 0, 1, …; every instance of the cast uses
+              M_ab = clamp(floor(c_ab⁻ / 20) + 1, 1, 12)      c_ab⁻ = the count just before the cast's own gain
+    gain      after its damage: c_ab ← min(c_ab⁻ + 20 + x_cb, max(220, IC)) when the cast hits at least one enemy, the
+              first cast included; one x_cb roll per cast (E-7.13)
+    timer     every gain sets t_x = τ_k + D_cb, D_cb from E-7.12 with D0_cb = 5; expiry and Power Spike as in E-7.14
+              (the count returns to IC, or loses δ_PS, never below IC)
+    nothing spends the count (these weapons have no heavies), so no regeneration
+    steady state: M_ab = 12 when T_cyc < D_cb;  M_ab = M(IC) when T_cyc ≥ D_cb and Power Spike is off
+  T-11 = V (1 … 12): M_ab = V on every cast
+  M_ab is a G member. Combo-scaled bonuses read M_b = min(M_ab, 12).
 ```
 
-Sources: `W:Exalted_Weapon` lines 352-358 (U38.5 Techrot Encore: "Recasting their respective Abilities within 5 seconds
-of the previous cast will grant you 20 combo points which will increase the Combo Multiplier by 1x"; cap 12×; "Ability
-Damage now scales 1:1 with this new Ability Combo Counter"; Blood Rush, Weeping Wounds, Body Count and Power Spike work
-with it), `W:Melee_Combo` §Ability Combo Counter (duration also scaled by Ability Duration, "verification needed").
-Recasting is an external event: without T-11 the engine uses M_ab = 1 (Decision). Combo-scaled bonuses of these weapons
-read M_b = min(M_ab, 12). "Multiplier Ability Damage" abilities (1 : 0.25) are abilities, out of scope (overview 1.3).
+Sources (AC-10): `W:Landslide_Fists` (r2828771), `W:Shadow_Clones` (r2810123) and `W:Whipclaw_(Weapon)` (r2803243), each
+§Characteristics: "receiving a damage multiplier of 1.0x per Combo Counter up to the cap of 12.0x"; "Default Combo
+Duration is 5 seconds, with duration resetting on any combo generation"; "Hitting at least one enemy on ability cast
+will increase combo count by 20 hits (+1.0x) up to a maximum counter of 220 (12.0x)" (not on Shadow Clones, below);
+"each proc of the effect only awards one additional hit alongside the initial 20"; "Even if the combo UI is not shown,
+Initial Combo does provide the corresponding damage multiplier". `W:Shattered_Lash` (r2821431): the ability combo "is
+functionally equivalent to Melee Combo and as such benefits from Combo Duration …, Additional Combo Count Chance … and
+Initial Combo", and Power Spike acts on it. `W:Exalted_Weapon` (r2835235, U38.5 patch text): "Recasting their respective
+Abilities within 5 seconds of the previous cast will grant you 20 combo points which will increase the Combo Multiplier
+by 1x"; "Ability Damage now scales 1:1 with this new Ability Combo Counter". `W:Melee_Combo` §Ability Combo Counter
+(r2839212) says in passing "(but not initial)"; the four weapon pages are the more specific source and win (ruling R-F
+(b)). Of the melee combo mods only those on the ability's own configuration count (same page); an arcane on
+another weapon that lengthens combos (Primary Dexterity) counts too (`W:Whipclaw_(Weapon)`). Rauta adds nothing to this
+count, and Amalgam Furax Body Count does not extend its duration (the three weapon pages).
+
+Open points (OQ-745, IGT-45):
+
+- **Blade Storm** keeps 20 points per cast, flagged as a `conflict`: `W:Blade_Storm` (r2822096) gives 20 per recast,
+  `W:Shadow_Clones` "Each enemy hit will increase combo count by 3 hits". Alternative: g = 3 per enemy hit, one hit per
+  cast on the single target. T-11 can fix the multiplier until the test is run.
+- Ability Duration is shown on the 5 s of the ability combo, but `W:Melee_Combo` marks it "verification needed": not
+  applied, UNVERIFIED.
+- The cast interval is the player's choice (8.1, OQ-727); the multiplier a player reaches depends on it.
+
+"Multiplier Ability Damage" abilities (1 : 0.25) are abilities, out of scope (overview 1.3). Worked numbers: TV-07-35.
 
 ---
 
@@ -743,21 +886,64 @@ read M_b = min(M_ab, 12). "Multiplier Ability Damage" abilities (1 : 0.25) are a
 | `slam`, `heavy_slam` | the `Slam Attack` and `Heavy Slam Attack` data attacks | data (radial) | 9.2 |
 | `throw`, `explosion` | glaive and thrown-weapon data attacks | data | 9.4 |
 | `cycle`, `data` | strikes of `cycle_loop` (Normal Attack × 1) and instances of `data_attack_loop` (any data attack) | data | 8.1 |
-| `slam_part` | a `Slam`-typed stance entry | none in the single-target metric | below |
+| `slam_part` | a `Slam`-typed stance entry | none in the single-target metric, unless BP-13 is `scaled` | below |
+| `flat_slam` | a weapon-unique shockwave with a known fixed damage, when BP-13 is `flat` | the fixed damage B_fs | below |
 
 `Slam`-typed stance entries are the radial part of a combo slam. They are excluded from single-target damage:
-`M:Stances` `calcTotalDmgMulti` (lines 276-294) excludes them because "a combo with a slam attack will only produce one
+`M:Stances` `calcTotalDmgMulti` (r2806748) excludes them because "a combo with a slam attack will only produce one
 damage instance on direct hit of a target; the radial slam is not applied on direct hit", and since U35.5 "Slam attacks
 during combos deal flat damage amounts and do not scale with Mods" (`W:Melee` line 1104). Their exclusion from forced
 procs and combo gain is a Decision, UNVERIFIED, that departs from the same module's `calcTotalComboGain` and
-`calcTotalSlashProcMulti`, which count Slam entries (6.3, OQ-710). They still occupy their strike slot in the loop timing
-(E-7.3). An input made only of `Slam` entries after E-7.0 therefore deals no modelled damage to the target: the
+`calcTotalSlashProcMulti`, which count Slam entries (6.3, OQ-710). They still occupy their strike slot in the loop
+timing (E-7.3). An input made only of `Slam` entries after E-7.0 therefore deals no modelled damage to the target: the
 stanceless Hammer Neutral, Forward, Block and Forward Block inputs 1 and 3; the stanceless Heavy Blade Neutral, Forward,
-Block and Forward Block input 3 (500 %, Knockdown); Azothane Block input 1; Primal Fury Block input 3 and Forward input
-4. Galeforce Dawn Forward Block input 2 is not such an input: E-7.0 pads its one-element `Types`, so only its first
-entry (100 %, Knockback) is a Slam and the 200 % (Knockback), 100 % (Bleed) and 300 % entries are direct strikes. The
-Hysteria opening heavy is the one Slam entry modelled as damage (9.8). This follows the wiki rule but is UNVERIFIED
-(OQ-710).
+Block and Forward Block input 3 (500 %, Knockdown); Primal Fury Block input 3 and Forward input 4. (Azothane's Block
+combo is such an input too, but its page gives the damage: `flat_slam`, below.) Galeforce Dawn Forward Block input 2 is
+not such an input: E-7.0 pads its one-element `Types`, so only its first entry (100 %, Knockback) is a Slam and the 200
+% (Knockback), 100 % (Bleed) and 300 % entries are direct strikes. The Hysteria opening heavy is the one Slam entry
+modelled as scaling damage (9.8). For a target that a direct strike of the same input hits, the exclusion is settled by
+the module's sentence (ruling R-F). For the Slam-only inputs it is UNVERIFIED: the wiki says only that such hits "deal
+minimal damage as they are unaffected by mods other than Seismic Wave" and gives no number (`W:Paracesis` §Notes,
+r2824200; OQ-710).
+
+**Field BP-13 `slam_extras`** (`10` §2.2) selects per weapon what a combo slam or unique shockwave does to the target:
+
+| Value | Effect |
+|---|---|
+| `off` | no damage, no procs, no gain; the entry keeps its strike slot |
+| `flat` | the shockwave is one `flat_slam` instance: base B_fs, a fixed number; its factors are M_slam (G), the faction bonus F and the enemy side, and no other: no A, no elements, no stance or heavy multiplier, no M(c), no CO, no crits (CC = 0); its status chance is locked (no bonus changes it); forced procs as listed; `slam` and `radial` flags, never `heavy`; no falloff |
+| `scaled` | each `Slam` entry of a light combo is one radial instance with base S_j·B (E-7.20), × M(c⁻), with crits, CO `none`. Whether melee damage mods apply is not stated; they are applied, UNVERIFIED |
+
+| Weapon | Shockwave | Automatic value and level | Alternative |
+|---|---|---|---|
+| Gram Prime, Masseter, Masseter Prime, Paracesis | the `Slam` entries of light combos ("mini-slams") | `off`, `stated`, not flagged | `scaled`; counts for other enemies |
+| Korumm, Block combo | `Tactical Combo Slam Attack`: 1,040 Electricity, status chance 0.5 locked, forced Impact, g = 0 | `off`, `stated`, not flagged | `flat` |
+| Azothane, Block combo | 85 Heat, forced Impact, g = 4 per enemy hit, no status chance of its own | `flat`, `stated`; the value is flagged as a `conflict` | B_fs = 170; `off` |
+| Jat Kusar, each heavy | 218 Blast centred on the player, forced Ragdoll (crowd control only), g = 0 | `flat`, `stated`; needs the target within its range | `off` |
+| every other weapon | `Slam` entries | `off` | – |
+
+- *Mini-slams* (AC-99). "Melee Stance slams without the full slam visual, such as those from Cleaving Whirlwind's
+  Sundered Tusk combo, have their damage multiplied by Melee Combo and have the ability to crit"; slams with the full
+  visual can crit "but do not have their damage multiplied by Melee Combo" (`W:Gram_Prime` r2791575, `W:Masseter`
+  r2790750, `W:Masseter_Prime` r2828749, `W:Paracesis` r2824200, §Characteristics). The pages scale the slam; they do
+  not say that the struck target takes it, and the stance module says that it does not. So the single target gets
+  nothing and nothing is flagged. Which entries have the full visual is in no source, so `scaled` multiplies all of them
+  by M(c) and is an upper bound.
+- *Korumm* (AC-100). The same input also has direct strikes (200 %, 300 %), so the module's sentence keeps the shockwave
+  off the struck target. It is "only affected by" Slam Damage and faction bonuses (`W:Korumm` §Notes, r2789909); values
+  from `D:Korumm` (1,040 = 4 × 260, the 400 % entry).
+- *Azothane* (AC-100). Its one Block input has no direct strike, and the page gives damage and combo "for each enemy
+  hit": "dealing 85 Heat damage with a guaranteed Impact proc" (`W:Azothane` §Characteristics, r2794721), "Damage is
+  only affected sources of slam damage, such as Seismic Wave", no falloff (§Notes). The same notes say "50% of the Slam
+  Radial Damage", which is 170 (`D:Azothane` `Slam Attack` 340): two values, OQ-746, IGT-52.
+- *Jat Kusar* (AC-100). "Heavy Attacks cause an explosion dealing 218 Blast damage … treated as Slam Radial Damage and
+  its damage can only be increased with Seismic Wave" (`W:Jat_Kusar` §Characteristics, r2813919); "centered on the
+  player, like a Slam Attack" (§Bugs). It is emitted once per heavy, at the first strike's time and after it (Decision),
+  and does not use M_h.
+- That faction bonuses reach the shockwaves of Azothane and Jat Kusar is taken over from Korumm's page; their own pages
+  name slam damage only (Decision, UNVERIFIED, OQ-746).
+
+Worked numbers: TV-07-37. The attack rows stand in table 9-C (9.7).
 
 **Gunblade `[Ranged, Slam]` pairs.** In gunblade combos a `Slam` entry that directly follows a `Ranged` entry is the AoE
 of that shot, not a ground slam: the 2026-06-24 edits that added them to High Noon and the Gunblade finisher are
@@ -774,7 +960,8 @@ with its procs) is recorded in OQ-730 and kept for the multi-target mode.
 
 ```text
 E-7.20 Instance j of a light-type kind (light, slide, aerial, wall, light waves) with hit multiplier S_j = Dmg_j/100:
-         B'_{j,t}  = S_j · (Bw_t + V_t + X_t)          B_ref,j = S_j · B_ref
+         B'_{j,t}  = S_j · (Bw_t + V_t) + X_t           B_ref,j = S_j · B_ref
+         alternative (BP-07 `flat_takes_stance` = yes, per weapon):  B'_{j,t} = S_j · (Bw_t + V_t + X_t)
 E-7.20b Strike j of a synthesized heavy attack with heavy multiplier H_j (E-7.40):
          B'_{j,t}  = H_j · (Bw_t + V_t) + X_t           B_ref,j = H_j · B_ref
 E-7.20c Data attacks (slams, heavy slams, throws, explosions, Ranged Attack, mapped attacks):
@@ -793,26 +980,31 @@ E-7.20 with E-4.3 is exactly `04` E-4.6, so `04` E-4.6 is a consequence of E-7.2
 
 **Agreement with the overview and `04` (OQ-726, adopted 2026-11-24).** Overview 2.4 (`stance_hit_mult`,
 `mult_other`), 3.1 (ST-1), 3.1a (`G` row: "Not members: the stance hit multiplier S_j and the heavy-attack multiplier
-H_j, which are ST-1 base factors for every CO behaviour") and 3.3 (`B'_j = S_j·B'`, heavies `H_j·(B' − X) + X`,
-`B_ref,j = S_j·B_ref`, heavies `H_j·B_ref`, `Y_j = B'_j·max(0, 1 + A)·G_F + r_in·κ·B_co,j·C` with
+H_j, which are ST-1 base factors for every CO behaviour") and 3.3 (`B'_j = S_j·(B' − X) + X`, `B_ref,j = S_j·B_ref`,
+heavies the same with H_j, `Y_j = B'_j·max(0, 1 + A)·G_F·O + r_in·B_co,j·C` with
 `B_co,j = ρ_co·B_ref,j`) state E-7.20 and E-7.20b, and `04` E-4.6 restates them as their consequence; M(c) (M_h),
 M_slam and M_ab are `G` members and Φ_w is in G_F (7.4). The overview also asks `08` to treat its per-instance S_j
-field as display only. The placement matters numerically only for the Incarnon flat on heavies: with H_j in `G`, X
-would be multiplied by H, which `W:Melee` line 681 excludes (D-702).
+field as display only. The placement matters numerically only for the Incarnon flat: with S_j or H_j in `G`, X would be
+multiplied by it, which the sources below exclude (D-702 for heavies).
 
 Sources: `W:Stance` line 88 (`Physical Damage = Base Physical × (1 + Stance Physical Bonus) × (1 + Modded Physical
 Bonus) × Combo Damage Multiplier On Hit`), `W:Melee` lines 638-656 (`[Base × (1 + Damage Mods) × (1 + Elemental Mods)] ×
 Heavy Attack Multiplier × Combo Multiplier`, Paracesis `222 × 2.2 × 1.9 × 6 × 7 = 38,974.32`), line 681 ("Increased base
 damage from Incarnon Genesis is not multiplied by the Heavy Attack Multiplier, but is multiplied by the combo
-multiplier"). The light multiplier S_j multiplies the Incarnon flat: Decision, UNVERIFIED (OQ-725). No game source
-covers it; the only related statement, line 681, says the heavy multiplier does **not** multiply the flat, which by
-analogy argues for the alternative `B'_{j,t} = S_j·(Bw_t + V_t) + X_t`. The Decision matches the inspiration, whose
-`addDmgToBase` puts the flat into the per-type map that the stance `melee_mult` then multiplies (`JS L13193-13205`,
-L10586), so it needs no register row. With S up to 4×-5×, the two readings differ by up to (S − 1)·X per strike;
-TV-07-04 gives both. Because X_t is split proportionally to `Bw_t + V_t` (`01` E-1.3, D-005), E-7.20b leaves the ratios
-`B'_{j,t}/B'_j` unchanged, so q_t of a heavy strike equals q_t of a light strike with the same physical bonus. Slams
-and heavy slams follow the heavy analogy (E-7.20c: the flat is not multiplied by the slam's 2× or the heavy slam's
-"Heavy Attack Multiplier is always 3x weapon damage", `W:Melee` line 686; UNVERIFIED, OQ-725).
+multiplier").
+
+**The light multiplier and the Incarnon flat (AC-94, ruling R-G).** The form S_j·(Bw + V) + X holds for every Incarnon
+Genesis melee weapon. Ack & Brunt: "The +150 damage of both Evolution II perks is not affected by Stance multipliers"
+(`W:Ack_&_Brunt_Incarnon_Genesis` §Known Bugs, r2827244), level `known_bug`. The others: the WFCD list says of Genesis
+melee weapons in general that the damage added by Evolution II "also ignores stance multipliers" (`WF` r369, `SH §7`), a
+first-hand statement without a number, level `verdict`; no damage number is published, so IGT-40 is still worth running.
+The old form S_j·(Bw + V + X) is the alternative, chosen per weapon with BP-07; it is not a toggle. The two differ by (S
+− 1)·X per strike; TV-07-04 gives both. A flat X on a melee weapon that is not a Genesis weapon follows the same
+formula, UNVERIFIED. Which attacks receive X at all is BP-06 (`10` §2.2). Because X_t is split proportionally to `Bw_t +
+V_t` (`01` E-1.3, D-005), E-7.20b leaves the ratios `B'_{j,t}/B'_j` unchanged, and E-7.20 as well, so q_t of a heavy
+strike equals q_t of a light strike with the same physical bonus. Slams and heavy slams follow the heavy analogy
+(E-7.20c: the flat is not multiplied by the slam's 2× or the heavy slam's "Heavy Attack Multiplier is always 3x weapon
+damage", `W:Melee` line 686; UNVERIFIED, OQ-725).
 
 ### 7.3 Faction, DoT and extra hits
 
@@ -827,36 +1019,48 @@ page's two numeric examples). Extra hits (Toxic Lash ×2 on melee, Xata's Whispe
 | Factor | Applies to | Value | Source |
 |---|---|---|---|
 | combo M_h = M(c⁻) | heavy strikes, heavy slam, glaive heavy explosion, heavy projectiles of table 9-C (non-CO part only for `no_combo` rows, `04` co_omit) | E-7.10 | `W:Melee` line 557; `W:Glaive` line 58 |
-| Slam Damage `M_slam = 1 + ΣSlam` | slam and heavy slam instances (and the Hysteria opening heavy, a slam) | Seismic Wave 2.00, Nira's set 1.50 per piece, riven splice (04) | `W:Melee` lines 177-183 ("multiplicative with other modifiers to melee damage"); Nira's double application fixed U39 |
+| Slam Damage `M_slam = 1 + ΣSlam` | slam, heavy slam and `flat_slam` instances (and the Hysteria opening heavy, a slam) | Seismic Wave 2.00, Nira's set 1.50 per piece, riven splice (04) | `W:Melee` lines 177-183 ("multiplicative with other modifiers to melee damage"); Nira's double application fixed U39 |
 | ability combo M_ab | Shadow Clones (Blade Storm), Landslide Fists, Shattered Lash, Whipclaw | E-7.44, T-11 | `W:Exalted_Weapon` lines 352-358 |
 | Exalted Blade wave falloff Φ_w | Exalted Blade light and heavy waves | E-7.43; member of `G_F` (range falloff) | `W:Exalted_Blade` line 23 |
+| Follow Through of a copy, FT^i | copies of a melee strike under Blood Gambit | E-7.46 | `W:Blood_Gambit` (r2838498) |
 | stance and heavy multipliers | – | inside the base (E-7.20), not in G, for every CO behaviour | 7.2; overview 2.4, 3.1a |
 
-Not here: Melee Careen, Valkyr Rage, Excalibur passive, Steel Charge, Incarnon transformation "+100 % Melee Damage"
-(04: A or G by `04`'s default rule), stealth (`04` E-4.16), finisher damage (`04` E-4.17).
+Not here: Melee Careen, Valkyr Rage, Excalibur passive, Steel Charge (04: A or G by `04`'s default rule), the Incarnon
+transformation's "+100 % Melee Damage" (A, OQ-720), stealth (`04` E-4.16), finisher damage (`04` E-4.17).
 
 ### 7.5 Instance flags that gate other documents
 
 | Flag | Set on | Consumers |
 |---|---|---|
-| `heavy` | heavy strikes, heavy slams, glaive heavy explosions (standing throws), hitscan heavy gunblade shots (9.5), Exalted Blade heavy waves (9.8), heavy projectiles marked `heavy_bonus` in 9-C | `01` A heavy-only members (Killing Blow, Melee Assimilation, riven "Melee Damage on Heavy Attack": heavy attacks and heavy slams, `W:Melee` line 791); `02` heavy crit doubling; `04` heavy gates (Empowered Blades, Melee Animosity consumption and benefit, Killing Blow wind-up) |
+| `heavy` | heavy strikes, heavy slams, glaive heavy explosions (standing throws), hitscan heavy gunblade shots (9.5), Exalted Blade heavy waves (9.8); never on a heavy projectile of table 9-C | sets `heavy_A`, `heavy_crit2` and `tennokai_bonus`; `04` heavy gates (Empowered Blades, Melee Animosity consumption and benefit, Killing Blow wind-up) |
+| `heavy_combo` | heavy strikes, heavy slams, glaive heavy explosions, heavy gunblade shots; heavy projectiles of table 9-C by BP-12 "combo multiplier" (default: yes) | × M_h (7.4) |
+| `heavy_A` | every `heavy` instance; heavy projectiles by BP-12 "heavy-only damage mods" (default: no) | `01` A heavy-only members (Killing Blow, Melee Assimilation, riven "Melee Damage on Heavy Attack": heavy attacks and heavy slams, `W:Melee` line 791) |
+| `heavy_crit2` | every `heavy` instance; heavy projectiles by BP-12 "doubled crit mods" (default: no); Volatile explosions (bug, below) | `02` heavy crit doubling |
+| `tennokai_bonus` | every `heavy` instance; heavy projectiles by BP-12 "Tennokai bonus" (default: no) | with `tennokai`: the Tennokai-only bonuses of `04` |
 | `tennokai` | heavies executed in a Tennokai window | `04` Tennokai effects; no consumption (E-7.16) |
 | `slide` | slide strikes | slide-only crit chance (Maiming Strike family, riven), `02` |
-| `slam` | slams, heavy slams | Slam Damage; CO `none` (`04` D2); Melee Duplicate triggers (`04` E-4.15) |
-| `radial` | slams, heavy slams, explosions, radial children | `Part = P_body·(1 − ΣBP)·M_son` (overview E-7 radial branch, `02` E-2.10: the body part's P and h, `05` §4.3; T-03 does not apply; never a headshot or weak point, wp_i = hs_i = 0; M_son only from a spot that reaches radial instances, T-32; no melee attack carries `02`'s `radial_parent_part`, which is Zymos only); `02` rad_i' = 0 (no Puncture or Cold proc crit terms) |
+| `slam` | slams, heavy slams, `flat_slam` | Slam Damage; CO `none` (`04` D2); Melee Duplicate triggers (`04` E-4.15) |
+| `radial` | slams, heavy slams, `flat_slam`, explosions, radial children | `Part = P_body·(1 − ΣBP)·M_son` (overview E-7 radial branch, `02` E-2.10: the body part's P and h, `05` §4.3; T-03 does not apply; never a headshot or weak point, wp_i = hs_i = 0; M_son only from a spot that reaches radial instances, T-32; no melee attack carries `02`'s `radial_parent_part`, which is Zymos only); `02` rad_i' = 0 (no Puncture or Cold proc crit terms) |
 | `melee_hit` | every instance of this document except DoT ticks and extra hits | Valkyr Rage hit count, `on_melee_hit` triggers |
 | `stealth_ok` | light, slide, aerial and wall strikes ("standard melee attacks", `W:Stealth` line 36); gunblade shots (the first High Noon shot benefits, line 41); light waves (line 41 names Exalted Blade waves only as attacks that do not trigger the cooldown), heavy strikes, heavy shots and waves, slams, heavy slams, throws, explosions, `cycle` and `data` instances: UNVERIFIED (OQ-733) | stealth eligibility (T-08, `04` E-4.16) |
 | `melee_contact` | true-melee contact: light, slide, aerial, wall and heavy strikes, slams, heavy slams (not shots, waves, throws, explosions, DoT ticks) | `04` E-4.16: with T-08's invisibility condition, a contact reveals the player and starts the 3 s per-enemy cooldown, so at most one contact instance per 3 s gets the bonus on the single target (`W:Stealth` line 39; UNVERIFIED for slams, OQ-733) |
 | `anim_read` | ground (charged and quick) glaive and thrown-weapon throw hits and Volatile explosions | read n_anim without consuming it (bug: "ground throws will benefit from the bonus but will not consume stacks. Same applies to explosions that do not use the heavy attack input", `W:Melee_Animosity` lines 46-47; UNVERIFIED, OQ-740) |
 | `input_start` | first strike of each input | Melee Animosity stacking, Tennokai qualifying events |
 
-**Heavy crit doubling** (the hook of `02` 4.2): on `heavy` instances the relative crit chance of the True Steel family
-(True Steel, Sacrificial Steel with its set scaling, Galvanized Steel's base +1.10, Amalgam Ripkas True Steel) and of
-melee riven Critical Chance enters ΣCC_rel a second time (`W:Melee` line 746: "Melee critical chance from Riven Mods and
-the variants of True Steel apply their bonuses twice on Heavy Attacks"; Galvanized Steel heavy = +2.20 after the
-U37.0.4 fix, `F:addmul` §2). Heavy slams count as heavy for the doubling (Decision, UNVERIFIED, OQ-712). Glaive
-explosions after an airborne throw do not double; Volatile explosions always double (bug, `W:Glaive_(Weapon_Type)`
-lines 44-45). Custom crit chance (T-26 p.c) is added once (D-094).
+**Heavy projectiles (AC-101).** One flag for all heavy bonuses does not fit the weapon pages: Syam's waves, for example,
+take the doubled crit mods but not Killing Blow (`W:Syam` §Notes, AUD-ML-10). The former flag `heavy_bonus` is therefore
+split, and field BP-12 `heavy_takes` holds for each heavy projectile the subset it receives of {combo multiplier,
+heavy-only damage mods, doubled crit mods, Tennokai bonus} = {`heavy_combo`, `heavy_A`, `heavy_crit2`,
+`tennokai_bonus`}. The default for a row without a statement is {`heavy_combo`}; the values per weapon are columns of
+table 9-C (9.7; records in `10` §3.4).
+
+**Heavy crit doubling** (the hook of `02` 4.2): on `heavy_crit2` instances the relative crit chance of the True Steel
+family (True Steel, Sacrificial Steel with its set scaling, Galvanized Steel's base +1.10, Amalgam Ripkas True Steel)
+and of melee riven Critical Chance enters ΣCC_rel a second time (`W:Melee` line 746: "Melee critical chance from Riven
+Mods and the variants of True Steel apply their bonuses twice on Heavy Attacks"; Galvanized Steel heavy = +2.20 after
+the U37.0.4 fix, `F:addmul` §2). Heavy slams count as heavy for the doubling (Decision, UNVERIFIED, OQ-712). Glaive
+explosions after an airborne throw do not double; Volatile explosions always double (bug, `W:Glaive_(Weapon_Type)` lines
+44-45). Custom crit chance (T-26 p.c) is added once (D-094).
 
 Melee Animosity (`W:Melee_Animosity` §Notes): each light, slide, aerial or wall **input** adds one stack (≤ 10) for the
 next heavy regardless of the number of strikes or enemies ("Only provides 1 stack per melee input, regardless of how
@@ -917,6 +1121,10 @@ toggle T-30 (overview 6.1, adopted from OQ-722). Weapons and attacks without sta
   Lash, Whipclaw; Vinquibus without a stance, whose Bayonet table has no Neutral): `cycle_loop`. Every data attack of
   such a weapon (Shattered Lash `Damage` and `Arcing Damage`) is evaluated on its own (CD-12) with the same plan.
   Archmelee weapons are out of scope (overview 1.3).
+- The weapon-unique shockwaves of 7.1 belong to the plan of their combo, not to a plan of their own: with BP-13 =
+  `flat`, `light_loop(Block)` of the Azothane emits its shockwave at the strike slot of the Slam entry, every heavy of
+  the Jat Kusar its explosion, and `light_loop(Block)` of the Korumm (off by default) the `Tactical Combo Slam Attack`
+  at the Slam entry's slot. Selected directly, Korumm's attack uses `data_attack_loop` as below.
 - A data attack selected directly that no trigger of table 9-C, no stance entry and no plan above produces (Spectral
   Axe, Spectral Dagger, Spectral Blade and their explosions, Dagger Projectile, Glass Explosion, Gunshot and Gunshot
   Explosion, Attacks While Disc Deployed, Disc Impact, Disc Explosion, Disc Aura, Stormpath Slide Attack, Tactical
@@ -924,27 +1132,54 @@ toggle T-30 (overview 6.1, adopted from OQ-722). Weapons and attacks without sta
 
 | Plan | Sequence | Parameters (default) |
 |---|---|---|
-| `light_loop(K)` | combo K repeated, strikes per E-7.3 | K (Neutral) |
-| `slide_loop` | the shared Slide combo repeated like a light loop | – |
-| `heavy_loop` | heavies back to back, alternating h = 1, 2 | start count (T-09), policy `full_regen` or `back_to_back` (`full_regen`), `heavy_cancel` (off) |
-| `build_spend(M_trig)` | light loop until M(c̄) ≥ M_trig, then one heavy; the light loop restarts at input 1 | M_trig = M_cap (12) |
-| `tennokai` | n_tk qualifying inputs of a light loop, then one Tennokai heavy; repeat | n_tk (E-7.17) |
+| `light_loop(K)` | combo K repeated, strikes per E-7.3 | K (Neutral); `zenistar_disc` |
+| `slide_loop` | the shared Slide combo repeated like a light loop; Tatsu and Tatsu Prime: the first slide releases the stored charges, below | stored charges: read from the weapon's BP-28 row |
+| `heavy_loop` | heavies back to back, alternating h = 1, 2 | start count (T-09), policy `full_regen` or `back_to_back` (`full_regen`), `heavy_cancel` (off); `zenistar_disc` |
+| `build_spend(M_trig)` | light loop until M(c̄) ≥ M_trig, then one heavy; the light loop restarts at input 1 | M_trig = M_cap (12); `zenistar_disc` |
+| `tennokai` | n_tk qualifying inputs of a light loop, then one Tennokai heavy; repeat | n_tk (E-7.17); `zenistar_disc` |
 | `slam_loop` | one normal slam every T_slam | T_slam (1.0 s, UNVERIFIED, OQ-711) |
 | `heavy_slam_loop` | one heavy slam every max(T_slam, regeneration wait) | T_slam (1.0 s) |
 | `glaive_cycle` | throw (quick or charged), hit, heavy detonation, catch, repeat | throw kind (charged) |
-| `cycle_loop` | one 100 % strike of the attack every T_cyc, combo rules of its class (M_ab for the pseudo-exalted weapons) | T_cyc = 1 / AS with E-7.2 on the attack's data FireRate (UNVERIFIED, OQ-727) |
+| `cycle_loop` | one 100 % strike of the attack every T_cyc, combo rules of its class (the four ability-combo weapons: E-7.44, starting at IC) | T_cyc, by weapon, below |
 | `data_attack_loop` | one instance of the data attack every T_cyc; g = 0, no M, no spending, no Tennokai or Animosity effect unless a 9-C row says otherwise; CO from `04`'s catalogue | T_cyc = 1 / FireRate of the attack, or user-set (UNVERIFIED, OQ-727) |
 
-`cycle_loop` matches the inspiration's one-hit, 1.0 s tables for these weapons (`ASH_STANCE`, `ATLAS_STANCE`,
-`TITANIA_STANCE`, `KHORA_STANCE`, `GARA_STANCE` and `BAYONET_STANCE`: `total: 1, hits: ["1"]`, cycle `total / speed`,
-`JS L6545-6579`, L10137-10216), so it needs no register row; no game source gives these cadences, and the
-pseudo-exalted weapons are cast-driven in the game.
+```text
+E-7.47 Cycle time of cycle_loop
+  record with the tag NO_ATTACK_SPEED (Landslide Fists, Shattered Lash, Whipclaw and their Primes); no attack speed:
+     T_cyc = T_user                      Landslide Fists         T_user = the T_cyc value of T-30, default 1.0 s
+     T_cyc = T_user / (1 + ΣCS)          Shattered Lash, Whipclaw (ΣCS = Casting Speed bonus)
+  Shadow Clones:  T_cyc = 1 / (FR_w · min(1.5, (1 + ΣAS) · Π_k (1 + as_k)))
+  Diwata, Vinquibus without a stance:  T_cyc = 1 / AS   (E-7.2 on the attack's data FireRate)
+```
+
+Sources (AC-105): the tag in `Module:Weapons/data/melee` (r2839255); "Does not benefit from Attack Speed" and "Casting
+Speed bonuses do not hasten the attack animation" (`W:Landslide_Fists` r2828771, §Characteristics and §Notes); "Speed is
+scaled by Cast Speed, rather than Attack Speed" (`W:Shattered_Lash` r2821431); "Whipclaw is affected by Casting Speed"
+(`W:Whipclaw` r2821473); "Animation speed of the clones attacking is affected by Attack Speed … but is capped at 1.5"
+(`W:Blade_Storm` r2822096, read as a cap on the attack-speed factor; the weapon's FR_w is 1.0). `W:Shadow_Clones`
+(r2810123) adds that attack speed "does not affect the limit of 2 clone attacks per second": those are two enemies, one
+hit each per cast, so the limit does not bind on a single target. **No game source gives the cast cadence itself**:
+these weapons are cast-driven, the interval is the player's choice, and one hit every 1.0 s is UNVERIFIED (OQ-727). It
+comes from the inspiration's one-hit tables alone (`JS L6545-6579`, L10137-10216).
+
+**Tatsu's charges.** Tatsu and Tatsu Prime release one projectile per stored charge on a slide, all at once; only kills
+give new charges ("Killing an enemy with the Tatsu will add a Soul Swarm charge … a slide attack will consume all
+charges", `W:Tatsu` §Notes, r2680005). `slide_loop` reads the number of stored charges from the weapon's BP-28 row (0 to
+5, up to 9 with Revenant). The first slide emits that many instances in place of the `Hits` of the `Ranged` entry; every
+later slide emits none, because the single target does not die.
+
+**Parameter `zenistar_disc`** (Zenistar only): `in` or `out`, whether the disc is deployed. Default `in` for
+`light_loop` and the light phase before the first heavy; under a heavy-type plan the first heavy sends the disc `out`,
+and the next heavy brings it back if the disc is still out (Decision, from "The disc can be retrieved prematurely by
+performing another heavy attack", `W:Zenistar` r2829370). The user can fix either state for the whole window. While the
+disc is out, light strikes use the record's `Attacks While Disc Deployed` instead of its Normal Attack, and `Disc Aura`
+runs beside them; the attack rows, the aura's rate and its duration are in table 9-C (9.7).
 
 ### 8.2 Output records
 
 | Record | Fields |
 |---|---|
-| hit | time t; attack id (the data `AttackName`; synthesized waves: `Light Waves`, `Heavy Waves`, E-7.43); kind (7.1); input index u and strike index e of the combo; flags of 7.5; S_j (or H_j, s_j); S^phys_{j,t}; proc names (crowd-control names included); r_in; heavy index h; c̄⁻ and M(c̄⁻), M_b(c̄⁻); g and expected extra gain; n_anim (heavies and `anim_read` instances); throw index n_thr (throws); expected weight (Volatile explosions: p_vol; 1 otherwise); pellet count rule (gunblade shots) |
+| hit | time t; attack id (the data `AttackName`; synthesized waves: `Light Waves`, `Heavy Waves`, E-7.43); kind (7.1); input index u and strike index e of the combo; flags of 7.5; copy index and FT^i (E-7.46); S_j (or H_j, s_j; B_fs for `flat_slam`); S^phys_{j,t}; proc names (crowd-control names included); r_in; heavy index h; c̄⁻ and M(c̄⁻), M_b(c̄⁻) (ability-combo weapons: c_ab and M_ab); g, n_x and expected gain; n_anim (heavies and `anim_read` instances); throw index n_thr (throws); expected weight (Volatile explosions: p_vol; 1 otherwise); pellet count rule (gunblade shots) |
 | heavy | input time, execution time, h, Tennokai flag, c̄⁻, c̄⁺, M_h |
 | combo | time and kind of every expected-path change: gain, expiry, Power Spike decay, heavy spend, regeneration start and end, tier increase (old and new M) |
 
@@ -964,8 +1199,9 @@ E-7.30 Melee schedule generator (times in s, f64, ε = 1e-9); horizon H_end = ma
     τ_0 = t0;  τ_{k+1} = τ_k + D_K / (AS(τ_k)·N_K)   (cycle_loop, data_attack_loop: τ_{k+1} = τ_k + T_cyc(τ_k));
     e = k mod N_K;  stop the phase when the plan says so
       if τ_k > H_end + ε: end
-      advance(c̄, τ_k);  emit the instance(s) of strike e (kind per 7.1; Ranged strikes expand per 9.5, 9.7, 9.8)
-      for every emitted instance i:  c̄ += p_gain·(g_i + p_acc·[g_i > 0])   (per pellet for gunblade shots);
+      advance(c̄, τ_k);  emit the instance(s) of strike e (kind per 7.1, `flat_slam` included; Ranged strikes
+      expand per 9.5, 9.7, 9.8)
+      for every emitted instance i:  c̄ += p_gain·(g_i + p_acc·n_x,i)       (E-7.13; ability-combo weapons: E-7.44);
                                      queue its Relentless Combination events (E-7.13b)
       if the strike's expected gain > 0: t_x = τ_k + D_cb (E-7.14);  count Tennokai and Animosity inputs at input starts
 
@@ -974,7 +1210,7 @@ E-7.30 Melee schedule generator (times in s, f64, ε = 1e-9); horizon H_end = ma
     if τ_ex > H_end + ε: end
     advance(c̄, τ_ex) with the timer frozen on [τ_in, τ_ex];  M_h = M(c̄⁻)
     emit the n_h strikes of heavy h at τ_ex + i·(T_sw/AS)/n_h, i = 0 … n_h − 1, all with M_h and
-      n_anim = min(10, u_since_heavy)
+      n_anim = min(10, u_since_heavy); Jat Kusar: its `flat_slam` explosion after strike 0 (7.1)
     c̄⁺ = c̄⁻ (Tennokai) or η·c̄⁻;  t_x = τ_ex + D_cb;  start regeneration if c̄⁺ < IC;  h ← 3 − h;  u_since_heavy = 0
     next action time τ_next = τ_ex + T_sw/AS        (heavy_cancel on: τ_ex + t_dmg/AS, t_dmg user-set, OQ-701)
       heavy_loop with policy full_regen:  τ_next = max(τ_next, τ_ex + max(0, IC − c̄⁺)/ρ_IC − WU)
@@ -1019,9 +1255,9 @@ U33.6, EC-07-19).
 
 ### 8.4 Melee Duplicate, waves and other inserted instances
 
-Melee Duplicate copies (`04` E-4.15), Exalted Blade waves and mapped projectile instances are emitted at their parent's
-time, after the parent, in emission order (CD-04 ordering). Projectile flight time is 0 at the default distance d = 0
-(`06` E-6.22 applies at d > 0).
+Melee Duplicate copies (`04` E-4.15), Blood Gambit copies (E-7.46), Exalted Blade waves, `flat_slam` shockwaves and
+mapped projectile instances are emitted at their parent's time, after the parent, in emission order (CD-04 ordering).
+Projectile flight time is 0 at the default distance d = 0 (`06` E-6.22 applies at d > 0).
 
 ### 8.5 Start state, T-09 and T-10
 
@@ -1030,7 +1266,8 @@ E-7.31 start count:  c(0) = IC                                         default
                      c(0) = max(IC, k_tier · (M_start − 1))            T-09 on, M_start ∈ [1, M_cap] (default min(12, M_cap))
        the timer is not running at t = 0 (6.1): a start count above IC is kept until the first gain or heavy starts it
        T-09 on: attacks without an explicit heavy flag use the heavy_loop plan; attacks with a data role (slam, heavy
-                slam, throw, explosion) keep their own plan (the inspiration's `isHeavy` auto-mode, I:feat §2)
+                slam, throw, explosion) keep their own plan (a choice of the app, not a rule of the game)
+       ability-combo weapons (6.10): c_ab(0) = IC; T-09 and T-10 do not act on them, T-11 does
        T-10 = V: E-7.18 for light-type instances; the count still evolves (used by heavies and Lifted)
 ```
 
@@ -1045,6 +1282,8 @@ E-7.37 light_loop / slide_loop / cycle_loop / data_attack_loop at the steady AS:
            has expected gain > 0, and gap_max < D_cb, where gap_max = the largest time between consecutive gaining
            strikes of the loop taken cyclically (wrapping from the last gaining strike to the first of the next loop);
            with one gaining strike per loop gap_max = T_loop
+         ability-combo weapons (E-7.44): the same tests on c_ab give the steady M_ab (12 when T_cyc < D_cb), and
+           M_b = min(M_ab, 12); T-11 = V: M_ab = V
          no gain at all (D_cb undefined, p_gain = 0, no gaining strike): steady M_b = M_b(IC)
          otherwise (gap_max ≥ D_cb: the combo expires inside every loop): use the periodic rule below
        periodic rule (heavy-type plans, and light loops outside the closed form): run E-7.30 with the steady stats from
@@ -1090,18 +1329,21 @@ E-7.40 Hit list of heavy h ∈ {1, 2} of weapon w
             use the 9-A breakdown (multipliers, Bleed procs; no other procs)
        σ_h = T_{class,h} / Σ_direct (Dmg·Hits/100)       T_{class,h} from table 9-A; σ_h = 1 if the class has no row
        H_j = σ_h · Dmg_j / 100 ;  procs from the stance entry
+       weapon row: Azothane heavy 2 = one strike of 300 % (the class row has 2 × 300 %) with the Bleed proc and the
+            crowd control of the first class strike; `known_bug`, intended value 2 × 300 %
   3. Weapon factor:  H_j ← κ_w · H_j        (E-7.41; κ_w = 1 unless listed)
   A heavy combo with one attack uses it for h = 1 and h = 2 (Edun).
   Glaives (9.4) and gunblades (9.5) use their own rules. Diwata and the pseudo-exalted weapons have no heavies
   (`W:Melee` lines 563, 730; `W:Exalted_Weapon` line 96): no heavy plan exists for them.
 ```
 
-Table 9-A (source `W:Melee` §Heavy Attack Damage, cached lines 585-637; "Typical" wind-up is the table's, the weapon's
-`WindUp` field wins):
+Table 9-A (source `W:Melee` §Heavy Attack Damage, r2839213; "Typical" wind-up is the table's, the weapon's `WindUp`
+field wins; the page gives no multipliers for glaives, the row is kept from its older version):
 
 | Class | Heavy 1 | Heavy 2 | Typical wind-up (s) | Stance data (direct sum) |
 |---|---|---|---|---|
 | Assault Saw | 6× (3 × 100 % + 3 × 100 % Bleed) | 6× | 1.0 | 600 / 600 |
+| Bayonet | 10× (500 % Puncture + 500 %) | 5× Puncture | 1.0 | 1000 / 500 |
 | Blade and Whip | 4× | 12× (3 × 400 %) | 0.4 | 400 / 1200 |
 | Claws | 5× Bleed | 5× Bleed | 0.6 | 500 / 500 |
 | Dagger | 5× (250 % Knockback, Bleed + 250 %) | 5× (250 % Bleed + 250 %) | 0.4 | 500 / 500 |
@@ -1110,11 +1352,11 @@ Table 9-A (source `W:Melee` §Heavy Attack Damage, cached lines 585-637; "Typica
 | Dual Swords | 5× (250 % + 250 %) | 5× (250 % + 250 %) | 0.7 | 500 / 500 |
 | Fist | 5× | 5× | 0.6 | 500 / 500 |
 | Glaive | 2× | 3× | 1.2 | not used (9.4) |
-| Gunblade | 5× | 5× | 0.4 | not used (9.5) |
+| Gunblade | 10× (2 × 400 % + 2 × 100 % Ragdoll) | 5× (400 % + 100 % Ragdoll) | 0.4 | equal, as shots (9.5) |
 | Hammer | 6× | 6× | 1.2 | 600 / 600 |
 | Heavy Blade | 6× | 6× | 1.1 | 600 / 600 |
 | Heavy Scythe | 6× (3 × 200 %) | 12× (2 × 600 %) | 1.0 | 600 / 1200 |
-| Machete | 6× (150 % Bleed + 3 × 150 %) | 5× | 0.7 | **500** / 500 |
+| Machete | 5× (2 × 125 % + 125 % Bleed + 125 %) | 5× | 0.7 | 500 / 500 |
 | Nikana | 5× Bleed | 5× Bleed | 0.5 | 500 / 500 |
 | Nunchaku | 5× | 5× | 0.5 | 500 / 500 |
 | Polearm | 6× | 6× | 0.9 | 600 / 600 |
@@ -1128,29 +1370,34 @@ Table 9-A (source `W:Melee` §Heavy Attack Damage, cached lines 585-637; "Typica
 | Two-Handed Nikana | 6× Bleed | 6× (300 % Bleed + 300 % Bleed) | 0.7 | 600 / 600 |
 | Warfan | 5× (250 % Bleed + 250 % Bleed) | 5× Bleed | 0.5 | 500 / 500 |
 | Whip | 4.5× Bleed | 4.5× Bleed | 0.4 | 450 / 450 |
-| Bayonet | – | – | – | 1000 / 500 (stance data only, σ = 1) |
 
-The last column (this session, from `D:Stances`) shows that the stance data and the class table agree except Machete
-heavy 1 (σ_1 = 6/5 = 1.2, four strikes of 150 %, matching the table's breakdown) and Sparring (heavy 1: one direct
-strike scaled to 1200 %; heavy 2: the table breakdown, five strikes of 300 % of which the last two carry Bleed).
+The last column (from `D:Stances`, r2827815) shows that the stance data and the class table agree except for Sparring
+(heavy 1: one direct strike scaled to 1200 %; heavy 2: the table breakdown, five strikes of 300 % of which the last two
+carry Bleed). Machete heavy 1 is 5× since the page's edit of 2026-12-07 (6× before), which equals the stance data, so
+σ_1 = 1 (AC-98, ruling R-F; the edit names no test, IGT-54 is a check). The Bayonet and Gunblade breakdowns came with
+the same edit.
+
+**Azothane (AC-155).** "The second Heavy Attack only hits one time instead of two with half of the expected damage",
+"still exists in game as of Update 39.1.3" (`W:Azothane` §Bugs, r2794721; note renewed 2025-10-04, state since then
+unknown). Heavy 1 is the class row. TV-07-37.
 
 **Conflict with the per-weapon `HeavyAttack` field.** `D:<weapon>` `HeavyAttack` and `PE:<weapon>` `heavyAttackDamage`
 divided by the Normal Attack total give the class multiplier for every single-strike class checked, but not for
 multi-strike classes: Dagger and Dual Daggers 2.0 (table 5×), Dual Swords, Tonfa, Warfan 4.0 (table 5×), Heavy Scythe
-18.0 in PE (= 6 + 12), gunblades 4 × the shot damage in the wiki and 5.0 in PE (this session; e.g. Karyst 546 = 2 × 273,
-Dual Ether 720 = 4 × 180, Hespar 5040 = 18 × 280, Redeemer Prime wiki 3200 = 4 × 800, PE 1060 = 5 × 212). The meaning of
-these display values for multi-strike heavies is undocumented, so the engine uses the per-mechanic page's table and the
-stance data (overview 1.4: per-mechanic page with worked examples over summary data) and reports the difference as a
-data warning; the conflict is UNVERIFIED (OQ-723). The wiki `HeavyAttack` values that deviate from the class on
-single-strike weapons (Cadus 850, Coda Caustacyst 1560, Wolf Sledge 1036, Prisma Machete 756, Amanata absent) are
-contradicted by PE (650, 1710, 1554, 1158, 756 = class value) and ignored.
+18.0 (= 6 + 12), gunblades mostly 4 × the shot damage in the wiki and 5.0 in PE (e.g. Karyst 546 = 2 × 273, Dual Ether
+720 = 4 × 180, Hespar 5040 = 18 × 280, Redeemer Prime wiki 3200 = 4 × 800, PE 1060 = 5 × 212), Machete 6.0 (table 5×).
+The meaning of these display values for multi-strike heavies is undocumented, so the engine uses the per-mechanic page's
+table and the stance data (overview 1.4: per-mechanic page with worked examples over summary data) and reports the
+difference as a data warning; the conflict is UNVERIFIED (OQ-723). The data build compares the field of every record
+with the class value and with PE and reports each deviation; no list of such records is kept here (AC-152, 4.3).
 
 ```text
 E-7.41 κ_w = r_w / r_mode(class)   when all of these hold, else 1:
          r_w = PE heavyAttackDamage / PE totalDamage, and the wiki HeavyAttack / Normal total agrees within 0.5 %
          the weapon uses the class heavy table (rule 2 of E-7.40) and has no heavy row in table 9-C (Corufell excluded)
          r_mode(class) = most frequent r over the class's weapons that use the class table; |r_w − r_mode| > 0.5 %
-       current members (this session): Hirudo 6.5/12, Coda Hirudo 6.502857/12, Korrudo 10.699482/12, Tak & Lug 12/5
+       computed by the data build; members on 2026-12-30: Hirudo 6.5/12, Coda Hirudo 6.502857/12, Korrudo 10.699482/12,
+       Tak & Lug 12/5
 ```
 
 `W:Melee` line 623 (HTML comment): "Hirudo and Korrudo differ, 6.5x and 10.7x respectively". κ_w applies to both heavies
@@ -1507,7 +1754,7 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 | EC-07-05 | Combo gain per stance strike = round-half-up(Dmg/100) (50 % → 1, 40 % → 0, 250 % → 3), per enemy struck; combo-embedded `Slam` entries gain 0 (Decision, UNVERIFIED: `M:Stances` `calcTotalComboGain` counts them); Swirling Tiger "Dancing Hunter" last hit and Homing Fang "Cutting Arches" first hit are documented exceptions without values: they use the rule (UNVERIFIED). | `W:Melee_Combo` lines 26-28; `M:Stances` lines 335-349; OQ-704, OQ-710 |
 | EC-07-06 | Additional Combo Count Chance: additive, +1 per gaining hit with chance p (floor + Bernoulli above 1); sources Quickening 0.20, True Punishment 1.00 (with −50 % base duration), Enduring Strike (Lifted targets), Guardian Derision (blocking), Exodia Triumph, Exodia Valor (Lifted, zaws). | `W:Melee_Combo` lines 38-52; `W:Quickening`; `W:True_Punishment`; E-7.13 |
 | EC-07-07 | Relentless Combination: +1 (chance) per melee Slash proc and per Bleed tick; works on exalted weapons, Exalted Blade waves and thrown glaives; benefits from Additional Combo Count Chance. | `W:Relentless_Combination` lines 24-31 |
-| EC-07-08 | Rauta: 2 combo points per pellet, at most 28 per shot. | `W:Melee_Combo` line 36 |
+| EC-07-08 | Rauta: 2 combo points per pellet, at most 28 per shot; Rauta Prime at most 36. | `W:Melee_Combo` line 36; `W:Rauta_Prime` §Characteristics (r2834119); E-7.13 |
 | EC-07-09 | Gunblades: each shot pellet adds 1 combo; each shot (not each pellet) is a Tennokai event; pellets are sequential for the CO count. | 9.5 |
 | EC-07-10 | Volatile glaive explosions add no combo; thrown direct hits do (this beats Relentless Combination's "the combo counter does not interact with Glaives"). | `W:Volatile_Rebound` lines 28-29; 6.3 |
 | EC-07-11 | Extra hits add no combo; Melee Duplicate copies add none either (Decision, UNVERIFIED: the copy is a full hit with its own rolls). | `W:Extra_Hit`; `04` E-4.15; E-7.13; OQ-735 |
@@ -1516,7 +1763,7 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 | EC-07-14 | The combo timer is refreshed by every gaining hit and by every heavy (even one that hits nothing) and is paused during the charge of a charged glaive throw and during the wind-up. | `W:Melee_Combo` line 286; `W:Melee` line 705 |
 | EC-07-15 | Power Spike: at each expiry the count loses 20/15/10/5 instead of resetting, floored at IC (Decision, UNVERIFIED, OQ-735); 220 → 0 takes 44 expiries (220 s at 5 s, 748 s at 17 s). | `W:Melee_Combo` line 119; `W:Focus/Naramon` lines 23-27 |
 | EC-07-16 | Initial Combo is the count after any reset and the minimum when idle; heavies spend it; it regenerates at 40 points/s; Corrupt Charge "rapidly regenerate[s] to full within 2 seconds". Innate: Synoid Heliocor 20, Furax Wraith 20, Fragor Prime 30. No cap (Melee Crescendo is unbounded). | `W:Melee_Combo` line 135; `W:Corrupt_Charge` line 28; D-705 |
-| EC-07-17 | Heavy attack efficiency keeps `η·c` (40 % of 160 → 64), capped at 90 %; Furax Incarnon +90 % applies to heavy slams only; Skana Incarnon +80 % with overshields; Corufell / Dual Keres +20 % with their warframe; conditional Incarnon perks per `04`. | `W:Melee_Combo` lines 192-235 |
+| EC-07-17 | Heavy attack efficiency keeps `η·c` (40 % of 160 → 64), capped at 90 %; Furax Incarnon +90 % applies to heavy slams only; Skana Incarnon +80 % with overshields; Dual Keres (Prime) +20 % with Khora; conditional Incarnon perks per `04`. Corufell (Prime) with Citrine is +20 % heavy **wind-up speed** (a member of ΣWU, E-7.4), not efficiency: the weapon pages win over the gallery of `W:Melee_Combo`. The other signature bonuses are in `04` §5.12. | `W:Melee_Combo` lines 192-235; `W:Corufell` (r2813526), `W:Corufell_Prime` (r2832659), `W:Dual_Keres` (r2677801), `W:Signature_Weapon` (r2837291) |
 | EC-07-18 | Heavy with zero combo duration and HAE: Initial Combo regenerates over time, not instantly (U35.5 fix); an expiry while the count is below IC leaves the regeneration running (Decision, UNVERIFIED, OQ-728; TV-07-27). | `W:Melee` line 1151; E-7.14 |
 | EC-07-19 | Chaining a second heavy immediately does not keep the combo (bug fixed U33.6; the `W:Melee` tip is outdated). | `W:Melee` lines 954, 1270 |
 | EC-07-20 | Tennokai: 15 % per qualifying input (22.5 % with Dreamer's Wrath), every 4th with Discipline's Merit, window 2 s (4 s with Opportunity's Reach), checked against the heavy's execution time; a Tennokai heavy or heavy slam spends no combo; multi-strike inputs count once; gunblade shots, Exalted Blade and Serene Storm waves count; heavies do not; a heavy slide does; glaive throws use the Tennokai wind-up and a detonation in flight consumes the window, which pauses while the glaive flies; pseudo-exalted weapons and Diwata cannot use Tennokai. | `W:Melee` lines 719-742; `F:melee` §4.2; E-7.17 |
@@ -1531,11 +1778,11 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 | EC-07-29 | Dreamer's Wrath +32 % crit damage applies to Tennokai heavies only (additive with Organ Shatter); Condition's Perfection, Master's Edge, Truth's Flame are Tennokai-gated (values `04`). | `F:melee` §4.1-4.2 |
 | EC-07-30 | Heavies roll normal status besides their forced procs; class forced Bleed: Claws, Dual Daggers, Nikanas, Two-Handed Nikanas, Rapiers, Scythes, Tonfas, Warfans, Whips, and per table 9-A. | `W:Melee` line 679; `F:status` §4.3 |
 | EC-07-31 | Two heavies alternate (Decision); a heavy slide is typically the second heavy, Dual Swords being an exception (`W:Stance` line 54); `W:Stance` line 52 ties the choice to the model's facing direction. | `W:Melee` line 574; `W:Stance` lines 52-54; 8.3; OQ-702 |
-| EC-07-32 | Heavy multiplier sources conflict (class table vs stance data vs `HeavyAttack` vs PE); resolution E-7.40, E-7.41; Machete heavy 1 is rescaled to 150 % strikes; Sparring uses the class table (12× / 15×); weapon factors Hirudo 6.5/12, Coda Hirudo, Korrudo 10.7/12, Tak & Lug 12/5. | 9.1; OQ-723 |
+| EC-07-32 | Heavy multiplier sources conflict (class table vs stance data vs `HeavyAttack` vs PE); resolution E-7.40, E-7.41; Machete heavy 1 is 5× (4 × 125 %), its `HeavyAttack` field (6×) is ignored; Azothane's heavy 2 strikes once (bug); Sparring uses the class table (12× / 15×); weapon factors Hirudo 6.5/12, Coda Hirudo, Korrudo 10.7/12, Tak & Lug 12/5. | 9.1; OQ-723 |
 | EC-07-33 | Non-hitscan heavy projectiles (Destreza Incarnon, Syam) often miss heavy-only bonuses unless still in wind-up: table 9-C rows default to `heavy_bonus = no`. | `W:Melee` line 750; OQ-717 |
 | EC-07-34 | Stance physical bonuses multiply with physical mods (`(1 + S^phys)(1 + P)`), per strike; composition and quantization per strike. | `W:Stance` lines 87-88; `01` EC-01-34 |
 | EC-07-35 | Forced stance procs are guaranteed regardless of status chance and damage types; crowd-control names (Ragdoll, Stagger, Big Stagger, Stun, Impair, Disarmed, Finisher) create no status. | `W:Stance` line 84; `03` 4.2; OQ-715 |
-| EC-07-36 | Combo-embedded `Slam` entries deal flat, unmoddable radial damage (U35.5) and are excluded from single-target damage (sourced) and from procs and gain (Decision, UNVERIFIED); Slam-only inputs after E-7.0 (stanceless Hammer inputs 1 and 3, stanceless Heavy Blade input 3, Azothane Block 1, Primal Fury Block 3 and Forward 4) therefore deal no modelled damage; Galeforce Dawn Forward Block input 2 is not Slam-only (padding); the Hysteria opening heavy is the exception (9.8); gunblade `[Ranged, Slam]` pairs are the shot's AoE child, excluded the same way. | `M:Stances` lines 276-294, 313-349; `W:Melee` line 1104; `R:Stances`; OQ-710, OQ-730 |
+| EC-07-36 | Combo-embedded `Slam` entries do not hit the target that a direct strike of the same input hits (settled), and give no procs and no gain (Decision, UNVERIFIED). The mini-slams of Gram Prime, Masseter, Masseter Prime and Paracesis scale with the combo multiplier and can crit, but on other enemies only: BP-13 is `off` on the single target, `scaled` is the alternative. Slam-only inputs after E-7.0 (stanceless Hammer inputs 1 and 3, stanceless Heavy Blade input 3, Primal Fury Block 3 and Forward 4) deal no modelled damage, because no source gives the amount (UNVERIFIED); Azothane Block 1 deals its `flat_slam` (EC-07-69). Galeforce Dawn Forward Block input 2 is not Slam-only (padding); the Hysteria opening heavy is the exception (9.8); gunblade `[Ranged, Slam]` pairs are the shot's AoE child, excluded the same way. | `M:Stances` lines 276-294, 313-349; `W:Paracesis` §Characteristics, §Notes (r2824200); `W:Melee` line 1104; `R:Stances`; 7.1; OQ-710, OQ-730 |
 | EC-07-37 | Slams: 2× (heavy 3×) weapon damage already in the data, one type, radial, falloff to 50 % (70 %), own status chance, forced procs from data `ForcedProcs` (Impact on 205 of 240 slams, Lifted on 232 of 240 heavy slams; Fragor Prime slams force Knockdown), radius 50-150 % by drop height; no CO; Slam Damage ×(1 + ΣSlam) multiplicative with Pressure Point (Nira's double application fixed U39); Arca Titron's Slam Capacitor is base damage. | `W:Melee` lines 63-183, 1092-1104; 9.2 |
 | EC-07-38 | Lifted from heavy attacks and heavy slams lasts by combo tier and is not extended by status duration (rule and the `1 + M` vs `M` conflict owned by `03` 8.9); Heavy Blade heavies always Lift survivors; Lifted and Knockdown forced by melee count as statuses for CO and cancel each other (`03` 8.9). | `W:Melee` lines 690, 795-799; `03` OQ-309 |
 | EC-07-39 | Slide attacks: stance Slide combo multipliers (the `SlideAttack` field is a cross-check only), Pressure Point and elementals apply, slide-only crit mods gate on `slide`. | `W:Melee` line 47; 9.3 |
@@ -1568,17 +1815,20 @@ IC = 140 as an input (there `full_regen` gives 12 heavies, ΣM 100).
 | EC-07-66 | Stance CO effectiveness differs per input (0.25 Fracturing Wind block to 2.33 Mountain's Edge heavy; Exalted Blade 1.22-1.30; gunblade stances 1.00): imported as data r_in; shared-combo columns apply class-wide. | `W:Condition_Overload_(Mechanic)` §Stances; 7.6 |
 | EC-07-67 | Riven melee lines owned here as hooks: Combo Duration (±), Initial Combo (positive only), Additional Combo Count Chance (positive only), Chance to Gain Combo Count (negative only; −56.1 % to −103.8 %, gain probability max(0, 1 − x_cur)), Heavy Attack Efficiency, spliced Heavy Attack Wind Up Speed, Melee Damage on Heavy Attack, Slam Attack Damage, Critical Chance for Slide Attack, Critical Chance (×2 on heavies). | `F:mods` §8 riven table; `W:Riven_Mods` lines 292, 1020; E-7.13 |
 | EC-07-68 | Owned elsewhere: Melee Duplicate (tier-1 crits, slams trigger, Toxic Lash / Xata bug; `04` E-4.15), Melee Doughty (`02`), Melee Influence, Melee Afflictions, Melee Vortex, Melee Fortification (multi-target or no damage, `04`), Melee Careen ×2.5 vs Frozen (`04`), Exodia arcanes including the Contagion distance bonus (`04`). | `F:melee` §7 |
-| EC-07-69 | Weapon-unique heavy slams (Sampotes 12 × 500 %, Tenet Exec 9 × 300 %) and Korumm's `Tactical Combo Slam Attack` are multi-target shockwaves; single target uses the data attack once. | 9.2; 9.7 |
+| EC-07-69 | Weapon-unique heavy slams (Sampotes 12 × 500 %, Tenet Exec 9 × 300 %) are multi-target shockwaves; single target uses the data attack once. Weapon-unique combo shockwaves follow BP-13: Azothane's Block shockwave (85 Heat, value flagged, alternative 170; forced Impact; 4 combo) and Jat Kusar's heavy explosion (218 Blast, target in range) are `flat_slam` instances on the target, scaled by Slam Damage and faction only; Korumm's `Tactical Combo Slam Attack` is `off`, because its input also has direct strikes, and can be selected directly. | 7.1; 9.2; 9.7; OQ-746; TV-07-37 |
 | EC-07-70 | Exalted melee (data Class "Exalted Weapon") always uses its fixed stance; its FromWeapon combos are accepted (Exalted Blade's Heavy is the Sword heavy); Primal Fury, Serene Storm and Ravenous Wraith heavies are their own tables (σ = 1). | `09` E-9.2, E-9.8; `W:Exalted_Weapon` line 94; E-7.0b, E-7.40; TV-07-21 |
-| EC-07-71 | Weapons without a light combo (Diwata, the pseudo-exalted weapons, Vinquibus without a stance) use `cycle_loop` at 1/AS; directly selected weapon-unique data attacks use `data_attack_loop` (no combo interaction). | 8.1; OQ-727 |
+| EC-07-71 | Weapons without a light combo use `cycle_loop`: Diwata and Vinquibus without a stance at 1/AS, the pseudo-exalted weapons at the cast interval of E-7.47 (attack speed does nothing on Landslide Fists, Shattered Lash and Whipclaw). The pseudo-exalted weapons run an ordinary ability combo from the build's Initial Combo, 20 points per cast, up to 12×; T-11 fixes the multiplier instead. Directly selected weapon-unique data attacks use `data_attack_loop` (no combo interaction). | 6.10; 8.1; OQ-727, OQ-745; TV-07-35 |
 | EC-07-72 | Riven curse above 100 % (−103.8 % on a +3 −1 riven): no combo gain at all; heavies still spend. | `W:Riven_Mods` line 292; E-7.13; TV-07-25 |
 | EC-07-73 | Relentless Combination is generated causally: each instance's expected Slash procs are taken from `02` with the combo count already reached, so the schedule has no circular dependency; it depends on the target only through immunities. | E-7.13b; OQ-729 |
 | EC-07-74 | Gunblade heavy shots add no combo; hitscan ones (all gunblades except Stropha) get Killing Blow and the heavy crit doubling. | `W:Melee` line 750; 9.5; OQ-717; TV-07-23 |
 | EC-07-75 | High Noon Block input 1 has a one-element `Types` for two entries; the pipeline override makes the 100 % entry the Slam (data-report line). | E-7.0; OQ-730 |
-| EC-07-76 | Melee strikes have no multishot (MS ≡ 1); only gunblade pellets and 9-C Count copies are sub-instances. | `DS:wiki` §3; 1; D-707 |
+| EC-07-76 | Melee strikes have no multishot of their own (MS ≡ 1); gunblade pellets and 9-C Count copies are sub-instances. Under Brysko's Blood Gambit (BI-02) a melee strike is repeated on the same target with FollowThrough^i and own crit and status rolls; not on slams (until tested), thrown glaives or Exodia Contagion. | `DS:wiki` §3; `W:Blood_Gambit` (r2838498); 1, E-7.46; D-707; OQ-742 |
 | EC-07-77 | Under invisibility each true-melee contact reveals the player and starts a 3 s per-enemy stealth cooldown; ranged melee attacks (gunblade shots, Exalted Blade waves) do not. | `W:Stealth` lines 39-41; 7.5; OQ-733 |
 | EC-07-78 | The MC combo count is an integer (spend `floor(η·c⁻)`, whole regeneration points); the EV expected path is real-valued. | 6.1; OQ-732 |
 | EC-07-79 | Combo tier increases (also during Initial Combo regeneration) are output events for Tonkkatt-type effects; Pennant reads M_h of a heavy kill. | `W:Tonkkatt` lines 10, 22-33; `W:Pennant` line 25; 6.9 |
+| EC-07-80 | Without a stance mod, Paracesis and Galatine Prime use Tempo Royale, Broken War Vengeful Revenant, Tatsu (Prime) Wise Razor, and Sarpa Bullet Dance's Samba Slash for every light input, not the class's stanceless combos. | 4.2; OQ-743; TV-07-36 |
+| EC-07-81 | Lesion's attack-speed buff and the Ruvox Incarnon form's −35 % multiply the attack-speed bucket instead of joining it. | E-7.2; TV-07-33 |
+| EC-07-82 | Gunblade combo gain is a weapon's own rule: Redeemer 1 and Redeemer Prime 5 per shot that hits, Vastilok, Sarpa and Stropha 1 per pellet or bullet. | E-7.13; BP-14; OQ-704; TV-07-34 |
 
 ---
 
@@ -1600,7 +1850,7 @@ Rows of the overview register that this document owns or co-owns, restated, and 
 | D-704 | Volatile glaive explosions | `glaive_explode`: +0.5 × the throw hit without its combo factor, inside the hit (JS L10370, L11376; mods L2310-2321) | a separate radial explosion at 50 % of the heavy explosion, own rolls, no combo multiplier, no spending, crit doubling always (`W:Volatile_Rebound` lines 28-31, `W:Glaive_(Weapon_Type)` line 45) | data attack `(Charged) Throw Bounce Explosion` (9.4) | — |
 | D-705 | Initial Combo cap | IC capped at `20 · combo_counter` (220) (JS L12162-12166) | no documented cap (Melee Crescendo unbounded, `F:melee` §3.4) | uncapped (E-7.15) | Compat |
 | D-706 | Dreamer's Wrath gating | `heavy_crit_mult` (Dreamer's Wrath +0.32, JS L825) is applied to every heavy (`isNeedCalcHeavy`, no Tennokai test) and is added after the multiplication in the displayed crit multiplier but to the relative bucket per hit (JS L8270-8273, L8878-8880; `I:stat` Q9) | +32 % critical damage on Tennokai heavies only, additive with Organ Shatter (`F:melee` §4.1-4.2) | `04` value gated by the `tennokai` flag (7.5) | Compat |
-| D-707 | Melee multishot | melee hits are expanded by the attack's multishot (`procMultishotArray`, `I:agg` §4.2, L12458-12525), so a custom multishot stat adds copies of every melee hit | melee strikes have no multishot (`DS:wiki` §3; data field absent or 1 on every Normal Attack) | MS ≡ 1 for melee strikes; pellets only for gunblade shots and 9-C Count attacks (1) | Compat |
+| D-707 | Melee multishot | melee hits are expanded by the attack's multishot, so a custom multishot stat adds copies of every melee hit (JS L12458-12525) | melee strikes have no multishot (`DS:wiki` §3; data field absent or 1 on every Normal Attack); the one source that repeats a melee strike is Blood Gambit, at FollowThrough^i (`W:Blood_Gambit`, r2838498) | MS ≡ 1 for melee strikes; pellets only for gunblade shots and 9-C Count attacks (1); copies only from BI-02 (E-7.46) | — |
 | D-708 | Stanceless durations and heavy timing | own `default_MeleeStances` table (`JS L6302-6585`): light `total` per class within 0.05 s of the wiki's stanceless Neutral Duration for 10 of the 11 classes that have one (Dual Nikanas 2.0 vs 2.37 s), and values for the 16 classes the wiki lacks (Claws 1.85, Polearm 2.15, Tonfa 1.6, Nikana 1.77, Hammer 4.0 s …); heavy `total` per class covering both heavies (per heavy 1.2-1.9 s, median about 1.45 s) | no wiki duration for 16 stanceless loops and 38 of 44 heavy combos (`M:Stances` data; revision 2594921 of 2023 has the same gaps, `R:Stances`) | wiki durations; fallback E-7.3 with f_sl (geometric-mean gap to the inspiration 1.51× unscaled, 1.30× with f_sl) and τ_heavy 1.95 s (E-7.5); the inspiration table is an oracle cross-check, not data (CLAUDE.md) | — (Compat path of D-065, OQ-739) |
 
 **Compatibility paths for D-064 and D-065 (OQ-739, adopted 2026-11-24).** The overview register marks both rows
@@ -1638,13 +1888,13 @@ checks can also be read from the inspiration's "More details" log, `08`).
 | OQ-701 | Heavy swing time per class and weapon; does `Duration` exclude the wind-up; when is the first damage frame; can the next heavy be started at the damage frame (`heavy_cancel`, `W:Melee` line 954) and after what time t_dmg; stanceless loop durations (overview OQ-021), including the f_sl-scaled fallback and the gap to the inspiration's table (D-708) | T_sw from data or 1.95 s median; Duration excludes wind-up; damage at the end of the wind-up; `heavy_cancel` off; τ_class · f_sl fallback | frame-timed recordings (60 fps) of two heavies per class at known attack speed and wind-up, with and without pressing heavy at the damage frame; stanceless Neutral loops of Claws, Polearm, Tonfa, Nikana and Hammer at AS 1.0; the u/GoldPhos "true attack speed" dataset linked from `W:Attack_Speed` |
 | OQ-702 | Which heavy comes next: strict alternation (`W:Melee` line 574), the model's facing direction (`W:Stance` line 52), reset after idle or after light attacks; which heavy a Dual Swords heavy slide uses (`W:Stance` line 54) | strict alternation from heavy 1, never reset | alternate heavies with a pause of 5 s, with light attacks in between and with the camera turned left and right, on a Dual Nikana (12× vs 6× damage numbers); Dual Swords heavy slide damage |
 | OQ-703 | Strike spacing inside a combo; restart of the light loop at input 1 after a heavy | uniform per strike; restart | frame timing of Guiding Light at AS 1.0; combo continuation after a heavy |
-| OQ-704 | Combo gain rounding; Additional Combo Count Chance per hit or per point and above 100 %; the riven curse "Chance to Gain Combo Count" (probability per gain event, clamp at 0 for curses above 100 %); gain of gunblade pellets, thrown hits, waves; gain from combo-embedded Slam entries | half-up per strike; +1 per gaining hit; floor + Bernoulli; curse = probability max(0, 1 − x_cur) per gain event; 1 per pellet and thrown hit; waves as their entry; Slam entries 0 (OQ-710) | count the combo counter after single strikes of 50 %, 125 %, 250 % hits; True Punishment on a 300 % hit (expect 4 or 6); one Redeemer shot; a −103.8 % curse riven (expect no gain); stanceless Hammer Neutral combo count per loop (3 vs 14) |
+| OQ-704 | Combo gain rounding; Additional Combo Count Chance per hit or per point and above 100 %; the riven curse "Chance to Gain Combo Count" (probability per gain event, clamp at 0 for curses above 100 %); gain of thrown hits and waves; gain from combo-embedded Slam entries. **Closed** for the gunblades (2026-12-30, AC-149): the weapon pages decide (E-7.13, BP-14) | half-up per strike; +1 per gaining hit, per point only for Redeemer Prime shots and Shockwave Synergy; floor + Bernoulli; curse = probability max(0, 1 − x_cur) per gain event; 1 per thrown hit; waves as their entry; Slam entries 0 (OQ-710). True Punishment on a Redeemer Prime shot: 10 (the page reports 20 as a bug) | count the combo counter after single strikes of 50 %, 125 %, 250 % hits; True Punishment on a 300 % hit (expect 4 or 6) and on a Redeemer Prime shot (10 or 20); a −103.8 % curse riven (expect no gain); stanceless Hammer Neutral combo count per loop (3 vs 14). A check only: one Redeemer, Sarpa and Stropha shot (IGT-46) |
 | OQ-705 | Is the raw combo count capped? | no cap | build past 400 on Xoris, heavy with η 0.5, read the remaining count |
 | OQ-706 | Order of percent and flat combo-duration terms | percent on base, then flat | True Punishment + Body Count combo bar timing (14.5 s expected) |
 | OQ-707 | Wind-up formula `WU0/(1 + ΣWU)` (`W:Swift_Momentum` line 32, marked {{Cite}}); regeneration during wind-up | yes; yes | frame timing with Killing Blow and with Killing Blow + Swift Momentum; regeneration wait test with IC 140 |
 | OQ-708 | Tennokai wind-up: its own bonus s_tk (`W:Melee` line 722) and the exclusion of other wind-up bonuses (line 723) | WU_tk = WU0/(1 + s_tk), s_tk = 0 | frame timing of Tennokai heavies with and without Killing Blow on one weapon (equal times confirm the exclusion; the ratio to WU0 gives s_tk) |
 | OQ-709 | Deterministic Tennokai spacing ceil(1/p) instead of a geometric wait | ceil(1/p) | none needed for game truth; compare EV with a stochastic-window MC variant |
-| OQ-710 | Do Slam-typed stance entries hit the struck target (stanceless Hammer Neutral)? Do they award combo and apply their forced procs (the module's `calcTotalComboGain` and `calcTotalSlashProcMulti` count them)? Is the Serene Storm 400 % heavy Slam entry a slam instance like Hysteria's? | no damage, no gain, no procs; Serene Storm entry excluded | stanceless Hammer neutral damage numbers on a single target; combo count after one loop (3 vs 14); Bleed procs from Bullet Dance Neutral input 1 at 0 % weapon status chance (forced procs only) |
+| OQ-710 | **Closed** (2026-12-30, AC-99) for the target that a direct strike of the same input hits: it does not take the combo slam (`M:Stances` r2806748, ruling R-F; IGT-49 is a check). Still open: what do Slam-only inputs deal (stanceless Hammer Neutral)? Do Slam entries award combo and apply their forced procs (the module's `calcTotalComboGain` and `calcTotalSlashProcMulti` count them)? Is the Serene Storm 400 % heavy Slam entry a slam instance like Hysteria's? | Slam-only inputs: no damage; no gain, no procs; Serene Storm entry excluded | stanceless Hammer neutral damage numbers on a single target; combo count after one loop (3 vs 14); Bleed procs from Bullet Dance Neutral input 1 at 0 % weapon status chance (forced procs only) |
 | OQ-711 | Glaive cycle (flight, detonation, catch); does the charge pause the combo timer and the release refresh it; one hit and one Volatile explosion per throw on a single target; throw gain before the detonation; slam and heavy slam loop period | data ChargeTime / FireRate; yes; yes; one each; gain first; T_slam 1.0 s | timed glaive throw-detonate loops with the combo bar visible; Volatile explosion count per throw on a lone target; slam loop timing at minimum height |
 | OQ-712 | Heavy crit doubling on heavy slams | doubled | heavy slam crit rate with True Steel at a CC between 0.5 and 1 |
 | OQ-713 | Exact internal base attack speed (k/60 or its f32 neighbour) | k/60 in f64 | none needed (< 1e-6) |
@@ -1654,12 +1904,12 @@ checks can also be read from the inspiration's "More details" log, `08`).
 | OQ-717 | Heavy-only bonuses and crit doubling on heavy projectiles (table 9-C), hitscan heavy gunblade shots and Exalted Blade heavy waves | 9-C projectiles: combo yes, heavy bonuses no; hitscan gunblade heavy shots and Exalted Blade heavy waves: heavy bonuses yes | Syam waves with Killing Blow on and off; Redeemer Prime heavy shot with Killing Blow on and off (TV-07-23: 334,910.67 vs 125,609.02 expected per heavy 1 at 12× with True Steel) |
 | OQ-718 | Desert Wind light and wave damage scaled by combo? | no | Desert Wind hit numbers at 1× and 12× |
 | OQ-719 | Zaw slam and heavy slam stats; zaw slide and wall attacks (class combo vs the module's `Multi.Slide` / `Multi.Wall`); zaw wind-up | synthesized (Leap × B, 3 × B, SC 0.10); class combos; table 9-A typical wind-up | arsenal readout of a zaw's slam values; slide damage numbers of a Balla Dagger zaw (200 % vs 214 %); heavy wind-up timing of a zaw |
-| OQ-720 | Incarnon melee form: bucket of +100 % Melee Damage, unit of "+40 Attack Speed", activation cost | A; +0.40 ΣAS; form active for the window | arsenal readout in form; Pressure Point interaction test |
+| OQ-720 | Incarnon melee form: unit of "+40 Attack Speed", activation cost. **Closed:** the bucket of the form's +100 % Melee Damage (AC-168): A, "additive with other bonus damage sources like Pressure Point" (`W:Skana_Incarnon_Genesis` §Evolutions, r2817313) | A (settled); +0.40 ΣAS; form active for the window | arsenal readout in form |
 | OQ-721 | Exalted Blade finisher multipliers (table 12×/16× vs ability page 400 %/3200 %) | table 9-E | stealth finisher numbers with Exalted Blade |
 | OQ-722 | Toggle T-30 "melee plan" (8.1) with its parameters (combo K, M_trig, heavy policy, `heavy_cancel` and t_dmg, T_slam, glaive throw kind, T_cyc) | adopted as overview T-30 (2026-11-24) | settled |
 | OQ-723 | Heavy multipliers of multi-strike classes (Dagger, Dual Daggers, Dual Swords, Tonfa, Warfan), Sparring, Heavy Scythe, gunblades; κ_w for heavy 2 | class table + stance data (E-7.40); κ_w on both heavies | heavy damage numbers at 1× combo with no mods for Karyst, Dual Ether, Kronen Prime, Gunsen, Kogake, Hirudo, Hespar, Redeemer Prime, Prisma Machete, Tak & Lug (both heavies) |
 | OQ-724 | Do Blood Rush, Weeping Wounds and Gladiator read the combo before or after a heavy spends it? | before | heavy crit rate at 12× with Blood Rush, η = 0, vs the two predictions |
-| OQ-725 | Does the light stance multiplier S_j multiply the Incarnon flat X? Is X multiplied by the slam's 2× and the heavy slam's 3×? | yes for S_j; no for slams | per-type damage of a 300 % light strike and of a 100 % strike of an Incarnon Genesis melee weapon with and without the flat evolution (TV-07-04: 1,828.5 vs 1,669.5 for a 30 flat); heavy slam numbers with and without the evolution |
+| OQ-725 | **Closed** (2026-12-30, AC-94, ruling R-G) for light strikes: S_j does not multiply the Incarnon flat X on any Genesis melee weapon (Ack & Brunt by its page, the others by a tester's statement without a number, `WF` r369). Still open: is X multiplied by the slam's 2× and the heavy slam's 3×? | S_j·(Bw + V) + X, alternative by BP-07; slams: no | heavy slam numbers with and without the evolution. Worth running although closed (IGT-40): Skana Incarnon Genesis, X = 100, B = 120, one 200 % strike: 340, or 440 if multiplied |
 | OQ-726 | S_j and H_j are ST-1 base factors (E-7.20, E-7.20b) for every CO behaviour, not `G` members | adopted: overview 2.4, 3.1, 3.1a, 3.3 and `04` E-4.6 (2026-11-24); `08`'s S_j field is display only (overview request to `08`) | settled for the spec; the only numeric difference (Incarnon flat on heavies) is settled by `W:Melee` line 681 |
 | OQ-727 | Cadence and combo rules of weapons and attacks without stance timing: `cycle_loop` (Diwata, pseudo-exalted weapons, Vinquibus without a stance), `data_attack_loop` (weapon-unique data attacks), and the curation of unmapped `Ranged` stance entries (Harrowing Spire Block 1, Cobra & Crane and Sigma & Octantis Aerial 1, Vitrica Aerial 1) | 1 / AS and 1 / FireRate; no combo interaction; no damage until curated | attack-rate timing of Diwata and Whipclaw; Harrowing Spire block-combo damage numbers on a Vinquibus |
 | OQ-728 | Combo expiry while the count is below IC (regeneration running): no change, or snap to IC? Timer when D_cb is undefined | no change; no timer | Corrupt Charge (D_cb 2.5 s), IC 220, η 0: read the count 3.0 s after the heavy, 0.5 s after the expiry (TV-07-27: 120 vs 220) |
@@ -1676,6 +1926,11 @@ checks can also be read from the inspiration's "More details" log, `08`).
 | OQ-739 | Overview rows D-064 and D-065 `Compat` with the paths of section 12 (D-706 and D-707 are already `Compat` here), so that melee window DPS can be oracle-tested; the oracle harness reads the inspiration's stance table from the local bundle | adopted (overview register: D-064 → E-7.39, heavy combo; D-065 → E-7.38, hit timing, as here) | settled |
 | OQ-740 | Melee Animosity: is the ground-throw and Volatile-explosion benefit without consumption still current? (The per-input stacking is adopted by `04` §5.4, `hit_unit = input`.) | modelled (`anim_read`); per input | glaive ground throw crit rate with 10 Animosity stacks, before and after a heavy |
 | OQ-741 | Exalted Blade family wave CO: (a) do `04` rows 188-189 (`Light Waves` adding 2.0, `Heavy Waves` multiplying; tested on Exalted Umbra Blade) also hold for Exalted Blade and Exalted Prime Blade, whose data is identical? (b) Does the stance r_in (Exalted Blade 1.22-1.30) also multiply the CO term of a wave that has its own row? (c) `04` E-4.6: "r_in applies to every hit of the input" excludes row-covered waves (E-7.21) | (a) all three (adopted by `04`: the rows list them, OQ-444; Decision, UNVERIFIED, D6 is the alternative); (b) no (r_in = 1); (c) adopted (`04` E-4.6) | Neutral input 1 wave (300 %) with Condition Overload and 2 statuses, Str 1.0, no other mods, at point blank, on Exalted Blade (for (a)) and Exalted Umbra Blade: 3,150 (row, r_in 1), 3,822 (r_in·ρ_co), 2,286 (D6 with r_in 1.28) (TV-07-22, `04` TV-04-46) |
+| OQ-742 | Blood Gambit's melee copies: the size of a second copy, copies of slams and of slides, forced procs and combo gain of a copy (E-7.46) | FT^i; slams none, slides yes; forced procs yes; no combo | IGT-23: a FollowThrough 0.6 weapon at 267 % Strength on one target: 100, 60, 36 or 100, 60, 60 or 100, 60; the same with a slam and a slide; combo count after one strike |
+| OQ-743 | Which combos does the Galatine Prime use without a stance ("an unranked Tempo Royale")? | all four combos of Tempo Royale, flagged | Galatine Prime without a stance: the first two inputs of each of the four combos |
+| OQ-744 | Flat extra combo points (E-7.13a): per strike or once per input? | per strike | Dual Ichor with Alchemist's Wrath on a Toxin target, one two-strike input: 12 or 7 points at 100 % per strike |
+| OQ-745 | Ability combo: points of one Blade Storm hit (20 on `W:Blade_Storm`, 3 on `W:Shadow_Clones`); does Ability Duration extend the 5 s? | 20 per cast, flagged; no | IGT-45: read the counter after one enemy hit; the ability combo timer at 200 % Ability Duration |
+| OQ-746 | Unique shockwaves: Azothane's Block shockwave 85 or 170; do faction bonuses reach it and Jat Kusar's explosion; are the 400 % `Ragdoll` entries of Jat Kusar's heavies in the stance data direct strikes, or the explosion itself (its page: "direct hits only knock enemies down, while the explosions ragdoll"; class heavy 1 is 4×, the entries sum to 8×)? | 85; yes; direct strikes, as E-7.40 rule 1 takes them, with the explosion added | IGT-52; Azothane and Jat Kusar with and without a Bane mod; the number of damage numbers of Jat Kusar's first heavy and their size without mods (218 × 4 = 872 once or twice, and 218) |
 
 ---
 
@@ -1711,10 +1966,11 @@ M = 8: per type 34,303.5 / 7,796.25 / 7,796.25, total 49,896; M = 12: total 74,8
 code = 320, Q = 2.5006105900 (f32), CDM = Q × 1.9 = 4.7511601210; E[c] = 6.1015777645; E[damage] at M = 8: 304,444.3241,
 k = 1: 237,063.8854, k = 2: 424,231.7708; at M = 12: E 456,666.4862. CC without doubling: 0.88.
 
-**TV-07-04 Incarnon flat on a heavy (E-7.20b).** B_ref = 200 (one type), X = 30, A = 1.65, H = 6, M = 4, no CO:
-Y_heavy = (6·200 + 30) × 2.65 = 3,259.5; ×M = 13,038.0 (the inspiration's form `(B + X)·H·(1 + A)·M` gives 14,628.0,
-D-702). A 300 % light strike of the same weapon: Y = 3 × 230 × 2.65 = 1,828.5 (Decision S_j·X); the alternative of
-OQ-725, `S_j·(Bw + V) + X`, gives (3 × 200 + 30) × 2.65 = 1,669.5.
+**TV-07-04 Incarnon flat on a heavy (E-7.20b).** B_ref = 200 (one type), X = 30, A = 1.65, H = 6, M = 4, no CO: Y_heavy
+= (6·200 + 30) × 2.65 = 3,259.5; ×M = 13,038.0 (the inspiration's form `(B + X)·H·(1 + A)·M` gives 14,628.0, D-702). A
+300 % light strike of the same weapon (E-7.20): Y = (3 × 200 + 30) × 2.65 = **1,669.5**; the alternative BP-07 = yes,
+`S_j·(Bw + V + X)`, gives 3 × 230 × 2.65 = 1,828.5. Without mods, a 200 % strike of Ack & Brunt (B 149, X 150): **448**
+(alternative 598), and of Skana Incarnon Genesis (B 120, X 100): **340** (alternative 440).
 
 **TV-07-05 Heavy loop (E-7.16, E-7.30).** c(0) = 220 (T-09 12×), IC = 140 (an input: the rounded in-game value of
 30 + 30 + 4 × 20; the exact 141.84 is worked in 10.3), η = 0.5, WU = 0.75, T_sw = 1.95, D_cb = 2.5, ρ_IC = 40,
@@ -1755,11 +2011,12 @@ PUN 42.4, SLA 148.4 (q = 3/32, 6/32, 22/32, Σ = 31/32); no mods, d = 0. T_loop 
 2400 and 2 melee strikes × 410.75 = 821.5, total 3221.5 HP (1181.2167 HP/s); combo gain 34 per loop (30 pellets + 2 + 2);
 Tennokai events per loop 4 (input 1 shot, input 2, two shots of input 3).
 
-**TV-07-10 Heavy table resolution (E-7.40).** Machete heavy 1: stance entries 125 % × 2, 125 % (Bleed), 125 % (direct sum
-500); table 9-A 6× → σ_1 = 1.2, strikes 1.5, 1.5, 1.5 (Bleed), 1.5. Machete heavy 2: [500 % Knockdown], table 5× → σ = 1.
-Sparring heavy 1: direct [500 %] (+400 % Slam, excluded) → σ = 2.4 → one strike H = 12.0 with no proc. Sparring heavy 2:
-stance 4 strikes vs table breakdown 5 strikes → table: 3.0, 3.0, 3.0, 3.0 (Bleed), 3.0 (Bleed). Hirudo (κ = 6.5/12 =
-0.5416667): heavy 1 H = 6.5, heavy 2 five strikes of 1.625.
+**TV-07-10 Heavy table resolution (E-7.40).** Machete heavy 1: stance entries 125 % × 2, 125 % (Bleed), 125 % (direct
+sum 500); table 9-A 5× → σ_1 = 1, strikes 1.25, 1.25, 1.25 (Bleed), 1.25; Prisma Machete (B 193) without mods at M = 1:
+4 × 241.25 = 965 before quantization. Machete heavy 2: [500 % Knockdown], table 5× → σ = 1. Sparring heavy 1: direct
+[500 %] (+400 % Slam, excluded) → σ = 2.4 → one strike H = 12.0 with no proc. Sparring heavy 2: stance 4 strikes vs
+table breakdown 5 strikes → table: 3.0, 3.0, 3.0, 3.0 (Bleed), 3.0 (Bleed). Hirudo (κ = 6.5/12 = 0.5416667): heavy 1 H =
+6.5, heavy 2 five strikes of 1.625.
 
 **TV-07-11 Combo gain rounding (E-7.13).** Dmg % → g: 40 → 0, 50 → 1, 100 → 1, 125 → 1, 150 → 2, 166 → 2, 180 → 2,
 185 → 2, 215 → 2, 220 → 2, 225 → 2, 250 → 3, 450 → 5, 555 → 6.
@@ -1918,6 +2175,72 @@ gap_max ≥ D_cb, so the periodic rule applies: the count is 3 for 2.5 s after e
 from the second loop start (period T_loop), steady M_b = **1** (the old test Δ < D_cb would have given 12). With
 D_cb = 5: closed form, steady M_b = 12 (the 74th gain, at 229.770 s, reaches 222). ΣAS 0.6 (AS 1.28): T_loop = 1.9604936 s
 < 2.5, closed form, 12.
+
+**TV-07-32 Melee copies under Blood Gambit (E-7.46).** Expected damage of a strike and its copies relative to the
+strike:
+
+| Str | m_bg | FT 0.6 | FT 0.4 (Fragor Prime) |
+|---|---|---|---|
+| 1.0 | 0.75 | 1.45 | 1.30 |
+| 4/3 | 1.00 | **1.60** (the page's example: 100, 60) | 1.40 |
+| 2.0 | 1.50 | 1.78 (UNVERIFIED) | 1.48 (UNVERIFIED) |
+| 3.0 | 2.00 (capped) | 1.96 (100, 60, 36; UNVERIFIED) | 1.56 (UNVERIFIED) |
+
+A slam, a thrown glaive hit and a `flat_slam` instance: 1.00 at every Str.
+
+**TV-07-33 Multiplying attack-speed sources (E-7.2).** FR_w = 1.0, ΣAS = 0.55 (Primed Fury). Lesion with its buff: 1.55
+× 1.15 = **1.7825** (added into the bucket it would be 1.70). Ruvox in its Incarnon form: 1.55 × 0.65 = **1.0075**
+(added: 1.20). Without mods: 1.15 and 0.65.
+
+**TV-07-34 Combo gains by weapon and perk (E-7.13, E-7.13a).** p_gain = 1; all pellets hit.
+
+| Instance | g | n_x | expected gain at p_acc 0 / 0.20 / 1.00 |
+|---|---|---|---|
+| Redeemer shot (10 pellets) | 1 | 1 | 1 / 1.2 / 2 |
+| Redeemer Prime shot (10 pellets) | 5 | 5 | 5 / 6 / 10 |
+| Vastilok shot (9 pellets) | 9 × 1 | 9 | 9 / 10.8 / 18 |
+| Normal slam, Praedos with Shockwave Synergy | 1 + 4 | 5 | 5 / 6 / 10 |
+| Dual Ichor with Alchemist's Wrath, Toxin target, 300 % strike | 3 + 5 | 1 | 8 / 8.2 / 9 |
+
+Other strikes of 100 % at p_acc 0: Dual Ichor on a Toxin target 6, Skana with Wartime Nerve on an undamaged target 10,
+Sibear with Master's Shatter on a Cold target 11. One loop at p_acc 0: Nepheri Neutral **8** (2 × 200 %, 2 × 200 %; the
+four fireballs 0; 12 if they counted), Verdilac Block **17** (2 × 400 %, 2 × 200 %, 500 %; the three waves 0; 28 if they
+counted).
+
+**TV-07-35 Ability combo of the pseudo-exalted weapons (E-7.44, E-7.47).** One target, T_cyc = 1.0 s, D_cb = 5, p_acc =
+0, window [0, 20] closed: 21 casts.
+
+| IC | M_ab of casts 1, 2, 3 … | first cast at 12× | ΣM_ab | mean |
+|---|---|---|---|---|
+| 0 | 1, 2, 3 … | 12th (t = 11) | 186 | 8.857143 |
+| 30 (Corrupt Charge; D_cb set to 5 here) | 2, 3, 4 … | 11th (t = 10) | 197 | 9.380952 |
+| 111.84 (and Galvanized Reflex × 4) | 6, 7, 8 … | 7th (t = 6) | 231 | 11.0 |
+
+With Corrupt Charge's real D_cb = 2.5 s the values are the same, because T_cyc < D_cb. Landslide Fists (350 Impact, Str
+1, no damage mods, no crits): the first cast with IC 30 deals 350 × 2 = **700**; the window 350 × 197 = 68,950 (IC 0:
+65,100; at a fixed 1× it would be 7,350). T-11 = 12: ΣM_ab = 252. Slow casts, T_cyc = 6 s, D_cb = 5, IC 30 (casts at 0,
+6, 12, 18): the count expires before every cast, M_ab = 2, 2, 2, 2; with Power Spike δ_PS = 5 the counts before the
+casts are 30, 45, 60, 75 and M_ab = 2, 3, 4, 4. Cycle times: Landslide Fists with ΣAS 0.85 and ΣCS 0.50: 1.0 s;
+Shattered Lash and Whipclaw: 0.666667 s; Shadow Clones with ΣAS 0.85: min(1.5, 1.85) → 0.666667 s (31 casts in the
+window, ΣM_ab = 306 from IC 0). Alternative for Blade Storm, 3 points per hit (OQ-745): 21 casts at 1.0 s from IC 0
+reach a count of 60 before the last one (4×), ΣM_ab = 43.
+
+**TV-07-36 Borrowed stances (E-7.0b).** No stance mod equipped, AS 1.0, single target:
+
+| Weapon | Neutral loop used | Σ S (direct) | N_K | D_K (s) | Σ S per s | the class table would give |
+|---|---|---|---|---|---|---|
+| Paracesis | Tempo Royale "August Mesto" | 19.0 | 9 | 4.65 | **4.086022** | 7.0 in 2.25 s, 3.111111 |
+| Broken War | Vengeful Revenant "Impending Dread" | 14.0 | 5 | 3.15 | **4.444444** | 4.0 in 2.086364 s (fallback, TV-07-15) |
+| Tatsu | Wise Razor "Threshing Grain" | 17.0 | 6 | 4.4 | **3.863636** | 8.0 in 2.55 s, 3.137255 |
+| Sarpa | Bullet Dance Block "Samba Slash" (shots, Σ s_j) | 5.0 | 6 | 3.0 | **1.666667** | 7.0 in 2.5 s, 2.8 (3 shots, 2 strikes) |
+
+**TV-07-37 Flat shockwaves and Azothane (7.1, E-7.40).** Azothane Block (one Slam entry, D_K = 3.1 s), FR_w = 70/60, no
+speed bonus: T_loop = 2.657143 s, 8 shockwaves in [0, 20]. Each deals 85 Heat before the enemy side, whatever A,
+elements, stance or combo: **85**; with Seismic Wave (ΣSlam 2.00) **255**; with F = 0.30 as well 331.5 (alternative B_fs
+= 170 with Seismic Wave: 510). Gain 8 × 4 = 32, M = 2 after the 5th. Azothane heavy 2 at B = 170, M_h = 1: 3 × 170 =
+**510** in one strike (without the bug 2 × 510 = 1,020). Jat Kusar: 218 per heavy at every M_h; with Seismic Wave
+**654**. Korumm Block loop without mods on the struck target: 200 % + 300 % of 260 = **1,300** (BP-13 = `flat`: 1,300 +
+1,040 = 2,340).
 
 ---
 

@@ -538,10 +538,35 @@ child "Lightning Strike", which `06` defines (AC-84). The weapon's only data att
 
 ### 2.11 Archguns
 
-Only Secondary Shiver (archgun bottom arcane slot) and Shattering Frost apply. Behaviours: Arbucep direct (all six
-projectiles), Kuva Ayanga direct, Corvas Prime uncharged and charged, Grattler, Larkspur Prime alt-fire, Mandonel
-uncharged, Velocitus uncharged and charged are `multiplying`; Corvas (atmosphere), Fluctus and Mandonel charged are
-`adding` at 1.0; Mausolon radial attacks are hitscan AoE (§2.9). Arcane class restrictions on archguns: §5.4.
+Only Secondary Shiver (archgun bottom arcane slot) and Shattering Frost apply (`W:Condition_Overload_(Mechanic)` §Archguns,
+revision 2838812). Arcane class restrictions on archguns: §5.4.
+
+**Two records per weapon (AC-63).** The data module has one record for Archwing missions ("Arbucep", the space record) and
+one for ground missions ("Arbucep (Atmosphere)"). A row of §2.14 names one of them and applies to both: the build strips
+" (Atmosphere)" from both names before it matches. It does so per attack, and only when both records give the attack the
+same `ShotType` (missing in both counts as the same). Otherwise the row holds for the record it names and for no other.
+In the module of 2026-12-29 (`Module:Weapons/data/archwing`, revision 2839256) the condition fails for the direct hits of seven
+weapons, which are projectiles in space and hitscan in atmosphere: Corvas, Cyngas, Dual Decurion, Prisma Dual Decurions,
+Imperator, Imperator Vandal and Phaedra. Only Corvas has rows, and it has one per record.
+
+**Level.** The tests were made in atmosphere (`WF` r444: "Results for atmosphere mode unless stated otherwise"; the
+checklist's heading is "Archgun (Atmosphere)"). The `level=` of an arch-gun row is therefore that of the atmosphere record. The
+space record takes the same behaviour and ratio with the level `inferred`, flagged; the alternative is the other of `adding` and
+`multiplying` (OQ-448). Corvas is the exception, because it was tested in space too: row 218 is a `verdict` for the space record.
+
+| Behaviour | Attacks (row; `verdict` by the `WF` row, unless another level is given) |
+|---|---|
+| `multiplying` | Arbucep, all six projectiles (170; r445); Kuva Ayanga (171; r458); **Corvas in space**, both shots (218; r451, r452); Corvas Prime, both shots (173, 174; r453, r454); Grattler (176; `listed`, r456 "not officially tested"); Larkspur Prime alt-fire (177; r462); Mandonel uncharged (178; r463); Velocitus, both shots (182, 183; r468, r469) |
+| `adding`, ρ_co = 1 | **Corvas in atmosphere**, both shots, on the full charged damage (172; r449, r450); **Cortege "Grenade Impact"** (219; r448); Fluctus (175; r455); Mandonel charged (179; `listed`) |
+| `adding`, parent's base, directly hit target only (§2.9) | Mausolon "Auto Radial Attack", 2.5, and "Charged Shot Explosion", 0.33 (180, 181; r464, r465) |
+
+- Cortege: the checklist's "alt-fire Multiplicative" has no tick, so the first-hand verdict decides.
+- Mausolon: the checklist's "Multiplicative" is for the weapon, and the rows name the attacks. Both records give the same
+  ratios (120/48 = 180/72; 1,000/3,000 = 1,500/4,500).
+- The alternate fires of Mausolon and Cortege, contact and explosion, deal five times the module's damage (`06` §6.7, flagged);
+  the CO ratios do not change.
+- Every other arch-gun attack follows the rules of §2.5, per record. Kuva Grattler and Larkspur have no row: R2 copies
+  Grattler and Larkspur Prime.
 
 ### 2.12 Melee: stances, heavy attacks, melee projectiles
 
@@ -610,10 +635,74 @@ E-4.7  Seed of a DoT created by an instance of attack a (input to E-13, owner 03
 
 ### 2.14 Per-attack catalogue (ingestable)
 
-Source of rows 1-201: `W:Condition_Overload_(Mechanic)` §Attack Catalog (cached 2026-11-23, page last edited
-2026-11-23; community-tested, spreadsheet references on the page). Rows were extracted mechanically from the cached
-wikitext and checked by hand; in review a script compared all 201 rows against the cached table again (behaviour,
-values, flags). Row 202 comes from the page's prose (§Application Behaviors, behaviour #2).
+Source of rows 1-201: `W:Condition_Overload_(Mechanic)` §Attack Catalog (community-tested, spreadsheet references on the
+page). They were extracted from the revision of 2026-11-23 and compared by script with revision 2838812 of 2026-12-27. Its
+205 rows are our 201 (it splits rows 147 and 187 in two) plus the two Corecracker rows 238 and 239. The page has not changed a
+behaviour or a number since; it renamed its attacks after the data module, and the `Attack` column follows it (AC-115; the
+melee rows 151 to 169 still have the older labels). Our values differ from the page on purpose on rows 11, 14, 121 and 148
+(ratio), 197 (split of the ratio, below) and 68 and 69 (behaviour). Row 202 comes from the page's prose (§Application
+Behaviors, behaviour #2), its base of 187 from a reading (§2.8).
+
+171 of the page's 186 rows outside melee join the data by weapon and label alone. The hand map that remains is the
+`Data attack` cell of rows 27, 28, 45, 82, 85, 94, 102, 141, 170, 172, 186, 188, 189, 197 and 239. The page calls row 140
+"Semi" as well, but gives it 320 damage: the data attack "Semi" is another hit, an AoE of 40 (row 237). Rows 58, 138 and
+139 also cover data attacks that the page's label does not name.
+
+Source of the corrected rows and of rows 203-249, which the page does not have, except 238 and 239. `level=` names the kind
+of evidence. On `reading` rows, and on `conflict` rows that rest on a reading, `B listed` is the attack's damage in the
+module and `B_co wiki` the CO base that the reading gives; `–` means that no source publishes a number. The readings were
+made with +165 % damage and C = 1.6 on primaries, +220 % and C = 2.4 on secondaries, so an adding hit reads 4.25 (5.6) times
+the unmodded number and a multiplying one 6.89 (10.88) times. "Checklist" is the page's `/Testing` subpage, revision 2838568.
+
+- Rows 1, 222 (AC-69). Acceltra 35 → 134 (`PB22` and `PB23` Primaries r2), which gives a base of 26; `WF` r6 agrees.
+  Acceltra Prime adds 100 % of its own 44 (`WF` r7).
+- Rows 68, 69, 220, 221 (AC-69). Throw: Scourge 145 → 618, Scourge Prime 194 → 823 (`PB23` Primaries r115, r113; `PB22`
+  r92 291 → 1,235; `WF` r21, r23), adding. The page says multiplying, in a row that came with an edit "Porting
+  info" in 2023 and names no test; every list says that the throw adds. Primary fire: 70 → 482 and 80 → 551 (`PB23` r114,
+  r112), multiplying, as both weapon pages say (`W:Scourge` rev 2839326, `W:Scourge_Prime` rev 2838866). IGT-03 is the
+  control test. The warning about rows 68 and 69 under "Evidence flags" below is settled by this correction.
+- Rows 72, 73. Stahlta 59 → 409 and 675 → 13,956, a critical hit (`PB23` Primaries r122, r123).
+- Rows 203 to 214 (AC-61). Readings: Fulmin Prime 550 → 3,789 (`PB23` Primaries r57), Akarius 68 → 740 (`PB23` Secondaries
+  r4). Verdicts: Coda Bubonico (`WF` r95, r96), Trumna Prime (r213), Epitaph Prime (r329, r328), Coda Catabolyst (r308), Onos
+  (r268); the checklist ticks all of them. Latron Wraith and Mk1-Paris rest on the checklist ("Multiplicative on Incarnon"),
+  Mk1-Paris also on `W:Paris_Incarnon_Genesis` rev 2814449.
+- Rows 215 to 217 (AC-61, AC-172). Readings and the texts against them: §2.7. Alternative 0.5 (OQ-446).
+- Rows 170 to 183, 218, 219 (AC-63): `WF` r445 to r469; §2.11.
+- Rows 223 to 231 (AC-69). Readings (`PB23` Primaries): Alternox contact 52 → 219 (r8) and pulses 50 → 212 (r9), Javlok
+  157 → 667 (r62), Nataruk 464 → 1,972 (r84), both Phantasmas 165 → 701 (r102, r104; 165 is the module's 15 times the 11
+  rounds of a full charge). Verdicts: Alternox Prime (`WF` r27), Nunchasa (r130), Onos (r269). The pulses take CO "only when
+  attached" (`WF` r25, r27), on their own damage: 50, on the Prime 70. The checklist's "Multiplicative" for these weapons is
+  about their other attacks.
+- Rows 232 to 235 (AC-69). Mutalist Quanta 10 → 27 (`PB23` Primaries r79; adding would read 43; the target takes
+  10 of the module's 20). Gammacor pair `WF` r257, Lizzie r33, Simulor pair r192 and r193 ("No
+  contact damage"; the module has 0).
+- Row 236 (AC-69). The edit that added row 99 to the page says "ballistica incarnon is multico", and `WF` r242 and r245
+  agree second-hand; the page's rule for unlisted attacks says adding (IGT-59, OQ-447).
+- Rows 140, 237 (AC-69). The unlisted grab of 320 gets no CO on the page and in `WF` r302. On the listed hit of 40 the sources
+  disagree: "Damage is not affected by mods" (`W:Scyotid` §Characteristics, rev 2823376) against 100 %, first-hand, in `WF`
+  r301 (OQ-447).
+- Rows 238 to 241 (AC-68). Corecracker: the page; `WF` r282, r283; `W:Corecracker_(Weapon)` §Known Bugs, rev 2839377, lists the
+  multiplying alt-fire. Grimoire: `W:Grimoire` §Characteristics and §Bugs, rev 2838947; `WF` r331, r332. Its two radials are
+  `none` by W2.
+- Row 242 (AC-68). Checklist "No Effect"; `WF` r31; readings 244 → 646 (`PB23` Primaries r14, `PB22` r6). The headshot
+  explosions are `none` by W2.
+- Rows 243, 244 (AC-68). "Galvanized Savvy mod doesnt work on Alternate Fire" (`W:Vondar` §Notes, rev 2838130) against
+  `WF` r216, 100 %, second-hand. The primary fire follows W6; its only report, `WF` r215, is second-hand too (IGT-60, OQ-447).
+- Row 245 (AC-198). The augment's projectile "always deals 10 Impact on contact" and multiplies (`W:Vile_Discharge`
+  rev 2804981); `WF` r325: "a base damage of ~10".
+- Rows 246 to 249 (AC-191). The throw hits twice (`06` §4.3). Listed hit: 52 → 139, Tenet 81 → 214, no CO (`PB23` Primaries
+  r52, r54). Contact hit, missing in the data: 145 → 618, Tenet 343 → 1,459 (r53, r55), adding, with the progenitor bonus.
+- Kitgun rows 71, 77, 136, 137 and 144 (AC-09) are about the direct hit alone. Its explosion is a separate child and gets no CO
+  (W2), hence `child_aoe=none`: Sporelacer's 127 is the grip's Impact without the 175 Toxin, Tombfinger's 38 its 30 Impact
+  and 8 Radiation.
+- Row 49 (AC-173): `extra_pellet_stats=donor` acts on Latron Prime only, whose extra projectiles use the plain Latron's record
+  (`02` §4.1). On the Latron the donor is its own record.
+- Row 99 (AC-181): 833 is the module's 830 plus the 3 of Evolution II, and the CO bonus is 833 too.
+- Row 129 (AC-75): the module has 100. The 1000 is the value after the factor Mag_mod, 10 at the base magazine (§3.2).
+- `note_dmg_factor_5` on rows 81, 181, 206 and 219 (AC-195): the attack deals five times the module's damage, by a reading on
+  Trumna's contact hit (500 → 3,445, `PB22` Primaries r114), by a verdict on Trumna Prime's (`WF` r213), flagged with the
+  alternative 1 on the others. `06` §6.7 owns the factor; the CO ratio does not change.
+
 Columns:
 
 - `#` stable row id (catalogue row, not a weapon id); `Class`; `Weapon(s)` and `Attack` exactly as the wiki names
@@ -672,8 +761,8 @@ Columns:
   `tested=<yyyy-mm>` is the date of the test behind a value that comes from a reading.
 - A row without `level=` is `measured`: the page publishes its numbers. `10` §3.1 lists the exceptions among today's rows.
   The arch-gun rows have a percentage but no numbers: `verdict` where the WFCD list has a first-hand row, else `listed`.
-  Row 74 is `stated` for Steflos Prime. Row 202 is a `reading` of 2022-02; its flag `co_tested=false` is the old form,
-  which `level=reading, tested=2022-02` replaces. Rows 188 and 189 are `verdict` for Exalted Blade and Exalted Prime
+  Row 74 is `stated` for Steflos Prime. Row 202 is a `reading` of 2022-02.
+  Rows 188 and 189 are `verdict` for Exalted Blade and Exalted Prime
   Blade. Rows 68 and 69 (Scourge throws) are wrong: the page copied them from a list, and readings say `adding`; the
   resolver must not read them before they are corrected (AC-69).
 
@@ -695,7 +784,7 @@ own table (`10` §3.6) and the hand records (`10` §3.5). They rank as in `10` �
    fails (row 82 once did this to Vadarya Prime; AC-62).
 6. Data attacks that no row and no hand record names follow the rules of §2.5, with the level those give.
 
-A golden test asserts that all 202 rows resolve against the pinned data snapshot and that no data attack is matched by
+A golden test asserts that all 249 rows resolve against the pinned data snapshot and that no data attack is matched by
 two disagreeing rows.
 
 Vulcax (row 197): the page measures normal attack plus AoE together (500 + 100 → 1000); the engine puts the whole CO
@@ -719,107 +808,107 @@ times r_in, and `none` on the waves of the first heavy, slide and forward block 
 
 | # | Class | Weapon(s) | Attack | Data attack | Behaviour | B listed | B_co wiki | ρ_co | co_ref | B_co^abs | Flags |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Primary | Acceltra | Normal Attack | Rocket Impact | adding | 35 | 26 | 0.7429 | self | – | – |
+| 1 | Primary | Acceltra | Rocket Impact | = | adding | 35 | 26 | 0.7429 | self | – | level=reading, tested=2023-04 |
 | 2 | Primary | Aeolak | Normal Attack | = | multiplying | 60 | 60 | 1 | self | – | – |
-| 3 | Primary | Aeolak | Alt-fire | Alt-Fire | multiplying | 97 | 97 | 1 | self | – | – |
+| 3 | Primary | Aeolak | Alt-Fire | = | multiplying | 97 | 97 | 1 | self | – | – |
 | 4 | Primary | Alternox | Normal Attack | = | multiplying | 62 | 62 | 1 | self | – | – |
 | 5 | Primary | Alternox Prime | Normal Attack | = | multiplying | 75 | 75 | 1 | self | – | – |
-| 6 | Primary | Ambassador | Alt-fire Hitscan Radial Attack | Charged AoE (parent Charge) | adding | 800 | 600 | 0.75 | parent | – | direct_target_only |
+| 6 | Primary | Ambassador | Charged AoE | Charged AoE (parent Charge) | adding | 800 | 600 | 0.75 | parent | – | direct_target_only |
 | 7 | Primary | Arca Plasmor | Normal Attack | = | multiplying | 600 | 600 | 1 | self | – | – |
 | 8 | Primary | Tenet Arca Plasmor | Normal Attack | = | multiplying | 760 | 760 | 1 | self | – | – |
-| 9 | Primary | Basmu | Main-fire | Auto | multiplying | 39 | 39 | 1 | self | – | – |
-| 10 | Primary | Battacor | Main-fire | Normal Attack | multiplying | 66 | 66 | 1 | self | – | – |
+| 9 | Primary | Basmu | Auto | = | multiplying | 39 | 39 | 1 | self | – | – |
+| 10 | Primary | Battacor | Normal Attack | = | multiplying | 66 | 66 | 1 | self | – | – |
 | 11 | Primary | Braton/Mk1/Prime/Vandal | Incarnon Form AoE | Incarnon Form AoE (parent Incarnon Form) | adding | 74 | 70 | 1 | self | – | direct_target_only, flat_excluded |
-| 12 | Primary | Bubonico | Main-fire | Auto | multiplying | 287 | 287 | 1 | self | – | – |
-| 13 | Primary | Bubonico | Alt-fire | Burst | multiplying | 9 | 9 | 1 | self | – | – |
+| 12 | Primary | Bubonico | Auto | = | multiplying | 287 | 287 | 1 | self | – | – |
+| 13 | Primary | Bubonico | Burst | = | multiplying | 9 | 9 | 1 | self | – | – |
 | 14 | Primary | Burston/Burston Prime | Incarnon Form Radial Attack | = | adding | 55 | 13 | 1 | self | – | direct_target_only, flat_excluded |
 | 15 | Primary | Buzlok | Normal Attack | = | multiplying | 60 | 60 | 1 | self | – | – |
-| 16 | Primary | Buzlok | Alt-fire | Beacon | multiplying | 3 | 3 | 1 | self | – | – |
+| 16 | Primary | Buzlok | Beacon | = | multiplying | 3 | 3 | 1 | self | – | – |
 | 17 | Primary | Catchmoon (Primary) (Tremor) | Normal Attack | Catchmoon (Primary): Normal Attack | multiplying | 216 | 216 | 1 | self | – | – |
-| 18 | Primary | Cedo/Cedo Prime | Alt-fire | Alt-Fire Glaive | multiplying | 20 | 20 | 1 | self | – | – |
-| 19 | Primary | Cernos | Charged Attack | Charged Shot | adding | 380 | 190 | 0.5 | uncharged | – | – |
-| 20 | Primary | Cernos Prime | Charged Attack | Charged Horizontal/Vertical Shot | adding | 552 | 276 | 0.5 | uncharged | – | – |
+| 18 | Primary | Cedo/Cedo Prime | Alt-Fire Glaive | = | multiplying | 20 | 20 | 1 | self | – | – |
+| 19 | Primary | Cernos | Charged Shot | = | adding | 380 | 190 | 0.5 | uncharged | – | – |
+| 20 | Primary | Cernos Prime | Charged Horizontal/Vertical Shot | = | adding | 552 | 276 | 0.5 | uncharged | – | – |
 | 21 | Primary | Coda Bassocyst | Normal Attack | = | multiplying | 808 | 808 | 1 | self | – | – |
-| 22 | Primary | Coda Bassocyst | Alt-fire | Alt-Fire | none | 303 | 0 | 0 | self | – | – |
+| 22 | Primary | Coda Bassocyst | Alt-Fire | = | none | 303 | 0 | 0 | self | – | – |
 | 23 | Primary | Coda Hema | Normal Attack | = | multiplying | 52 | 52 | 1 | self | – | – |
-| 24 | Primary | Rakta Cernos | Charged Attack | Charged Shot | adding | 470 | 235 | 0.5 | uncharged | – | – |
-| 25 | Primary | Mutalist Cernos | Uncharged Attack | Uncharged Shot | multiplying | 205 | 205 | 1 | self | – | – |
-| 26 | Primary | Mutalist Cernos | Charged Attack | Charged Shot | adding | 410 | 205 | 0.5 | uncharged | – | – |
+| 24 | Primary | Rakta Cernos | Charged Shot | = | adding | 470 | 235 | 0.5 | uncharged | – | – |
+| 25 | Primary | Mutalist Cernos | Uncharged Shot | = | multiplying | 205 | 205 | 1 | self | – | – |
+| 26 | Primary | Mutalist Cernos | Charged Shot | = | adding | 410 | 205 | 0.5 | uncharged | – | – |
 | 27 | Primary | Mutalist Cernos | Uncharged AoE Toxin Cloud | Toxin Cloud, parent_variant Uncharged Shot | multiplying | 5 | 5 | 1 | self | – | – |
 | 28 | Primary | Mutalist Cernos | Charged AoE Toxin Cloud | Toxin Cloud, parent_variant Charged Shot | adding | 5 | 205 | 41 | parent | – | – |
-| 29 | Primary | Cinta | Uncharged Attack | Quick Shot | multiplying | 450 | 450 | 1 | self | – | – |
-| 30 | Primary | Cinta | Charged Attack | Charged Shot | multiplying | 800 | 800 | 1 | self | – | – |
+| 29 | Primary | Cinta | Quick Shot | = | multiplying | 450 | 450 | 1 | self | – | – |
+| 30 | Primary | Cinta | Charged Shot | = | multiplying | 800 | 800 | 1 | self | – | – |
 | 31 | Primary | Cinta | Perfect Shot | = | multiplying | 600 | 600 | 1 | self | – | – |
-| 32 | Primary | Daikyu Prime | Charged Attack | Charged Shot | adding | 750 | 375 | 0.5 | uncharged | – | – |
-| 33 | Primary | Drakgoon | Charged Attack | Charged Shot | adding | 700 | 400 | 0.5714 | uncharged | – | – |
-| 34 | Primary | Kuva Drakgoon | Charged Attack | Charged Shot | adding | 460 | 230 | 0.5 | uncharged | – | – |
-| 35 | Primary | Dread | Charged Attack | Charged Shot | adding | 336 | 168 | 0.5 | uncharged | – | – |
-| 36 | Primary | Dread | Incarnon Mode | Incarnon Form Charged Shot | multiplying | 400 | 400 | 1 | self | – | cond_flat_excluded |
-| 37 | Primary | Evensong | Charged Attack | Charged Shot | adding | 500 | 325 | 0.65 | uncharged | – | – |
+| 32 | Primary | Daikyu Prime | Charged Shot | = | adding | 750 | 375 | 0.5 | uncharged | – | – |
+| 33 | Primary | Drakgoon | Charged Shot | = | adding | 700 | 400 | 0.5714 | uncharged | – | – |
+| 34 | Primary | Kuva Drakgoon | Charged Shot | = | adding | 460 | 230 | 0.5 | uncharged | – | – |
+| 35 | Primary | Dread | Charged Shot | = | adding | 336 | 168 | 0.5 | uncharged | – | – |
+| 36 | Primary | Dread | Incarnon Form Charged Shot | = | multiplying | 400 | 400 | 1 | self | – | cond_flat_excluded |
+| 37 | Primary | Evensong | Charged Shot | = | adding | 500 | 325 | 0.65 | uncharged | – | – |
 | 38 | Primary | Evensong | Charged Radial Attack | = | none | 150 | 0 | 0 | self | – | – |
 | 39 | Primary | Exergis | Normal Attack | = | multiplying | 1620 | 1620 | 1 | self | – | – |
 | 40 | Primary | Felarx | Normal Attack | = | multiplying | 760 | 760 | 1 | self | – | – |
-| 41 | Primary | Felarx | Incarnon Mode | Incarnon Form | multiplying | 600 | 600 | 1 | self | – | – |
-| 42 | Primary | Ferrox | Hitscan AoE Direct | Radial Attack (parent Charged Shot) | adding | 100 | 350 | 3.5 | parent | – | direct_target_only |
-| 43 | Primary | Tenet Ferrox | Hitscan AoE Direct | Radial Attack (parent Charged Shot) | adding | 60 | 200 | 3.3333 | parent | – | direct_target_only |
-| 44 | Primary | Fulmin | Semi-Mode | Semi-Auto Mode | multiplying | 500 | 500 | 1 | self | – | – |
+| 41 | Primary | Felarx | Incarnon Form | = | multiplying | 600 | 600 | 1 | self | – | – |
+| 42 | Primary | Ferrox | Radial Attack | Radial Attack (parent Charged Shot) | adding | 100 | 350 | 3.5 | parent | – | direct_target_only |
+| 43 | Primary | Tenet Ferrox | Radial Attack | Radial Attack (parent Charged Shot) | adding | 60 | 200 | 3.3333 | parent | – | direct_target_only |
+| 44 | Primary | Fulmin | Semi-Auto Mode | = | multiplying | 500 | 500 | 1 | self | – | – |
 | 45 | Primary | Glaxion Vandal | Normal Attack Hitscan AoE | – | adding | 29 | 29 | 1 | parent | – | no_data_attack |
-| 46 | Primary | Harpak | Alt-fire | Harpoon | multiplying | 100 | 100 | 1 | self | – | – |
+| 46 | Primary | Harpak | Harpoon | = | multiplying | 100 | 100 | 1 | self | – | – |
 | 47 | Primary | Hema | Normal Attack | = | multiplying | 47 | 47 | 1 | self | – | – |
-| 48 | Primary | Javlok | Main-fire | Projectile Impact | multiplying | 160 | 160 | 1 | self | – | – |
-| 49 | Primary | Latron/Latron Prime | Incarnon Mode | Incarnon Form | multiplying | 50 | 50 | 1 | self | – | child_aoe=none |
-| 50 | Primary | Lanka | Charged Attack | Charged Shot | adding | 525 | 200 | 0.381 | uncharged | – | – |
-| 51 | Primary | Miter | Charged Attack | Charged Shot | adding | 500 | 200 | 0.4 | uncharged | – | – |
-| 52 | Primary | Miter | Incarnon Mode | Incarnon Form | multiplying | 60 | 60 | 1 | self | – | – |
-| 53 | Primary | Nataruk | Charged Attack | Charged Shot | multiplying | 900 | 900 | 1 | self | – | – |
+| 48 | Primary | Javlok | Projectile Impact | = | multiplying | 160 | 160 | 1 | self | – | – |
+| 49 | Primary | Latron/Latron Prime | Incarnon Form | = | multiplying | 50 | 50 | 1 | self | – | child_aoe=none, extra_pellet_stats=donor |
+| 50 | Primary | Lanka | Charged Shot | = | adding | 525 | 200 | 0.381 | uncharged | – | – |
+| 51 | Primary | Miter | Charged Shot | = | adding | 500 | 200 | 0.4 | uncharged | – | – |
+| 52 | Primary | Miter | Incarnon Form | = | multiplying | 60 | 60 | 1 | self | – | – |
+| 53 | Primary | Nataruk | Charged Shot | = | multiplying | 900 | 900 | 1 | self | – | – |
 | 54 | Primary | Nataruk | Perfect Shot | = | multiplying | 900 | 900 | 1 | self | – | – |
-| 55 | Primary | Nunchasa | Alternate Fire | Alt-Fire | multiplying | 1000 | 1000 | 1 | self | – | – |
-| 56 | Primary | Opticor | Charged Hitscan Direct Hit Radial Attack | Charged Shot AoE (parent Charged Shot) | adding | 400 | 1000 | 2.5 | parent | – | direct_target_only |
-| 57 | Primary | Opticor Vandal | Charged Hitscan Radial Attack | Charged Shot AoE (parent Charged Shot) | adding | 200 | 400 | 2 | parent | – | direct_target_only |
-| 58 | Primary | Paracyst | Alt-fire | Infested Harpoon; Infested Harpoon Contact | multiplying | 15 | 15 | 1 | self | – | – |
-| 59 | Primary | Paris | Charged Attack | Charged Shot | adding | 320 | 160 | 0.5 | uncharged | – | – |
-| 60 | Primary | Paris Prime | Charged Attack | Charged Shot | adding | 360 | 180 | 0.5 | uncharged | – | – |
-| 61 | Primary | Mk1-Paris | Charged Attack | Charged Shot | adding | 230 | 115 | 0.5 | uncharged | – | – |
-| 62 | Primary | Paris/Paris Prime | Incarnon Mode | Incarnon Form Charged Shot | multiplying | 520 | 520 | 1 | self | – | – |
-| 63 | Primary | Phantasma | Alt-fire Child Bomb | Cluster Bombs Impact | multiplying | 3 | 3 | 1 | self | – | – |
-| 64 | Primary | Phantasma Prime | Alt-fire Child Bomb | Cluster Bombs Impact | multiplying | 3 | 3 | 1 | self | – | – |
-| 65 | Primary | Proboscis Cernos | Radial attack | Charged Shot Explosion | none | 1003 | 0 | 0 | self | – | – |
-| 66 | Primary | Proboscis Cernos | Tendrils | Appendages | none | 90 | 0 | 0 | self | – | – |
-| 67 | Primary | Quellor | Alt-fire | Alt-Fire | multiplying | 1400 | 1400 | 1 | self | – | – |
-| 68 | Primary | Scourge | Throw | Spear Throw Impact | multiplying | 150 | 150 | 1 | self | – | – |
-| 69 | Primary | Scourge Prime | Throw | Spear Throw | multiplying | 200 | 200 | 1 | self | – | – |
+| 55 | Primary | Nunchasa | Alt-Fire | = | multiplying | 1000 | 1000 | 1 | self | – | – |
+| 56 | Primary | Opticor | Charged Shot AoE | Charged Shot AoE (parent Charged Shot) | adding | 400 | 1000 | 2.5 | parent | – | direct_target_only |
+| 57 | Primary | Opticor Vandal | Charged Shot AoE | Charged Shot AoE (parent Charged Shot) | adding | 200 | 400 | 2 | parent | – | direct_target_only |
+| 58 | Primary | Paracyst | Infested Harpoon | Infested Harpoon; Infested Harpoon Contact | multiplying | 15 | 15 | 1 | self | – | – |
+| 59 | Primary | Paris | Charged Shot | = | adding | 320 | 160 | 0.5 | uncharged | – | – |
+| 60 | Primary | Paris Prime | Charged Shot | = | adding | 360 | 180 | 0.5 | uncharged | – | – |
+| 61 | Primary | Mk1-Paris | Charged Shot | = | adding | 230 | 115 | 0.5 | uncharged | – | – |
+| 62 | Primary | Paris/Paris Prime | Incarnon Form Charged Shot | = | multiplying | 520 | 520 | 1 | self | – | – |
+| 63 | Primary | Phantasma | Cluster Bombs Impact | = | multiplying | 3 | 3 | 1 | self | – | – |
+| 64 | Primary | Phantasma Prime | Cluster Bombs Impact | = | multiplying | 3 | 3 | 1 | self | – | – |
+| 65 | Primary | Proboscis Cernos | Charged Shot Explosion | = | none | 1003 | 0 | 0 | self | – | – |
+| 66 | Primary | Proboscis Cernos | Appendages | = | none | 90 | 0 | 0 | self | – | – |
+| 67 | Primary | Quellor | Alt-Fire | = | multiplying | 1400 | 1400 | 1 | self | – | – |
+| 68 | Primary | Scourge | Spear Throw Impact | = | adding | 150 | 150 | 1 | self | – | level=reading, tested=2023-04 |
+| 69 | Primary | Scourge Prime | Spear Throw | = | adding | 200 | 200 | 1 | self | – | level=reading, tested=2023-04 |
 | 70 | Primary | Shedu | Normal Attack | = | multiplying | 71 | 71 | 1 | self | – | – |
-| 71 | Primary | Sporelacer (Primary) (Tremor) | Normal Attack | Sporelacer (Primary): Normal Attack | multiplying | 127 | 127 | 1 | self | – | – |
-| 72 | Primary | Stahlta | Main-fire | Auto | multiplying | 52 | 52 | 1 | self | – | – |
-| 73 | Primary | Stahlta | Alt-fire | Alt-Fire | multiplying | 600 | 600 | 1 | self | – | – |
-| 74 | Primary | Steflos/Steflos Prime | Normal Attack | = | multiplying | 320 | 320 | 1 | self | – | – |
-| 75 | Primary | Tenet Envoy | Normal Attack | Grenade Impact | multiplying | 100 | 100 | 1 | self | – | – |
-| 76 | Primary | Tenet Tetra | Alt-fire AoE | Grenade AoE | none | 1000 | 0 | 0 | self | – | – |
-| 77 | Primary | Tombfinger (Primary) (Brash) | Normal Attack | Tombfinger (Primary): Normal Attack | multiplying | 38 | 38 | 1 | self | – | – |
-| 78 | Primary | Torid | Main-fire | Grenade Impact | multiplying | 100 | 100 | 1 | self | – | – |
-| 79 | Primary | Torid | Toxin AoE Cloud | Poison Cloud | multiplying | 40 | 40 | 1 | self | – | – |
-| 80 | Primary | Trumna | Main-fire Hitscan Radial Attack | Auto AoE (parent Auto) | adding | 50 | 82 | 1.64 | parent | – | direct_target_only |
-| 81 | Primary | Trumna | Alt-fire | Grenade Impact | multiplying | 100 | 100 | 1 | self | – | – |
+| 71 | Primary | Sporelacer (Primary) (Tremor) | Normal Attack | Sporelacer (Primary): Normal Attack | multiplying | 127 | 127 | 1 | self | – | child_aoe=none |
+| 72 | Primary | Stahlta | Auto | = | multiplying | 52 | 52 | 1 | self | – | level=reading, tested=2023-04 |
+| 73 | Primary | Stahlta | Alt-Fire | = | multiplying | 600 | 600 | 1 | self | – | level=reading, tested=2023-04 |
+| 74 | Primary | Steflos/Steflos Prime | Normal Attack | = | multiplying | 320 (Steflos; Steflos Prime has 480, never measured) | 320 | 1 | self | – | note_steflos_prime_stated |
+| 75 | Primary | Tenet Envoy | Grenade Impact | = | multiplying | 100 | 100 | 1 | self | – | – |
+| 76 | Primary | Tenet Tetra | Grenade AoE | = | none | 1000 | 0 | 0 | self | – | – |
+| 77 | Primary | Tombfinger (Primary) (Brash) | Normal Attack | Tombfinger (Primary): Normal Attack | multiplying | 38 | 38 | 1 | self | – | child_aoe=none |
+| 78 | Primary | Torid | Grenade Impact | = | multiplying | 100 | 100 | 1 | self | – | – |
+| 79 | Primary | Torid | Poison Cloud | = | multiplying | 40 | 40 | 1 | self | – | – |
+| 80 | Primary | Trumna | Auto AoE | Auto AoE (parent Auto) | adding | 50 | 82 | 1.64 | parent | – | direct_target_only |
+| 81 | Primary | Trumna | Grenade Impact | = | multiplying | 100 | 100 | 1 | self | – | note_dmg_factor_5 |
 | 82 | Primary | Vadarya Prime | Primary Fire Lightning Strikes | – (`06` child `Lightning Strike`) | none | 400 | 0 | 0 | self | – | no_data_attack |
-| 83 | Primary | Zarr | Cannon Child Bomb | Cannon Mode Cluster Bomb Contact | adding | 15 | 25 | 1.6667 | parent | – | – |
-| 84 | Primary | Kuva Zarr | Cannon Child Bomb | Cannon Mode Cluster Bomb Contact | adding | 15 | 50 | 3.3333 | parent | – | – |
+| 83 | Primary | Zarr | Cannon Mode Cluster Bomb Contact | = | adding | 15 | 25 | 1.6667 | parent | – | – |
+| 84 | Primary | Kuva Zarr | Cannon Mode Cluster Bomb Contact | = | adding | 15 | 50 | 3.3333 | parent | – | – |
 | 85 | Primary | Zenith | Alt-fire Disk Bonk | – | multiplying | 10 | 10 | 1 | self | – | no_data_attack |
-| 86 | Primary | Zhuge Prime | Arrow Direct Hit | Arrow Impact | adding | 50 | 50 | 1 | self | – | note_quantized_48.4375 |
-| 87 | Primary | Zhuge Prime | Arrow Embedded Explosion | Arrow Explosion | none | 40 | 0 | 0 | self | – | – |
+| 86 | Primary | Zhuge Prime | Arrow Impact | = | adding | 50 | 50 | 1 | self | – | note_quantized_48.4375 |
+| 87 | Primary | Zhuge Prime | Arrow Explosion | = | none | 40 | 0 | 0 | self | – | – |
 | 88 | Secondary | Acrid | Normal Attack | = | adding | 43 | 43 | 1 | self | – | – |
 | 89 | Secondary | Akarius Prime | Rocket Impact | = | multiplying | 68 | 68 | 1 | self | – | – |
 | 90 | Secondary | Akarius Prime | Rocket Detonation | = | none | 509 | 0 | 0 | self | – | – |
-| 91 | Secondary | Atomos | Incarnon Mode | Incarnon Form | adding | 100 or 124 (with Evolution II) | 100 | 1 | self | – | flat_excluded |
+| 91 | Secondary | Atomos | Incarnon Form | = | adding | 100 or 124 (with Evolution II) | 100 | 1 | self | – | flat_excluded |
 | 92 | Secondary | Aegrit | Direct Hit | = | multiplying | 9 | 9 | 1 | self | – | – |
-| 93 | Secondary | Angstrum/Prisma Angstrum | Incarnon Mode | Incarnon Form | multiplying | 30 | 30 | 1 | self | – | – |
+| 93 | Secondary | Angstrum/Prisma Angstrum | Incarnon Form | = | multiplying | 30 | 30 | 1 | self | – | – |
 | 94 | Secondary | Azima | Alt-Fire Turret Bullets | – | none | 20 | 0 | 0 | self | – | no_data_attack |
 | 95 | Secondary | Balefire Charger | Uncharged Shot | = | none | 500 | 0 | 0 | self | – | – |
 | 96 | Secondary | Balefire Charger | Charged Shot | = | none | 1000 | 0 | 0 | self | – | – |
 | 97 | Secondary | Ballistica | Charged Shot | = | adding | 100 | 25 | 0.25 | uncharged | – | – |
 | 98 | Secondary | Ballistica Prime | Charged Shot | = | adding | 76 | 38 | 0.5 | uncharged | – | – |
-| 99 | Secondary | Ballistica Prime | Incarnon Mode | Incarnon Form | multiplying | 833 | 833 | 1 | self | – | – |
+| 99 | Secondary | Ballistica Prime | Incarnon Form | = | multiplying | 833 | 833 | 1 | self | – | flat_included |
 | 100 | Secondary | Rakta Ballistica | Charged Shot | = | adding | 300 | 75 | 0.25 | uncharged | – | – |
-| 101 | Secondary | Bronco Prime | Incarnon Mode | Incarnon Form | adding | 238 or 448 (with Evolution II Perk 1) | 238 | 1 | self | – | flat_excluded |
+| 101 | Secondary | Bronco Prime | Incarnon Form | = | adding | 238 or 448 (with Evolution II Perk 1) | 238 | 1 | self | – | flat_excluded |
 | 102 | Secondary | Castanas | Normal Attack | Mid-Flight Detonation; Embedded Detonation | none | 160 | 0 | 0 | self | – | – |
 | 103 | Secondary | Sancti Castanas | Mid-Flight Detonation | = | none | 300 | 0 | 0 | self | – | – |
 | 104 | Secondary | Sancti Castanas | Embedded Detonation | = | none | 300 | 0 | 0 | self | – | – |
@@ -827,47 +916,47 @@ times r_in, and `none` on the waves of the first heavy, slide and forward block 
 | 106 | Secondary | Catabolyst | Reload From Empty Impact | = | multiplying | 11 | 11 | 1 | self | – | – |
 | 107 | Secondary | Catchmoon (Secondary) | Normal Attack | = | multiplying | 256 | 256 | 1 | self | – | – |
 | 108 | Secondary | Cestra | Normal Attack | = | adding | 26 or 36 (with Evolution II) | 26 | 1 | self | – | flat_excluded |
-| 109 | Secondary | Cestra | Incarnon Mode | Incarnon Form | adding | 50 or 60 (with Evolution II) | 50 | 1 | self | – | flat_excluded |
+| 109 | Secondary | Cestra | Incarnon Form | = | adding | 50 or 60 (with Evolution II) | 50 | 1 | self | – | flat_excluded |
 | 110 | Secondary | Cyanex | Projectile Impact | = | multiplying | 50 | 50 | 1 | self | – | – |
 | 111 | Secondary | Cyanex | Burst Mode | = | multiplying | 72 | 72 | 1 | self | – | – |
-| 112 | Secondary | Despair | Incarnon Mode | Incarnon Form | adding | 60 or 120 (with Evolution II Perk 2) | 60 | 1 | self | – | flat_excluded |
+| 112 | Secondary | Despair | Incarnon Form | = | adding | 60 or 120 (with Evolution II Perk 2) | 60 | 1 | self | – | flat_excluded |
 | 113 | Secondary | Mara Detron | Normal Attack | = | adding | 40 | 40 | 1 | self | – | – |
 | 114 | Secondary | Tenet Detron | Normal Attack | = | adding | 26 | 26 | 1 | self | – | extra_pellet_stats=donor |
 | 115 | Secondary | Tenet Detron | Burst Shot | = | adding | 26 | 26 | 1 | self | – | – |
-| 116 | Secondary | Dual Toxocyst | Incarnon Mode | Incarnon Form | adding | 75 or 135 (with Evolution II Perk 1) | 75 | 1 | self | – | flat_excluded |
+| 116 | Secondary | Dual Toxocyst | Incarnon Form | = | adding | 75 or 135 (with Evolution II Perk 1) | 75 | 1 | self | – | flat_excluded |
 | 117 | Secondary | Epitaph | Charged Shot | = | multiplying | 300 | 300 | 1 | self | – | – |
 | 118 | Secondary | Epitaph | Uncharged Direct Hit | = | multiplying | 100 | 100 | 1 | self | – | – |
-| 119 | Secondary | Furis | Incarnon Mode | Incarnon Form | adding | 100 or 128 (with Evolution II) | 100 | 1 | self | – | flat_excluded |
-| 120 | Secondary | Kompressa Prime | Radial Attack | Explosion | none | 184 | 0 | 0 | self | – | – |
+| 119 | Secondary | Furis | Incarnon Form | = | adding | 100 or 128 (with Evolution II) | 100 | 1 | self | – | flat_excluded |
+| 120 | Secondary | Kompressa Prime | Explosion | = | none | 184 | 0 | 0 | self | – | – |
 | 121 | Secondary | Kulstar | Cluster Bombs | = | adding | 75 | 200 | 2.6667 | parent | – | table_pct_257_vs_267 |
 | 122 | Secondary | Kunai | Normal Attack | = | adding | 46 | 46 | 1 | self | – | – |
-| 123 | Secondary | Kunai | Incarnon Mode | Incarnon Form | multiplying | 40 | 40 | 1 | self | – | flat_included, swift_conclusion_in_C |
-| 124 | Secondary | Mk1-Kunai | Incarnon Mode | Incarnon Form | multiplying | 24 | 24 | 1 | self | – | flat_included, swift_conclusion_in_C |
+| 123 | Secondary | Kunai | Incarnon Form | = | multiplying | 40 | 40 | 1 | self | – | flat_included, swift_conclusion_in_C |
+| 124 | Secondary | Mk1-Kunai | Incarnon Form | = | multiplying | 24 | 24 | 1 | self | – | flat_included, swift_conclusion_in_C |
 | 125 | Secondary | Laetum | Normal Attack | = | adding | 160 | 160 | 1 | self | – | note_devouring_attrition_ok |
 | 126 | Secondary | Laetum | Incarnon Form | = | adding | 100 | 100 | 1 | self | – | note_devouring_attrition_ok |
-| 127 | Secondary | Lato Vandal | Incarnon Mode | Incarnon Form | adding | 152 or 174 (with Evolution II Perk 1) | 152 | 1 | self | – | flat_excluded |
-| 128 | Secondary | Lex Prime | Incarnon Mode | Incarnon Form | adding | 1200 or 1220 (with Evolution II) | 1200 | 1 | self | – | flat_excluded |
-| 129 | Secondary | Tenet Plinx | Alt Fire Impact | Alt-Fire | multiplying | 1000 | 1000 | 1 | self | – | mag_mult_in_G |
-| 130 | Secondary | Pox | DoT Cloud | Poison Cloud (parent Spore Impact) | adding | 20 | 50 | 2.5 | parent | – | dot_recalc_per_tick |
+| 127 | Secondary | Lato Vandal | Incarnon Form | = | adding | 152 or 174 (with Evolution II Perk 1) | 152 | 1 | self | – | flat_excluded |
+| 128 | Secondary | Lex Prime | Incarnon Form | = | adding | 1200 or 1220 (with Evolution II) | 1200 | 1 | self | – | flat_excluded |
+| 129 | Secondary | Tenet Plinx | Alt-Fire | = | multiplying | 1000 (module 100 × base magazine 10) | 1000 | 1 | self | – | mag_mult_in_G |
+| 130 | Secondary | Pox | Poison Cloud | Poison Cloud (parent Spore Impact) | adding | 20 | 50 | 2.5 | parent | – | dot_recalc_per_tick |
 | 131 | Secondary | Seer | Normal Attack | = | multiplying | 101.01 | 101.01 | 1 | self | – | – |
 | 132 | Secondary | Kuva Seer | Projectile Impact | = | multiplying | 131 | 131 | 1 | self | – | – |
 | 133 | Secondary | Sepulcrum | Primary-Fire | = | multiplying | 48 | 48 | 1 | self | – | – |
 | 134 | Secondary | Sepulcrum | Lock-On Mode | = | multiplying | 96 | 96 | 1 | self | – | – |
 | 135 | Secondary | Sonicor | Projectile Impact | = | none | 150 | 0 | 0 | self | – | – |
-| 136 | Secondary | Sporelacer (Secondary) | Normal Attack | = | adding | 90.5 | 57 | 0.6298 | fixed | 57 | – |
-| 137 | Secondary | Sporelacer (Secondary) | Bomblet Impact | = | adding | 9 | 57 | 6.3333 | parent | – | – |
-| 138 | Secondary | Stug | Blob Impact | Blob Embed; Blob Explosion | none | 4 | 0 | 0 | self | – | – |
-| 139 | Secondary | Stug | Incarnon Form | Incarnon Form Blob Embed; Incarnon Form Blob Explosion; Incarnon Form Bounce Explosion | none | 50 | 0 | 0 | self | – | – |
-| 140 | Secondary | Scyotid | Alt-Fire Grab | – | none | 320 | 0 | 0 | self | – | no_data_attack |
+| 136 | Secondary | Sporelacer (Secondary) | Normal Attack | = | adding | 90.5 | 57 | 0.6298 | fixed | 57 | child_aoe=none |
+| 137 | Secondary | Sporelacer (Secondary) | Bomblet Impact | = | adding | 9 | 57 | 6.3333 | parent | – | child_aoe=none |
+| 138 | Secondary | Stug | Blob Embed | Blob Embed; Blob Explosion | none | 4 | 0 | 0 | self | – | – |
+| 139 | Secondary | Stug | Incarnon Form Blob Embed | Incarnon Form Blob Embed; Incarnon Form Blob Explosion; Incarnon Form Bounce Explosion | none | 50 | 0 | 0 | self | – | – |
+| 140 | Secondary | Scyotid | Semi | – (the unlisted 320-damage grab) | none | 320 | 0 | 0 | self | – | no_data_attack |
 | 141 | Secondary | Sonicor | Projectile Wave | Explosion | none | 150 | 0 | 0 | self | – | – |
 | 142 | Secondary | Tenet Diplos | Lock-on Mode | = | multiplying | 28 | 28 | 1 | self | – | – |
 | 143 | Secondary | Tenet Spirex | Slug Impact | = | multiplying | 120 | 120 | 1 | self | – | – |
-| 144 | Secondary | Tombfinger (Secondary) | Normal Attack | = | multiplying | 18 | 18 | 1 | self | – | – |
+| 144 | Secondary | Tombfinger (Secondary) | Normal Attack | = | multiplying | 18 | 18 | 1 | self | – | child_aoe=none |
 | 145 | Secondary | Tysis | Normal Attack | = | adding | 49 | 49 | 1 | self | – | no_dot_co |
-| 146 | Secondary | Vasto Prime | Incarnon Mode | Incarnon Form | adding | 420 or 564 (with Evolution II Perk 2) | 420 | 1 | self | – | flat_excluded |
-| 147 | Secondary | Zakti/Zakti Prime | Normal Attack | Zakti: Dart Impact; Zakti Prime: = | multiplying | 30 | 30 | 1 | self | – | – |
+| 146 | Secondary | Vasto Prime | Incarnon Form | = | adding | 420 or 564 (with Evolution II Perk 2) | 420 | 1 | self | – | flat_excluded |
+| 147 | Secondary | Zakti/Zakti Prime | Zakti: Dart Impact; Zakti Prime: Normal Attack | Zakti: Dart Impact; Zakti Prime: = | multiplying | 30 | 30 | 1 | self | – | – |
 | 148 | Secondary | Zylok/Zylok Prime | Incarnon Form Radial Attack | = | adding | 776 | 700 | 1 | self | – | direct_target_only, flat_excluded, level=conflict(alt=parent) |
-| 149 | Secondary | Zylok Prime | Incarnon Mode | Incarnon Form | adding | 500 or 530 (with Evolution II) | 500 | 1 | self | – | flat_excluded |
+| 149 | Secondary | Zylok Prime | Incarnon Form | = | adding | 500 or 530 (with Evolution II) | 500 | 1 | self | – | flat_excluded |
 | 150 | Secondary | Zymos | Homing Spore Contact | = | multiplying | 23 | 23 | 1 | self | – | – |
 | 151 | Melee | Argo & Vel | Thrown Glaive | Heavy Attack Glaive | adding | 600 | 200 | 0.3333 | self | – | no_combo |
 | 152 | Melee | Corufell | Heavy Attack Projectile | Charged Projectile | multiplying | 1200 | 1200 | 1 | self | – | – |
@@ -888,39 +977,86 @@ times r_in, and `none` on the waves of the first heavy, slide and forward block 
 | 167 | Melee | Tenet Grigori | Energy Disk | = | multiplying | 4080 | 4080 | 1 | self | – | wdmg_mode=universal_only |
 | 168 | Melee | Verdilac | Energy Wave | = | multiplying | 213 | 213 | 1 | self | – | – |
 | 169 | Melee | Zenistar | Heavy Disc | Disc Impact | adding | 75 | 780 | 10.4 | self | – | – |
-| 170 | Archgun | Arbucep | Direct Hit | 1st Attack … 6th Attack | multiplying | – | – | 1 | self | – | child_aoe=none |
-| 171 | Archgun | Kuva Ayanga | Direct Hit | Grenade Impact | multiplying | – | – | 1 | self | – | – |
-| 172 | Archgun | Corvas (Atmosphere) | Normal attack | Corvas (Atmosphere): Uncharged Shot; Charged Shot | adding | – | – | 1 | self | – | – |
-| 173 | Archgun | Corvas Prime | Uncharged Attack | Uncharged Shot | multiplying | – | – | 1 | self | – | – |
-| 174 | Archgun | Corvas Prime | Charged Attack | Charged Shot | multiplying | – | – | 1 | self | – | – |
-| 175 | Archgun | Fluctus | Normal Attack | Normal Attack | adding | – | – | 1 | self | – | – |
-| 176 | Archgun | Grattler | Normal attack | Projectile Impact | multiplying | – | – | 1 | self | – | – |
-| 177 | Archgun | Larkspur Prime | Alt-fire | Alt-Fire Projectile Impact | multiplying | – | – | 1 | self | – | – |
-| 178 | Archgun | Mandonel | Uncharged Attack | Horizontal Spread | multiplying | – | – | 1 | self | – | – |
-| 179 | Archgun | Mandonel | Charged attack | Charge | adding | – | – | 1 | self | – | – |
-| 180 | Archgun | Mausolon | Main-fire Radial Attack | Auto Radial Attack (parent Auto) | adding | – | – | 2.5 | parent | – | direct_target_only |
-| 181 | Archgun | Mausolon | Alt-fire Radial Attack | Charged Shot Explosion (parent Charged Shot Laser) | adding | – | – | 0.33 | parent | – | direct_target_only, ui_5x_UNVERIFIED |
-| 182 | Archgun | Velocitus | Uncharged attack | Uncharged Shot | multiplying | – | – | 1 | self | – | – |
-| 183 | Archgun | Velocitus | Charged attack | Charged Shot | multiplying | – | – | 1 | self | – | – |
-| 184 | Exalted | Noctua | Noctua Primary Fire | Normal Attack | adding | 250 | 200 | 0.8 | fixed | 200 | – |
-| 185 | Exalted | Noctua | Noctua Alt Fire | Active Attack | adding | 2750 | 2500 | 0.9091 | fixed | 2500 | – |
+| 170 | Archgun | Arbucep | Direct Hit | 1st Attack … 6th Attack | multiplying | – | – | 1 | self | – | child_aoe=none, level=verdict |
+| 171 | Archgun | Kuva Ayanga | Grenade Impact | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 172 | Archgun | Corvas (Atmosphere) | Normal attack | Corvas (Atmosphere): Uncharged Shot; Charged Shot | adding | – | – | 1 | self | – | level=verdict |
+| 173 | Archgun | Corvas Prime | Uncharged Shot | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 174 | Archgun | Corvas Prime | Charged Shot | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 175 | Archgun | Fluctus | Normal Attack | = | adding | – | – | 1 | self | – | level=verdict |
+| 176 | Archgun | Grattler | Projectile Impact | = | multiplying | – | – | 1 | self | – | level=listed |
+| 177 | Archgun | Larkspur Prime | Alt-Fire Projectile Impact | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 178 | Archgun | Mandonel | Horizontal Spread | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 179 | Archgun | Mandonel | Charge | = | adding | – | – | 1 | self | – | level=listed |
+| 180 | Archgun | Mausolon | Auto Radial Attack | Auto Radial Attack (parent Auto) | adding | – | – | 2.5 | parent | – | direct_target_only, level=verdict |
+| 181 | Archgun | Mausolon | Charged Shot Explosion | Charged Shot Explosion (parent Charged Shot Laser) | adding | – | – | 0.33 | parent | – | direct_target_only, level=verdict, note_dmg_factor_5 |
+| 182 | Archgun | Velocitus | Uncharged Shot | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 183 | Archgun | Velocitus | Charged Shot | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 184 | Exalted | Noctua | Normal Attack | = | adding | 250 | 200 | 0.8 | fixed | 200 | – |
+| 185 | Exalted | Noctua | Active Attack | = | adding | 2750 | 2500 | 0.9091 | fixed | 2500 | – |
 | 186 | Exalted | Noctua | Final Verse Wordwarden | – | adding | 125 | 200 | 1.6 | fixed | 200 | no_data_attack |
-| 187 | Exalted | Artemis Bow | Uncharged/Charged Attack | Base Uncharged Shot; Base Charged Shot | adding | 1680 | 525 | 0.3125 | fixed | 75 per arrow | off_with=Concentrated Arrow |
+| 187 | Exalted | Artemis Bow | Base Uncharged Shot; Base Charged Shot | = | adding | 1680 | 525 | 0.3125 | fixed | 75 per arrow | off_with=Concentrated Arrow |
 | 188 | Exalted | Exalted Blade/Exalted Prime Blade/Exalted Umbra Blade | Light Waves | – (`07` wave id `Light Waves`) | adding | 250 | 500 | 2 | self | – | no_data_attack, note_tested_umbra_only |
 | 189 | Exalted | Exalted Blade/Exalted Prime Blade/Exalted Umbra Blade | Heavy Waves | – (`07` wave id `Heavy Waves`) | multiplying | 250 | 250 | 1 | self | – | no_data_attack, note_tested_umbra_only |
 | 190 | Robotic | Burst Laser/Prisma Burst Laser/Burst Laser Prime | Normal Attack | = | multiplying | 25 | 25 | 1 | self | – | – |
-| 191 | Robotic | Cryotra | Normal Attack | Direct Hit | multiplying | 10 | 10 | 1 | self | – | child_aoe=none |
+| 191 | Robotic | Cryotra | Direct Hit | = | multiplying | 10 | 10 | 1 | self | – | child_aoe=none |
 | 192 | Robotic | Helstrum | Normal Attack | = | multiplying | 9 | 9 | 1 | self | – | – |
 | 193 | Robotic | Prime Laser Rifle | Normal Attack | = | multiplying | 55 | 55 | 1 | self | – | – |
 | 194 | Robotic | Laser Rifle | Normal Attack | = | multiplying | 45 | 45 | 1 | self | – | – |
-| 195 | Robotic | Multron | Normal Attack | Projectile Impact | multiplying | 10 | 10 | 1 | self | – | – |
+| 195 | Robotic | Multron | Projectile Impact | = | multiplying | 10 | 10 | 1 | self | – | – |
 | 196 | Robotic | Stinger | Normal Attack | = | adding | 15 | 15 | 1 | self | – | no_embedded_dot_co |
 | 197 | Robotic | Vulcax | Normal Attack + AoE | Impact | adding | 500 + 100 | 1000 | 2 | self | – | aoe_child=none |
 | 198 | Robotic | Vulklok | Normal Attack | = | multiplying | 175 | 175 | 1 | self | – | – |
 | 199 | Amp | Shwaak Prism | Normal Attack | = | multiplying | 3500 | 3500 | 1 | self | – | – |
-| 200 | Amp | Phahd Scaffold | Normal Attack | Direct Hit | multiplying | 3000 | 3000 | 1 | self | – | – |
-| 201 | Amp | Shraksun Scaffold | Normal Attack | Direct Hit | multiplying | 3000 | 3000 | 1 | self | – | – |
-| 202 | Primary | Kuva Bramma | Cluster Bomb Contact | Cluster Bomb Contact (parent Charged Shot, `06` E-6.23 override) | adding | 49 | 187 (parent, computed) | 3.8163 | parent | – | prose_row, co_tested=false |
+| 200 | Amp | Phahd Scaffold | Direct Hit | = | multiplying | 3000 | 3000 | 1 | self | – | – |
+| 201 | Amp | Shraksun Scaffold | Direct Hit | = | multiplying | 3000 | 3000 | 1 | self | – | – |
+| 202 | Primary | Kuva Bramma | Cluster Bomb Contact | Cluster Bomb Contact (parent Charged Shot, the nearest ancestor that is not an AoE attack, §2.5) | adding | 49 | 187 (parent, computed) | 3.8163 | parent | – | prose_row, level=reading, tested=2022-02 |
+| 203 | Primary | Coda Bubonico | Auto | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 204 | Primary | Coda Bubonico | Burst | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 205 | Primary | Fulmin Prime | Semi-Auto Mode | = | multiplying | 550 | 550 | 1 | self | – | level=reading, tested=2023-04 |
+| 206 | Primary | Trumna Prime | Grenade Impact | = | multiplying | – | – | 1 | self | – | level=verdict, note_dmg_factor_5 |
+| 207 | Secondary | Epitaph Prime | Charged Shot | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 208 | Secondary | Epitaph Prime | Uncharged Direct Hit | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 209 | Secondary | Akarius | Rocket Impact | = | multiplying | 68 | 68 | 1 | self | – | level=reading, tested=2023-04 |
+| 210 | Secondary | Coda Catabolyst | Partial Reload Impact | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 211 | Secondary | Coda Catabolyst | Reload From Empty Impact | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 212 | Primary | Latron Wraith | Incarnon Form | = | multiplying | – | – | 1 | self | – | child_aoe=none, level=listed |
+| 213 | Primary | Mk1-Paris | Incarnon Form Charged Shot | = | multiplying | – | – | 1 | self | – | level=listed |
+| 214 | Secondary | Onos | Normal Attack | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 215 | Primary | Daikyu | Charged Shot | = | adding | 700 | 700 | 1 | self | – | level=conflict(alt=0.5), tested=2023-04 |
+| 216 | Primary | Opticor | Charged Shot | = | adding | 1000 | 1000 | 1 | self | – | level=conflict(alt=0.5), tested=2022-02 |
+| 217 | Primary | Opticor Vandal | Charged Shot | = | adding | 400 | 400 | 1 | self | – | level=conflict(alt=0.5), tested=2022-02 |
+| 218 | Archgun | Corvas | Normal attack (space record) | Corvas: Uncharged Shot; Charged Shot | multiplying | – | – | 1 | self | – | level=verdict |
+| 219 | Archgun | Cortege (Atmosphere) | Grenade Impact | = | adding | – | – | 1 | self | – | level=verdict, note_dmg_factor_5 |
+| 220 | Primary | Scourge | Projectile Impact | = | multiplying | 70 | 70 | 1 | self | – | level=reading, tested=2023-04 |
+| 221 | Primary | Scourge Prime | Projectile Impact | = | multiplying | 80 | 80 | 1 | self | – | level=reading, tested=2023-04 |
+| 222 | Primary | Acceltra Prime | Rocket Impact | = | adding | – | – | 1 | self | – | level=verdict |
+| 223 | Primary | Alternox | Alt-Fire Contact | = | adding | 50 | 50 | 1 | self | – | level=reading, tested=2023-04 |
+| 224 | Primary | Alternox Prime | Alt-Fire Contact | = | adding | – | – | 1 | self | – | level=verdict |
+| 225 | Primary | Alternox | Alt-Fire Damage over Time | = | adding | 50 | 50 | 1 | self | – | direct_target_only, level=reading, tested=2023-04 |
+| 226 | Primary | Alternox Prime | Alt-Fire Damage over Time | = | adding | – | – | 1 | self | – | direct_target_only, level=verdict |
+| 227 | Primary | Javlok | Spear Throw Impact | = | adding | 150 | 150 | 1 | self | – | level=reading, tested=2023-04 |
+| 228 | Primary | Nataruk | Quick Shot | = | adding | 450 | 450 | 1 | self | – | level=reading, tested=2023-04 |
+| 229 | Primary | Nunchasa | Charged Shot | = | adding | – | – | 1 | self | – | level=verdict |
+| 230 | Primary | Phantasma/Phantasma Prime | Plasma Bomb Impact | = | adding | 165 (full charge; module 15) | 165 | 1 | self | – | level=reading, tested=2023-04 |
+| 231 | Secondary | Onos | Incarnon Form Held Damage | = | adding | – | – | 1 | self | – | level=verdict |
+| 232 | Primary | Mutalist Quanta | Infested Orb | = | none | 20 | 0 | 0 | self | – | level=reading, tested=2023-04 |
+| 233 | Secondary | Gammacor/Synoid Gammacor | Incarnon Form | = | multiplying | – | – | 1 | self | – | level=verdict |
+| 234 | Exalted | Lizzie | Waves | Viral Wave; Magnetic Wave; Cold Wave; Corrosive Wave | multiplying | – | – | 1 | self | – | level=verdict |
+| 235 | Primary | Simulor/Synoid Simulor | Orb Launch | = | none | 0 | 0 | 0 | self | – | level=verdict |
+| 236 | Secondary | Ballistica/Rakta Ballistica | Incarnon Form | = | multiplying | – | – | 1 | self | – | level=conflict(alt=adding) |
+| 237 | Secondary | Scyotid | Semi (listed 40-damage hit) | Semi | none | – | 0 | 0 | self | – | level=conflict(alt=adding) |
+| 238 | Exalted | Corecracker | Normal Attack | = | adding | 550 | 550 | 1 | self | – | – |
+| 239 | Exalted | Corecracker | Alt-Fire Direct Hit | Alt-Fire | multiplying | 75 | 75 | 1 | self | – | level=known_bug(intended=adding) |
+| 240 | Secondary | Grimoire | Normal Attack | = | adding | – | – | 1 | self | – | level=verdict |
+| 241 | Secondary | Grimoire | Active Attack | = | none | – | 0 | 0 | self | – | level=verdict |
+| 242 | Exalted | Artemis Bow | Concentrated Arrow (augment) | Concentrated Arrow Uncharged Shot; Concentrated Arrow Charged Shot | none | 240 | 0 | 0 | self | – | level=verdict |
+| 243 | Primary | Vondar | Alternate Fire | = | none | – | 0 | 0 | self | – | level=conflict(alt=adding) |
+| 244 | Primary | Vondar | Primary | = | adding | – | – | 1 | self | – | level=second_hand(alt=multiplying) |
+| 245 | Secondary | Embolist | Vile Discharge projectile (augment) | – | multiplying | 10 | – | 1 | self | – | level=verdict, no_data_attack |
+| 246 | Primary | Ferrox | Spear Throw | = | none | 50 | 0 | 0 | self | – | level=reading, tested=2023-04 |
+| 247 | Primary | Tenet Ferrox | Spear Throw | = | none | 50 | 0 | 0 | self | – | level=reading, tested=2023-04 |
+| 248 | Primary | Ferrox | Spear Throw Contact | – (`06` child `Spear Throw Contact`) | adding | 150 | 150 | 1 | self | – | no_data_attack, level=reading, tested=2023-04 |
+| 249 | Primary | Tenet Ferrox | Spear Throw Contact | – (`06` child `Spear Throw Contact`) | adding | 200 | 200 | 1 | self | – | no_data_attack, level=reading, tested=2023-04 |
 
 ---
 
@@ -2502,15 +2638,15 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 
 | ID | Rule | Source |
 |---|---|---|
-| EC-04-01 | CO behaviour is per **attack**, not per weapon: Cedo primary fire adding vs alt-fire multiplying; Trumna main radial adding vs alt-fire multiplying; Kunai normal adding vs Incarnon multiplying; Exalted Blade family (Exalted Blade, Exalted Prime Blade, Exalted Umbra Blade; measured on Exalted Umbra Blade, OQ-444) light waves adding at 2.0 vs heavy waves multiplying. | `F:addmul` edge 1; catalogue; `W:Cedo` |
+| EC-04-01 | CO behaviour is per **attack**, not per weapon: Cedo primary fire adding vs alt-fire multiplying; Trumna main radial adding vs alt-fire multiplying; Kunai normal adding vs Incarnon multiplying; Scourge primary fire multiplying vs throw adding; Alternox primary fire multiplying vs alt-fire contact and pulses adding; Exalted Blade family (Exalted Blade, Exalted Prime Blade, Exalted Umbra Blade; measured on Exalted Umbra Blade, OQ-444) light waves adding at 2.0 vs heavy waves multiplying. | `F:addmul` edge 1; catalogue, rows 68, 69, 220, 221, 223 to 226 for Scourge and Alternox; `W:Cedo` |
 | EC-04-02 | Adding CO omits A and every G_F member; beam ramp-up is **not** omitted (G). | CO Mechanic §Math |
-| EC-04-03 | Incarnon flat X is excluded from the CO base on adding attacks (Atomos, Bronco Prime, Cestra both attacks, Despair, Dual Toxocyst, Furis, Lato Vandal, Lex Prime, Vasto Prime, Zylok Prime, Braton line) and included on multiplying Incarnon attacks (Kunai, Mk1-Kunai). | catalogue; `W:Braton_Incarnon_Genesis` §Known Bugs |
-| EC-04-04 | Bows and charge weapons use a reference value: uncharged (ρ_co 0.5 bows and Kuva Drakgoon, Evensong 0.65, Ballistica 0.25, Ballistica Prime 0.5, Rakta Ballistica 0.25), partially charged (Lanka 0.381, Miter 0.4), or unlabelled (Drakgoon 0.5714); Corvas (atmosphere) respects charge. Partial and quick shots are separate data attacks. | catalogue; §2.7 |
+| EC-04-03 | Incarnon flat X is excluded from the CO base on adding attacks (Atomos, Bronco Prime, Cestra both attacks, Despair, Dual Toxocyst, Furis, Lato Vandal, Lex Prime, Vasto Prime, Zylok Prime, Braton line) and included on multiplying Incarnon attacks (Kunai, Mk1-Kunai, Ballistica Prime: 830 + 3 gives a CO bonus of 833). | catalogue; `W:Braton_Incarnon_Genesis` §Known Bugs |
+| EC-04-04 | Bows and charge weapons use a reference value: uncharged (ρ_co 0.5 bows and Kuva Drakgoon, Evensong 0.65, Ballistica 0.25, Ballistica Prime 0.5, Rakta Ballistica 0.25), partially charged (Lanka 0.381, Miter 0.4), or unlabelled (Drakgoon 0.5714); Corvas (atmosphere) respects charge. The charged shots of Daikyu, Opticor and Opticor Vandal take CO on their full charged damage (readings; flagged, alternative 0.5; OQ-446). Partial and quick shots are separate data attacks. | catalogue; §2.7 |
 | EC-04-05 | Child projectiles with a row or record use the damage of the parent projectile: Kulstar 2.6667, Sporelacer (secondary) bomblet 6.3333, Zarr 1.6667, Kuva Zarr 3.3333, Mutalist Cernos charged cloud 41.0 (uncharged arrow 205), Kuva Bramma cluster contact 3.8163 (row 202, a reading of February 2022); Phantasma child bombs are the exception (`multiplying`). One without a row takes ratio 1.0 (W6), alternative the parent's base. | §2.8; catalogue; CO Mechanic §Application Behaviors |
-| EC-04-06 | Hitscan AoE: CO only on the directly hit target, scaled from the hitscan damage, the radial attack not multiplied by multishot. Beam AoE (Glaxion Vandal) gives CO to every target in the AoE. | catalogue; `F:weapon` §10; §2.9 |
-| EC-04-07 | CO does nothing on: Balefire Charger, Stug (incl. Incarnon), Ferrox embedded alt-fire, Azima turret, Sonicor, Scyotid grab, Coda Bassocyst alt, Proboscis Cernos radial and tendrils, Evensong charged radial, Tenet Tetra alt AoE, Vadarya Prime lightning strikes (not its main shot, which adds at 1.0), Zhuge Prime embedded explosion, Akarius Prime detonation, Castanas and Sancti Castanas detonations, Kompressa Prime radial, Latron Incarnon AoE. | §2.10 |
+| EC-04-06 | Hitscan AoE: CO only on the directly hit target, scaled from the hitscan damage (on the Incarnon radials of the Braton, Burston and Zylok families from the radial's own damage without the flat, rows 11, 14, 148), the radial attack not multiplied by multishot. Beam AoE (Glaxion Vandal) gives CO to every target in the AoE. | catalogue; `F:weapon` §10; §2.9 |
+| EC-04-07 | CO does nothing on: Balefire Charger, Stug (incl. Incarnon), Ferrox embedded alt-fire, Azima turret, Sonicor, Scyotid grab, Coda Bassocyst alt, Proboscis Cernos radial and tendrils, Evensong charged radial, Tenet Tetra alt AoE, Vadarya Prime lightning strikes (not its main shot, which adds at 1.0), Zhuge Prime embedded explosion, Akarius Prime detonation, Castanas and Sancti Castanas detonations, Kompressa Prime radial, Latron Incarnon AoE, Grimoire alt-fire, Artemis Bow Concentrated Arrow, Mutalist Quanta orb, Simulor and Synoid Simulor orb launch, the listed throw hit of Ferrox and Tenet Ferrox; flagged: Vondar alternate fire, Scyotid's listed 40-damage hit. | §2.10; rows 232, 235, 237, 241 to 243, 246, 247 |
 | EC-04-08 | Archguns get CO only from Secondary Shiver and Shattering Frost (as of U43). | CO Mechanic §Archguns |
-| EC-04-09 | Noctua (200, 2500, Wordwarden 200) and Artemis Bow (75 per arrow) CO bases ignore Ability Strength; Artemis Bow gets no CO while Concentrated Arrow is equipped (and got none at all before U36). | catalogue; CO patch history |
+| EC-04-09 | Noctua (200, 2500, Wordwarden 200) and Artemis Bow (75 per arrow) CO bases ignore Ability Strength; Artemis Bow gets no CO while Concentrated Arrow is equipped, which holds for that augment's own shots as well (row 242) (and got none at all before U36). | catalogue; CO patch history |
 | EC-04-10 | `universal_only` melee projectiles: the disks of Tenet Grigori and Tenet Agendus, the spectral projectiles of Ack & Brunt, Ceramic Dagger, Hate and Okina, Tatsu's souls, Caustacyst's "Corrosive Wave". Melee base sources (Pressure Point, Arcane Fury, an Incarnon form's +100 %) do not apply; universal weapon damage does. Caustacyst's "Corrosive Pool" is the reverse (`melee_only`). | §3.4; the weapon pages named there |
 | EC-04-11 | Tenet Detron "Normal Attack": pellets that multishot adds beyond the innate ten are plain Detron pellets (40 damage, 4 % crit at 1.5×, 9 % status) with a CO base of 26; the page's "65 % effective" is 26/40, not a weaker CO term. "Burst Shot" is normal. | §2.4; row 114; `10` BP-18, BP-19; TV-04-35 |
 | EC-04-12 | A status counts only for later instances; pellets of one shot and gunblade pellets are sequential for n; sibling pellets do not share debuffs. | §2.3; CD-04 |
@@ -2520,13 +2656,13 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-16 | Zhuge Prime direct hit: "real" value 48.4375 "for both the base damage and aptitude damage" because of quantization; consistent with E-4.4 (q_t multiplies the CO term). | catalogue row 86 |
 | EC-04-17 | Kulstar row: 75 → 200 is 267 %, the table prints 257 %; absolute values used. | OQ-411 |
 | EC-04-18 | Kunai Swift Conclusion is +2.00 (perk page) not +1.00 (source list); it is a CO-type term (additive with Hornet Strike on the normal attack, multiplicative on the Incarnon form, additive with Galvanized Shot in both). | `W:Kunai_Incarnon_Genesis` |
-| EC-04-19 | Sporelacer (secondary) normal attack uses 57 "for any configuration" (`fixed`). | catalogue |
-| EC-04-20 | Mausolon alt-fire radial: "Actual damage is 5x higher than UI displays" (data note, UNVERIFIED). | catalogue; OQ-425 |
-| EC-04-21 | Tenet Plinx alt-fire impact scales with magazine size (G) and the CO term with it. | catalogue |
+| EC-04-19 | Sporelacer (secondary) normal attack uses 57 "for any configuration" (`fixed`), and so do its bomblets. All kitgun rows of Sporelacer and Tombfinger are about the direct hit; the explosion is a child of its own and gets no CO. | catalogue, rows 71, 77, 136, 137, 144; AUD-RG-02 |
+| EC-04-20 | Mausolon alt-fire, laser and explosion: five times the module's damage ("Actual damage is 5x higher than UI displays"; flagged, alternative 1, because it is not shown that the module holds the arsenal's number). The CO ratio 0.33 does not change. | catalogue, row 181; `WF` r465; `06` §6.7; SH-T2 |
+| EC-04-21 | Tenet Plinx alt-fire impact scales with magazine size (G) and the CO term with it: module damage 100 times the modded magazine, 1000 at the base magazine of 10. | catalogue, row 129; §3.2 |
 | EC-04-22 | Argo & Vel thrown glaive (0.333), Arum Spinosa (0.2 / 0.1) and Quassus Prime (0.4 / 0.2) heavy daggers: CO part also ignores the combo multiplier (`co_omit = {combo}`). | catalogue |
 | EC-04-23 | Odd melee ratios: Destreza spectral rapiers 2.0, Innodem aerial Incarnon projectile 2.0, Zenistar heavy disc 10.4, Edun and Stropha heavy projectiles 0.25. | catalogue |
 | EC-04-24 | Tenet Agendus heavy disks (data "Energy Disk") are **multiplying at ratio 0.2 without the combo multiplier**: `(O + ρ_co·C)` with O = M(c) (`co_omit = {combo}`). The stance is not omitted: 0.2 already takes the heavy factor 5 out. | §2.4; rows 165, 166; TV-04-34, TV-04-49 |
-| EC-04-25 | Vulcax: measured 500 + 100 → 1000; ρ_co 2.0 on the hitscan attack, AoE child `none` (Decision). | §2.14; OQ-425 |
+| EC-04-25 | Vulcax: measured 500 + 100 → 1000; ρ_co 2.0 on the hitscan attack, AoE child `none` (Decision). The other split, half of the CO bonus on the explosion, gives the same total (OQ-425). | §2.14; OQ-425 |
 | EC-04-26 | Progenitor bonus is in the CO base (hitscan and melee fixed U31.1.7, projectiles U31.2 / U31.5; never broken on multiplying attacks). | CO patch history |
 | EC-04-27 | Before U31.1 many projectiles used a CO base of 10; before U31.1.6 multishot multiplied CO per pellet: pre-U31.1 data is invalid. | CO patch history |
 | EC-04-28 | 21 status types count for n, at most 20 at once, because Lifted and Knockdown exclude each other. Bind, Marrow, Rend, Tau, Void and Microwave count; "Glue" (Scyto Raknoid only) is ignored. | `03` E-3.12; `00` §2.2; OQ-408 |
@@ -2597,16 +2733,22 @@ their owner. "Out of scope" rows are listed so that no research item is silently
 | EC-04-93 | Buff dynamics the user value must reflect: a Vex Armor recast with more Strength raises the cap only if not capped; several Chromas' Fury stack but Elemental Wards do not; only the highest Octavia Amp applies; several Citrines' Prismatic Gems stack; a stronger Roar overwrites a weaker one. | `F:buffs` §1.1, §1.6, §1.7, §1.10, §1.21 |
 | EC-04-94 | Weapon-made buffing fields (Mutalist Quanta alt-fire, Simulor orbs, Mandonel charged shot) are catalogued as user-entered class (u) field buffs (§5.6) so that `02`'s bucket lists have values; a shot takes one field source only. | `W:Buffing_Fields` |
 | EC-04-95 | Secondary Fortifier ×8 vs overguard (×3 at rank 0) is `M_OG`. | `W:Secondary_Fortifier` |
-| EC-04-96 | The CO catalogue joins the weapon data by the exact data attack name, not the wiki attack name (only 65 of 201 wiki names are data names); an unresolved row fails the data build. | §2.14 |
+| EC-04-96 | The CO catalogue joins the weapon data by the exact data attack name. Since December 2026 the wiki labels its rows after the data module, so weapon and label suffice on 171 of its 186 rows outside melee; the other 15 need the hand map in the `Data attack` column. An unresolved row fails the data build. An attack's kind comes from the module's `ShotType`, never from the page's "Projectile Type" column, which calls six hitscan forms projectiles. | §2.14; AC-115; R2-CO-06 |
 | EC-04-97 | Secondary Enervate: the wiki's AFCC table is the mean of per-cycle averages; the long-run mean per hit is slightly higher below CC 2.0 (1.531938 vs 1.5245 at CC 1.0). | E-4.21 |
 | EC-04-98 | Xata's Whisper on a Blast detonation is scaled by the weapon's whole elemental bonus (Electricity included in the page example). | E-4.13a |
-| EC-04-99 | Arbucep's six burst projectiles are `multiplying`; only the 228-damage AoE gets no CO. Stinger is `adding` with its embedded DoT excluded. | rows 170, 196 |
+| EC-04-99 | Arbucep's six burst projectiles are `multiplying`; only the AoE (228 in atmosphere) gets no CO. Stinger is `adding` with its embedded DoT excluded. | rows 170, 196 |
 | EC-04-100 | The parent of a cluster bomblet's contact hit is the projectile, not the explosion the data module links it to: `co_ref = parent` reads the nearest ancestor that is not an AoE attack (Kuva Bramma 187, not 839). | §2.5, §2.8; AUD-RG-03 |
 | EC-04-101 | A `none` row may not resolve to a weapon's only firing attack without review: row 82 (lightning) once took CO away from Vadarya Prime's main shot. | §2.10; §2.14 resolution rule 5; TV-04-51 |
 | EC-04-110 | The factor 5 of the gauge-fed alternate fires (Trumna, Mausolon, Cortege, Morgha) belongs to the attack's data, not to G; it scales contact and explosion alike and leaves CO ratios unchanged. | §3.2; `06` §6.7 |
 | EC-04-111 | A next-cast Strength source (Molt Vigor, Energy Conversion, Empower …) never counts as a time average: it raises only the Strength at cast of a snapshotting buff or exalted weapon, and only when the user marks it as used. | §4.4, §5.14 |
 | EC-04-112 | Double Tap on the Incarnon form of the Latron line raises the explosion only, not the direct hit (known bug). | §3.2; `W:Double_Tap` §Bugs |
 | EC-04-113 | Magazine-fed damage factors use the modded magazine, not its excess over the base: Tenet Plinx alt-fire × Mag_mod, Javlok's thrown explosion × (1 + 0.20·Mag_mod). | §3.2; TV-04-57 |
+| EC-04-102 | Scourge and Scourge Prime: the primary fire multiplies CO and the throw adds. The CO page has it the other way round on the throw and does not list the primary fire. | rows 68, 69, 220, 221; TV-04-52; IGT-03 |
+| EC-04-103 | The pulses of the Alternox alt-fire add CO on their own damage (50, Prime 70) and only on the enemy the orb sticks to. The module gives them `Trigger = "DoT"` and no `ShotType`, so no rule finds them. | rows 225, 226; TV-04-54 |
+| EC-04-104 | The throw of Ferrox and Tenet Ferrox hits twice: the listed hit (50) gets no CO, the contact hit missing in the data (150; 200) adds. | rows 246 to 249; `06` §4.3; TV-04-54 |
+| EC-04-105 | An arch-gun row holds for the space and the atmosphere record when both have the same `ShotType` for the attack. Corvas does not: it multiplies in space and adds in atmosphere. | §2.11; rows 172, 218; TV-04-54 |
+| EC-04-106 | Scyotid's alternate fire has two hits, and the wiki's row "Semi" is not the data attack "Semi": the row is the unlisted grab (320), the data attack the listed 40 Toxin. | rows 140, 237 |
+| EC-04-107 | Embolist with Vile Discharge: only the projectile's 10 Impact multiplies CO; the explosion takes no mods except Fulmination. | row 245; `W:Vile_Discharge` rev 2804981 |
 
 ---
 
@@ -2678,7 +2820,7 @@ Tap and the other independent multipliers are D-403.
 | OQ-408 | (Closed: AC-03.) Maximum distinct statuses for CO | 20: 21 status types, Knockdown and Lifted exclude each other (`W:Condition_Overload_(Mechanic)` §What Counts As A Status Effect; `03` E-3.12) | – |
 | OQ-409 | (Closed: AC-60, AC-114.) Behaviour of attacks without a catalogue entry | W6: `adding` 1.0, `wiki_assumed`, by the CO page's own rule for unlisted attacks; results from sheets and the checklist come before it (§2.5). Kuva Bramma's cluster contact is a reading (row 202) | none for the rule. Flagged attacks: `10` §3.4 |
 | OQ-410 | (Closed.) Partial and quick shots (separate data attacks, `06` OQ-607): CO base | their own damage, ratio 1.0, unless a row says otherwise: Lanka "Partially Charged Shot" 200 → 850 = 200 × 4.25 (`PB22` Primaries r55, `PB23` Primaries r69) | – |
-| OQ-411 | Kulstar cluster ratio: 200/75 (2.667) or the printed 257 %? | 2.667 | Kulstar cluster numbers with Galvanized Shot |
+| OQ-411 | (Closed 2026-12-30.) Kulstar cluster ratio: 200/75 (2.667) or the printed 257 %? | 2.667: a reading of February 2022, 75 → 720, gives a base of 200 (`PB22` Secondaries r32: (720 − 75 × 3.2) / 2.4); `WF` r344 prints 267 %. The page's 257 % is a slip | – |
 | OQ-412 | (1) Extra hits: Sonar applied again (`W:Sonar`) or forced 1× (`W:Extra_Hit`)? (2) (closed: overview E-14 amended) "one extra hit per pellet of a parent direct **or radial** instance on the target" (`W:Toxic_Lash` §Tips: slam radial damage, explode-on-death mods, Concealed Explosives, Nightwatch Napalm, "especially useful for … Ogris"; `W:Extra_Hit` §Interactions); D-412. (3) One extra hit per merged beam tick? | (1) forced 1× except Xata; (2) direct and radial instances (E-14 as amended); (3) one per merged tick | Toxic Lash numbers on an Ogris explosion and a slam; Toxic Lash on a Sonar spot; beam with multishot |
 | OQ-413 | Does the DoT "+1" accumulator apply to extra-hit procs (Toxic Lash tick 39 vs 39.5)? | no | low-damage Toxic Lash tick |
 | OQ-414 | Primary Debilitate: faction twice (D-073) or thrice (`W:Extra_Hit`), and what seeds its procs? | three times (D-073 as amended); seed per `03` (UNVERIFIED, `03` OQ-313) | Debilitate Heat tick with Primed Bane on/off |
@@ -2692,7 +2834,7 @@ Tap and the other independent multipliers are D-403.
 | OQ-422 | Mecha Empowered: per-aura stacking and mark uptime from the Mecha set count (N up to 4, the aura included) | `1 + 1.50` per aura; uptime duration/interval | timing of marks in game; damage numbers vs marked targets |
 | OQ-423 | Tauforged Violet melee crit damage 0.375 or 0.37; Tauforged Topaz 0.015 per kill | 0.375; 0.015 | in-game arsenal readout |
 | OQ-424 | Riven: does a spliced trait use the layout L? Can Damage roll negative? Is W computed in f32 before the product? | yes; yes; yes | riven range readouts from the in-game Riven Splicer and trait locking |
-| OQ-425 | Vulcax split of the CO base between attack and AoE; Mausolon alt-fire "5× UI" note | ρ_co 2.0 on the hitscan attack; ratio 0.33 | per-instance damage numbers |
+| OQ-425 | Vulcax: does the CO base of 1000 sit on the hitscan attack alone, or half on the explosion? `WF` r484 gives 100 % for the attack and 167 % for the whole shot, the pattern of the other hitscan explosions. (The part on Mausolon's "5x" note is closed: factor 5, EC-04-20.) | ρ_co 2.0 on the hitscan attack, `none` on the explosion (UNVERIFIED); alternative ρ_co 1.0 on the attack and the parent's base (5.0) on the explosion, directly hit target only, with the same total | per-instance damage numbers (research finding R3-RB-07) |
 | OQ-426 | (Mostly closed 2026-12-30: mode per attack from the page's table, radius R_read, rules C1 to C5 of `10` §3.4.) Primary Compression: no published number shows that a direct hit profits, that the CO part is left out, or that Stahlta's automatic fire gets nothing; the mode of a row that prints a bonus without a behaviour word (Vectis Incarnon) | as §3.1: yes, by the row labels and a sheet verdict; left out, by the CO page; nothing; by the parent | checks only: CS-T06, CS-T08, CS-T09 of the in-game test list |
 | OQ-427 | Accuracy of E-4.9, and the stack-timer kind of Conjunction Voltage, Primary Crux, Melee Exposure and Split Flights (`shared_lose_all`, UNVERIFIED) | as §4.2 | MC vs EV comparison (`08`); arcane timer observations |
 | OQ-428 | (Closed.) (a) ρ_co ≠ 1 on `multiplying` rows (Tenet Agendus 0.2): adopted, with the combo multiplier omitted from the CO part (AC-67). (b) A weaker CO term on pellets created by multishot (Tenet Detron): withdrawn; those pellets have another base damage (AC-64) | E-4.3; TV-04-34, TV-04-35, TV-04-49 | IGT-42 and IGT-57, checks only |
@@ -2709,12 +2851,15 @@ Tap and the other independent multipliers are D-403.
 | OQ-439 | (Closed 2026-12-30.) Does the Mecha Empowered aura count towards the Mecha set count? | yes: Update 45 "Fixed Mecha Empowered not counting toward the Mecha Set Bonus"; it is newer than the bug line on the aura's page | – |
 | OQ-440 | Grave Spirit vs Doomed targets: does +1.00 × Str replace or add to the +0.50 × Str? | replaces | Dagath crit numbers on a Doomed and a non-Doomed target |
 | OQ-441 | Melee Afflictions seed: does the Proc MBD include the source hit's CO term and `G` members? Is the trigger table (Overguard, frozen) current? | no; yes | Afflictions tick numbers with Condition Overload on and off |
-| OQ-442 | Dread Incarnon form (row 36, `multiplying`) below 50 % health: does Hitman's Opportunity multiply `B_ref` (perk note "ignores the base damage increase from the same perk", read as covering both forms), is the flat excluded from the whole CO factor, or does the general multiplying rule (flat included, from the Kunai GunCO measurement) apply? | `cond_flat_excluded`: only Hitman's Opportunity multiplies `B_ref` (E-4.3; TV-04-44) | Dread Incarnon form hits on a target below and above 50 % health, with and without Galvanized Aptitude and 2 external statuses |
+| OQ-442 | Dread Incarnon form (row 36, `multiplying`) below 50 % health: does Hitman's Opportunity multiply `B_ref` (perk note "ignores the base damage increase from the same perk", read as covering both forms), is the flat excluded from the whole CO factor, or does the general multiplying rule (flat included, from the Kunai GunCO measurement) apply? | `cond_flat_excluded`: only Hitman's Opportunity multiplies `B_ref` (E-4.3; TV-04-44); UNVERIFIED. `WF` r69 confirms only that the perk adds to CO on this form | Dread Incarnon form hits on a target below and above 50 % health, with and without Galvanized Aptitude and 2 external statuses |
 | OQ-443 | Forms the sources leave open for the entries added in review (§5.3, §5.6): Hata-Satya bucket and cap; Necrophagic Vigor duration; Dreadful Killshot steps and which health; Pain Points stack timer; Flux Overdrive waveform; Sentient Surge maximum tendrils; random-status distribution of Amanata Pressure and Higasa Serration; Final Tap and Triple Tap hit unit; Styanax rounding; Mesa additivity; Banshee Puncture uptime | as stated in each row (UNVERIFIED) | page updates; arsenal and in-mission readouts |
 | OQ-444 | Exalted Blade family waves (rows 188-189, `07` OQ-741): (a) the page measured "Light Waves" (adding, 2.0) and "Heavy Waves" (multiplying) on Exalted Umbra Blade only; do they hold for Exalted Blade and Exalted Prime Blade, whose data is identical, or do those take the page's default (D6)? (b) Does the stance r_in (Exalted Blade 1.22-1.30) also multiply the CO term of a light wave that has its own row? | (a) all three (rows list them; Decision, UNVERIFIED); (b) no, r_in = 1 on a row-covered wave (`07` E-7.21) | Neutral input 1 wave (300 %) with Condition Overload and 2 external statuses, Str 1, no other mods, point blank, on Exalted Blade and on Exalted Umbra Blade: 3,150 (rows, r_in 1), 3,822 (r_in·ρ_co), 2,286 (D6 with r_in 1.28) (TV-04-46, `07` TV-07-22) |
 | OQ-445 | Zylok and Zylok Prime "Incarnon Form Radial Attack" (row 148): does CO scale from the blast's own base (600, 700) or from the direct hit's (400, 500)? The page's row says own base but mixes the two variants in its listed damage; the WFCD list and `RA38` say the direct hit's | own base, ρ_co = 1, `conflict`, flagged; alternative ratio 0.667 (Zylok) and 0.714 (Zylok Prime) | IGT-58: Zylok Prime blast on the directly hit enemy, Galvanized Shot at 3 stacks, 2 statuses, flat subtracted: 2,380 (own) or 1,900 (direct hit) |
 | OQ-450 | When do the buffs that no page describes (`str_read = unknown`, §4.4) read Ability Strength? Neither `W:Snapshotting`, whose list is "not comprehensive", nor their own page says it | `str_read = unknown`: one build Strength for the window, `guess` (§4.4) | cast each buff during Energy Conversion or Growing Power and read the arsenal or HUD value after the bonus has ended |
 | OQ-451 | Gladiator set: does the bonus count the full combo multiplier (table of 2026-12-23) or one tier less (table until rev 2723069)? | full, `0.10·N·M(c)` (E-4.19) | IGT-83; at 1× combo one Gladiator mod shows whether the bonus is +10 % or 0 |
+| OQ-446 | Charged shots of Daikyu, Opticor and Opticor Vandal: does CO scale from the full charged damage (readings of 2022 and 2023) or from half of it (later wiki texts that name no test)? | ρ_co = 1.0, `conflict`, flagged; alternative 0.5 (rows 215 to 217, §2.7) | T-5 and T-6: with Serration, Galvanized Aptitude and 2 statuses, Opticor 4,250 or 3,450 (TV-04-53) |
+| OQ-447 | Attacks whose sources disagree or are second-hand: (a) Ballistica and Rakta Ballistica Incarnon form, multiplying or adding; (b) Vondar "Alternate Fire", none or adding, and "Primary", adding or multiplying; (c) Scyotid's listed 40-damage hit, none or adding | the first value of each, flagged, the second stored as the alternative (rows 236, 237, 243, 244) | (a) IGT-59 (6,963.2 or 3,584); (b) IGT-60; (c) no test planned yet: Hornet Strike, Galvanized Shot at 3 stacks and 2 statuses on the 40 give 128 (none) or 224 (adding) |
+| OQ-448 | Do arch-guns behave in Archwing missions as in atmosphere, where they were tested? Corvas does not, but its two records also differ in `ShotType` | yes, when the `ShotType` agrees; `inferred`, flagged (§2.11) | no test planned yet: one multiplying arch-gun (Velocitus) and one adding (Fluctus) in an Archwing mission with Secondary Shiver, before and after Cold stacks |
 
 ---
 
@@ -3022,6 +3167,22 @@ Sacrificial mods **1.825**; at rank 5 one mod **1.18**.
 CO. Ceramic Dagger "Spectral Dagger" (350, `universal_only`; the form's +1.00 belongs to A_m): **350.0** without Arachne,
 **875.0** with it. For B' = 100 and both arcane and mod: `two_bucket` `100 × 2.65 × 2.5` = **662.5**, `single_bucket` **415.0**,
 `universal_only` **250.0**, `melee_only` **265.0**, `no_base_mods` **100.0**.
+
+**TV-04-52: Scourge, primary fire and throw (rows 68, 69, 220, 221; E-4.3).** A = 1.65, C = 1.6, no other mods. Throw,
+`adding`: `150 × (2.65 + 1.6)` = **637.5**, Scourge Prime 200 → **850.0**. Primary fire, `multiplying`: `70 × 2.65 × 2.6` =
+**482.3**, Scourge Prime 80 → **551.2**; the readings are 482 and 551. With the two behaviours exchanged: 1,033.5 and 297.5.
+
+**TV-04-53: flagged rows and their alternatives (rows 215 to 217, 236).** A = 1.65, C = 1.6, charged shots: Opticor
+`1000 × 2.65 + 1000 × 1.6` = **4250.0** (alternative 0.5: 3,450.0), Opticor Vandal 400 → **1700.0** (1,380.0), Daikyu 700 →
+**2975.0** (2,415.0). Opticor's explosion on the struck enemy keeps the base of 1000 (row 56): `400 × 2.65 + 1000 × 1.6` =
+**2660.0**. Ballistica Incarnon form, A = 2.20, C = 2.4: `640 × 3.2 × 3.4` = **6963.2** (alternative `adding`: 3,584.0).
+
+**TV-04-54: hits and records of one attack that differ (rows 172, 218, 225, 245 to 249).** (a) Ferrox throw, A = 1.65,
+C = 1.6: listed hit `50 × 2.65` = **132.5**, contact hit `150 × 4.25` = **637.5**, together **770.0**; with CO on the listed
+hit and no contact hit 212.5. (b) Alternox pulse, same mods: **212.5** on the enemy with the orb, **132.5** on others.
+(c) Corvas with A = 1.0 and Secondary Shiver on 10 Cold stacks (C = 4.5), uncharged: space `440 × 2 × 5.5` = **4840.0**,
+atmosphere, per pellet, `80 × (2 + 4.5)` = **520.0**. (d) Vile Discharge projectile, A = 2.20, C = 2.4: `10 × 3.2 × 3.4` =
+**108.8**.
 
 ---
 

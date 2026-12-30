@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util';
 import lzma from 'lzma';
 import { parseTarGzip } from 'nanotar';
 import { EnvHttpProxyAgent, fetch } from 'undici';
+import { cellsHash } from './watch/xlsx.mjs';
 
 const EXIT = { ok: 0, mismatch: 1, usage: 2, conflict: 3, download: 4 };
 const SOURCES = ['modules', 'wiki', 'wfcd', 'public-export', 'sheets'];
@@ -210,7 +211,8 @@ async function fetchUnversioned(source, target, replace) {
       if (!isValid(bytes)) throw new Stop(EXIT.download, `${url}: the answer is not the expected kind of file`);
       await place(file, bytes);
     }
-    files.push({ source, path: relative, ...describe(bytes), url, fetched: today() });
+    const cells = source === 'sheets' ? { cells: cellsHash(bytes) } : {}; // for watch/watch.mjs
+    files.push({ source, path: relative, ...describe(bytes), ...cells, url, fetched: today() });
     return bytes;
   };
 

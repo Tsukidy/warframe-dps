@@ -1,0 +1,6 @@
+name = "Example"
+sources = [
+  "W:Alpha Page", # "W:In_A_Comment"
+  "F:core §2",
+]
+note = "W:Beta/Sub is not in a sources array"

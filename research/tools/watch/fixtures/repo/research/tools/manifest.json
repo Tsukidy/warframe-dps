@@ -1,0 +1,31 @@
+{
+  "wiki": {
+    "redirects": {
+      "Old_Name": "Beta/Sub"
+    },
+    "missing": [],
+    "placeholders": [
+      "<Page>"
+    ]
+  },
+  "wfcd": {
+    "package": "@wfcd/items",
+    "version": "1.0.0"
+  },
+  "files": [
+    {"source": "modules", "path": "cache/modules/Module_Things__data.lua", "size": 100, "sha256": "0", "url": "https://wiki.warframe.com/index.php?oldid=50&action=raw", "title": "Module:Things/data", "revision": 50, "timestamp": "2026-12-20T00:00:00Z"},
+    {"source": "modules", "path": "cache/modules/Module_Stances.lua", "size": 100, "sha256": "0", "url": "https://wiki.warframe.com/index.php?oldid=51&action=raw", "title": "Module:Stances", "revision": 51, "timestamp": "2026-12-20T00:00:00Z"},
+    {"source": "modules", "path": "cache/modules/Module_Stances__data.lua", "size": 100, "sha256": "0", "url": "https://wiki.warframe.com/index.php?oldid=52&action=raw", "title": "Module:Stances/data", "revision": 52, "timestamp": "2026-12-20T00:00:00Z"},
+    {"source": "modules", "path": "cache/modules/Module_Weapons__data.lua", "size": 100, "sha256": "0", "url": "https://wiki.warframe.com/index.php?oldid=53&action=raw", "title": "Module:Weapons/data", "revision": 53, "timestamp": "2026-12-20T00:00:00Z"},
+    {"source": "modules", "path": "cache/modules/Module_Weapons__data__primary.lua", "size": 100, "sha256": "0", "url": "https://wiki.warframe.com/index.php?oldid=54&action=raw", "title": "Module:Weapons/data/primary", "revision": 54, "timestamp": "2026-12-20T00:00:00Z"},
+    {"source": "modules", "path": "cache/modules/Module_Weapons__data__melee.lua", "size": 100, "sha256": "0", "url": "https://wiki.warframe.com/index.php?oldid=55&action=raw", "title": "Module:Weapons/data/melee", "revision": 55, "timestamp": "2026-12-20T00:00:00Z"},
+    {"source": "wiki", "path": "cache/wiki/Alpha_Page.wiki", "size": 100, "sha256": "0", "url": "https://wiki.warframe.com/index.php?oldid=10&action=raw", "title": "Alpha Page", "revision": 10, "timestamp": "2026-12-20T00:00:00Z"},
+    {"source": "wiki", "path": "cache/wiki/Alpha_Page@5.wiki", "size": 100, "sha256": "0", "url": "https://wiki.warframe.com/index.php?oldid=5&action=raw", "title": "Alpha Page", "revision": 5, "timestamp": "2026-12-20T00:00:00Z"},
+    {"source": "wiki", "path": "cache/wiki/Beta__Sub.wiki", "size": 100, "sha256": "0", "url": "https://wiki.warframe.com/index.php?oldid=20&action=raw", "title": "Beta/Sub", "revision": 20, "timestamp": "2026-12-20T00:00:00Z"},
+    {"source": "wiki", "path": "cache/wiki/Gone_Page.wiki", "size": 100, "sha256": "0", "url": "https://wiki.warframe.com/index.php?oldid=30&action=raw", "title": "Gone Page", "revision": 30, "timestamp": "2026-12-20T00:00:00Z"},
+    {"source": "public-export", "path": "cache/public-export/manifests/ExportUpgrades_en.json", "size": 1, "sha256": "0", "url": "https://content.warframe.com/PublicExport/Manifest/ExportUpgrades_en.json!00_a", "fetched": "2026-12-20"},
+    {"source": "public-export", "path": "cache/public-export/manifests/ExportWeapons_en.json", "size": 1, "sha256": "0", "url": "https://content.warframe.com/PublicExport/Manifest/ExportWeapons_en.json!00_a", "fetched": "2026-12-20"},
+    {"source": "sheets", "path": "cache/sheets/xlsx/sheet-one.xlsx", "size": 1, "sha256": "0", "cells": "set by the test", "url": "https://docs.google.com/spreadsheets/d/sheet-one/export?format=xlsx", "fetched": "2026-12-20"},
+    {"source": "sheets", "path": "cache/sheets/xlsx/sheet-two.xlsx", "size": 1, "sha256": "0", "cells": "set by the test", "url": "https://docs.google.com/spreadsheets/d/sheet-two/export?format=xlsx", "fetched": "2026-12-20"}
+  ]
+}

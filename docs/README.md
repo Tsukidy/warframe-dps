@@ -10,6 +10,7 @@ Finished, reviewed documentation. Unfinished findings live in `research/`.
 - `project/` — living documents, not part of the reviewed set.
   - `decisions.md` — what the owner decided about the product, the sources of truth (with the source order in full) and the scope.
   - `game-update.md` — what to do for a new game version, a changed wiki page and a new in-game test result.
+  - `handoff-2026-12-30.md` — what the ticket rounds of 2026-12-30 left unresolved, and who has to act.
   - `continuation.md`, `manager-log.md`, `ticket-plan.md`, `open-items.md` — how the project is run, the log, the tickets, the open items of November.
 
 **To look up one weapon**, use the four files of research round two in `../research/findings/`. They are cross-checked findings, not specification:

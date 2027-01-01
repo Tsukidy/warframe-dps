@@ -300,6 +300,8 @@ After them SPEC-10 (#20) and SPEC-12 (#124) are free, then SPEC-13 (#121).
 **What a resuming manager does first:** read this file, `manager-log.md` and `decisions.md`; set up the container (section 4), with the rebuild of `research/external/`, which SPEC-04i needs for the sheet PB23; look on #108 for new results
 and for the owner's answer on the point below; ask GitHub again which tickets are free; then start round 4 with `run-issues.js` (section 6.1). After the round: push, close, pass the open points on, and update this file, as after rounds 2 and 3.
 
+**Read [`handoff-2026-12-30.md`](handoff-2026-12-30.md) before round 4:** it lists in one place every finding of the three rounds that is still unresolved, who has to act, and what each free ticket must read first.
+
 **Settled in round 2:** entry `tick_count` of T-44. `03` §7.3 gives Electricity and Gas the extra tick (`ceil`), flagged, as ruling R-H (a) asks. SPEC-98a (#27) changes `00` and SPEC-10 (#20) changes `10` §6.3.
 
 **With the owner** (label `needs-human`), no ticket waits for a decision of his. One reading of the manager waits for his confirmation, asked on #108: a test result that contradicts the wiki's rule for unlisted attacks
